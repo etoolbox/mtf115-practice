@@ -132,8 +132,8 @@ textarea{min-height:128px;resize:vertical}input.tx{height:48px;max-width:420px}
 
 <header><div class="in">
 <h1>Course introduction</h1>
-<p>This quiz shows you how the course MTF115 works. Read each short text and answer the question. All 18 questions together are your introduction report (5 points). The quiz has the key points, and the details are on the pages in Canvas. It does not matter if you were at the first lecture or not. Your answers stay in this browser, and you make the report at the end.</p>
-<nav role="tablist" aria-label="Parts of the page"><button role="tab" id="t0" aria-controls="main">The course<span></span></button><button role="tab" id="t1" aria-controls="main">Hand calculations<span></span></button><button role="tab" id="t2" aria-controls="main">Computer exercises<span></span></button><button role="tab" id="t3" aria-controls="main">Report<span></span></button></nav>
+<p>This quiz shows you how the course MTF115 works. Read each short text and answer the question. All 24 questions together are your introduction report (5 points). The quiz has the key points, and the details are on the pages in Canvas. It does not matter if you were at the first lecture or not. Your answers stay in this browser, and you make the report at the end.</p>
+<nav role="tablist" aria-label="Parts of the page"><button role="tab" id="t0" aria-controls="main">The course<span></span></button><button role="tab" id="t1" aria-controls="main">Points and rules<span></span></button><button role="tab" id="t2" aria-controls="main">Hand calculations<span></span></button><button role="tab" id="t3" aria-controls="main">Computer exercises<span></span></button><button role="tab" id="t4" aria-controls="main">Report<span></span></button></nav>
 </div></header>
 <main id="main"><div class="in"><div id="ask2"></div><div id="tip"></div><div id="qs" role="group" aria-label="Questions"></div><div id="view"></div><details id="tips" hidden><summary>Tips: how to keep your answers</summary><div></div></details></div></main>
 
@@ -151,14 +151,71 @@ const CLASS=[], FIG={};
    ln handwriting after the right answer, ex explanation, fs where to read more ---------- */
 const ALL=[
 /* --- the course --- */
+{id:'learn',t:'What you learn',
+ r:'<p>The course gives you a general knowledge and a physical understanding of heat transfer: conduction, convection and radiation, with heat exchangers as an important application.</p><p>After the course you should be able to:</p><ul><li>describe how heat is transferred, and use the energy balance to couple conduction, convection and radiation</li><li>derive the equations, and solve them by hand and with a CFD program that is used in industry</li><li>use dimensionless numbers, correlations and tables to solve engineering problems</li><li>measure heat transfer in a lab experiment, and compare it with simulations and correlations</li><li>do project work and write a good project report</li></ul><p>The full list has 20 learning outcomes. It is on the page “Aims, objectives, content &amp; outcomes” in Canvas. There are no course-specific prerequisites.</p>',
+ q:'Which of these is a learning outcome of the course?',
+ o:[['Write your own CFD program from the start','You use STAR-CCM+, a CFD program that is used in industry. You learn its foundations, but you do not write a program like it.'],
+    ['Measure heat transfer in a lab experiment',0],
+    ['Calculate mass transfer, such as drying','The course book also has mass transfer, but this course is about heat transfer.']],
+ ex:['You work in three ways in this course: by hand, with a CFD program, and in the lab. In the final project you compare the three.','Heat transfer is needed in many fields, for example in wind power, electronics, engines and space.'],
+ fs:'Canvas: page “Aims, objectives, content &amp; outcomes”'},
 {id:'parts',t:'Two parts',
  r:'<p>The course gives 7.5 credits. It has two parts, and you must pass both.</p><ul><li><b>Course activities</b> (3 credits, pass or fail). You collect points with your reports.</li><li><b>Written exam</b> (4.5 credits) on Monday 15 March 2027. It gives the grade 3, 4 or 5, and this grade is your course grade.</li></ul>',
  q:'You collect all 85 points in the course activities. What do you get?',
- o:[['Grade 5 in the course','The points give no grade. Only the written exam gives the grade.'],
-    ['The 3 credits for the course activities',0],
+ o:[['The 3 credits for the course activities',0],
+    ['Grade 5 in the course','The points give no grade. Only the written exam gives the grade.'],
     ['You do not have to write the exam','Everyone writes the exam. The points do not replace it.']],
- ex:['The points decide only if you pass the course activities. You still write the exam, and its grade is your course grade.','Your course grade is registered when both parts are passed.'],
+ ex:['The points decide only if you pass the course activities. You still write the exam, and its grade is your course grade.','Your course grade is registered when both parts are passed. A passed part is registered in Ladok, and it stays valid.'],
  fs:'Canvas: page “Course organization and grading method”, part “Grading”'},
+{id:'plan',t:'The plan',
+ r:'<p>The teaching is from 18 January to 3 March 2027. The course has five sections and a final project.</p><table><tr><td>Sections 1 to 4</td><td>18 January to 17 February</td></tr><tr><td>Lab and project</td><td>22–24 February</td></tr><tr><td>Section 5: radiation</td><td>1–3 March</td></tr><tr><td>No teaching</td><td>8–12 March</td></tr><tr><td>Written exam</td><td>Monday 15 March</td></tr></table><p>Sections 1 to 4 each have a lecture, a hand calculation and a computer exercise. Lectures 1 to 4 have two parts, on two different days. Lecture 5 has one part.</p><p>The last deadline is the project report, on Friday 12 March.</p>',
+ q:'In which week is there no teaching, so that you can finish the project report?',
+ o:[['22–24 February','These are the lab days. If you have no lab on a day, you work on the project in a computer room.'],
+    ['1–3 March','This is section 5, with the lecture on radiation and the course summary.'],
+    ['8–12 March',0]],
+ ex:['The week of 8–12 March has no teaching. The project report is due on Friday 12 March, and the exam is on Monday 15 March.','Try to finish the report by 5 March. Then you have the last week for the exam.'],
+ fs:'Canvas: page “Start here: course overview”, part “Course plan and deadlines”'},
+{id:'project',t:'The final project',
+ r:'<p>In the final project you study how hot tubes give heat to air, in three ways. You compare the three in one written report.</p><table><tr><td>Lab: one cylinder and a tube bank</td><td>8</td></tr><tr><td>Simulation of two tube banks</td><td>7</td></tr><tr><td>Hand calculation of the same tube banks</td><td>5</td></tr><tr><td>Sum</td><td>20</td></tr></table><ul><li>The project starts with the lab on 22–24 February. If you have no lab on a day, you work on the project.</li><li>The report is group work. It has 10–20 pages without the appendix, and it answers all questions on the three project pages.</li><li>There is no oral presentation.</li><li>The report is due on Friday 12 March at 23:30. Try to finish by 5 March, because the exam is on 15 March.</li></ul>',
+ q:'How do you present your final project?',
+ o:[['In a written report of 10–20 pages',0],
+    ['In a written report and an oral presentation','There is no oral presentation in this course.'],
+    ['In a form with boxes, like the computer exercises','The forms are for CE1 to CE3. The project needs a connected text.']],
+ ex:['The report has the usual parts of a technical report: introduction, theory, method, results and discussion, and conclusions. The page “Final project: overview” lists them.','The most interesting part is the comparison of the lab, the simulation and the hand calculation.'],
+ fs:'Canvas: module “Final extensive project”'},
+{id:'book',t:'The course book',
+ r:'<p>The course book is <b>Incropera’s Principles of Heat and Mass Transfer</b>, Global Edition (Bergman, Lavine, Incropera and DeWitt). You can also use the 7th edition of “Principles of Heat and Mass Transfer” or of “Fundamentals of Heat and Mass Transfer”.</p><ul><li>You find the book in the Chalmers Store and in the library.</li><li>The course uses chapters 1 to 9 and 11 to 13. The sections to read are listed on the page of each lecture.</li><li>The chapter numbers are the same in these editions. Section and problem numbers can differ.</li><li>The solutions in the question library give pages in the 6th edition. The page “Literature” shows how to find them in the other editions.</li><li>The book and the formula sheet are allowed in Part II of the exam.</li></ul>',
+ q:'You have the 7th edition of the book, not the Global Edition. What do you do?',
+ o:[['Buy the Global Edition, because only this one is allowed','The 7th edition can be used too. The chapters are the same.'],
+    ['Use it, and check the section numbers',0],
+    ['Leave the book, the slides are enough','The slides are short, and they are not allowed in the exam. The book is.']],
+ ex:['These editions have the same chapters. Only some section and problem numbers are different.','The manual of STAR-CCM+ is inside the program: press F1. Advice on report writing is at the end of the page “Literature”.'],
+ fs:'Canvas: page “Literature”'},
+{id:'find',t:'Where you find things',
+ r:'<p>Canvas is the official source of course information. What is said in a lecture about reports, deadlines or the exam is also put in Canvas.</p><ul><li><b>Course management:</b> rules, points, AI, course book and contact.</li><li><b>Lectures:</b> slides, what to read, the quizzes and the lecture reports.</li><li><b>Hand-calculation exercises</b> and <b>Computer exercises:</b> the exercises with their help, manuals and forms.</li><li><b>Final extensive project:</b> the project and the lab.</li><li><b>Written examination:</b> aids, formula sheet and question library.</li></ul><p>The times and rooms are in TimeEdit and in the Canvas calendar. If they differ, TimeEdit is right.</p>',
+ q:'TimeEdit and the Canvas calendar show different rooms for a session. Where do you go?',
+ o:[['To the room in TimeEdit',0],
+    ['To the room in the Canvas calendar','If the two differ, TimeEdit is right.'],
+    ['To the room of the first lecture','The sessions are in different rooms. Look in TimeEdit.']],
+ ex:['The page “Start here: course overview” is the first page of the course. It has the whole plan with all deadlines.','All pages and slides are open from the first day, so you can read ahead. Only the answers and the solutions open later.'],
+ fs:'Canvas: pages “Start here: course overview” and “Syllabus”'},
+{id:'ask',t:'Who to ask',
+ r:'<ul><li><b>Hand calculations, computer exercises or the lab:</b> the teaching assistants, best during the sessions.</li><li><b>Rules, points, deadlines or the exam:</b> the examiner, Hua-Dong Yao.</li><li><b>You are ill or cannot meet a deadline:</b> the examiner, before the deadline.</li><li><b>Your Chalmers account, the computers or Chalmers Apps:</b> the IT support of Chalmers.</li></ul><p>The course has one examiner and four teaching assistants. Their names and addresses are on the page “Contact info” in Canvas. The names of the student representatives are added there after the course has started.</p>',
+ q:'You cannot log in to the computer in the computer room. Who helps you?',
+ o:[['The examiner of the course','The examiner decides about rules, points, deadlines and the exam, not about accounts.'],
+    ['The IT support of Chalmers',0],
+    ['The teaching assistants','They help with the exercises and the lab. For your account, ask the IT support.']],
+ ex:['The assistants are in the sessions, so questions about the exercises are answered fastest there.','The student representatives speak for the students of the course. Tell them what works well and what does not.'],
+ fs:'Canvas: page “Contact info”'},
+{id:'lang',t:'Language',
+ r:'<p>The lectures, the course material and the written exam are in English.</p><p>You may write your reports and your exam answers in English or in Swedish. This is true for the exercises, the final project and the exam.</p>',
+ q:'You write better in Swedish than in English. What is right?',
+ o:[['All reports and exam answers must be in English','The teaching is in English, but you may write in Swedish.'],
+    ['Only the exam answers may be in Swedish','The reports may be in Swedish too.'],
+    ['Reports and exam answers may be in Swedish',0]],
+ ex:['The exam questions are written in English. So learn the English words for the terms, also if you answer in Swedish.','The project work is supervised in both languages.'],
+ fs:'Canvas: page “Start here: course overview”, table “The course in short”'},
+/* --- points and rules --- */
 {id:'points',t:'Points',
  r:'<p>You can collect 85 points. You pass the course activities with <b>70 points</b>.</p><table><tr><td>Course introduction (this quiz)</td><td>5</td></tr><tr><td>Lecture reports 1–5</td><td>5 × 4 = 20</td></tr><tr><td>Hand calculations HC1–HC4</td><td>4 × 5 = 20</td></tr><tr><td>Computer exercises CE1–CE3</td><td>6 + 7 + 7 = 20</td></tr><tr><td>Final project: written report</td><td>20</td></tr><tr><td>Sum</td><td>85</td></tr></table><p>You get the points of a report when all questions are answered. In the computer exercises, every question has its own points.</p>',
  q:'A student has all points from this quiz, the lecture reports, the hand calculations and the computer exercises, but hands in no project report. Does the student pass the course activities?',
@@ -168,16 +225,8 @@ const ALL=[
  ln:[s('5 + 20 + 20 + 20 =')+res('65'),s('65 is less than 70')],
  ex:['Without the project report, the student has 65 points, and the limit is 70. You can lose at most 15 points in the whole course.','Each of the four large parts gives 20 points. So you cannot leave out the lecture reports, the hand calculations, the computer exercises or the project.'],
  fs:'Canvas: page “Course organization and grading method”, part “Course activities: what earns points”'},
-{id:'project',t:'The final project',
- r:'<p>In the final project you study how hot tubes give heat to air, in three ways. You compare the three in one written report.</p><table><tr><td>Lab: one cylinder and a tube bank</td><td>8</td></tr><tr><td>Simulation of two tube banks</td><td>7</td></tr><tr><td>Hand calculation of the same tube banks</td><td>5</td></tr><tr><td>Sum</td><td>20</td></tr></table><ul><li>The project starts with the lab on 22–24 February.</li><li>The report is group work, with 10–20 pages. There is no oral presentation.</li><li>The report is due on Friday 12 March at 23:30. Try to finish by 5 March, because the exam is on 15 March.</li></ul>',
- q:'How do you present your final project?',
- o:[['In a written report of 10–20 pages',0],
-    ['In a written report and an oral presentation','There is no oral presentation in this course.'],
-    ['In a form with boxes, like the computer exercises','The forms are for CE1 to CE3. The project needs a connected text.']],
- ex:['The report compares the lab, the simulation and the hand calculation. This comparison is its most interesting part.','The week of 8–12 March has no teaching, so that you can finish the report.'],
- fs:'Canvas: module “Final extensive project”, page “Final project: overview”'},
 {id:'own',t:'Your own report or a group report?',
- r:'<ul><li><b>Your own:</b> this quiz and the five lecture reports. Each student uploads their own PDF. Lecture 4 has two quizzes, one for each part, so lecture report 4 has two PDFs.</li><li><b>Group reports:</b> the hand calculations HC1–HC4, the computer exercises CE1–CE3 and the final project. One report for each group, with the names of all members on the first page. One person hands in.</li></ul><p>You choose your groups in Canvas: People, then Groups. Join one group in each of the two sets (hand calculation and computer, project). The group size is free. If you want to work alone, join an empty group.</p><p>Every member must be able to explain the whole report.</p>',
+ r:'<ul><li><b>Your own:</b> this quiz and the five lecture reports. Each student uploads their own PDF. Lecture 4 has two quizzes, one for each part, so lecture report 4 has two PDFs.</li><li><b>Group reports:</b> the hand calculations HC1–HC4, the computer exercises CE1–CE3 and the final project. One report for each group, with the names of all members on the first page. One person hands in.</li></ul><p>You choose your groups in Canvas on Monday 18 January: People, then Groups. Join one group in each of the two sets (hand calculation and computer, project). The group size is free. If you want to work alone, join an empty group.</p><p>Every member must be able to explain the whole report.</p>',
  q:'You and two friends answer the quiz for Lecture 2 together. How many reports are uploaded for lecture report 2?',
  o:[['Three, one from each of you',0],
     ['One, with three names on it','The lecture reports are not group reports. You may talk about the questions together, but each student makes their own report.'],
@@ -209,7 +258,7 @@ const ALL=[
  ex:['The lecture reports are due on Fridays at 13:30. All other reports are due at 23:30.','Canvas shows the date and the time on each assignment, and in the calendar.'],
  fs:'Canvas: page “Start here: course overview”, part “Course plan and deadlines”'},
 {id:'late',t:'Late or ill',
- r:'<p>A late report gives no points, unless you agreed with the examiner <b>before</b> the deadline, for example because you are ill.</p><ul><li><b>Rules, points, deadlines and exam:</b> ask the examiner, Hua-Dong Yao.</li><li><b>Exercises and lab:</b> ask the teaching assistants, best during the sessions.</li></ul>',
+ r:'<p>A late report gives no points, unless you agreed with the examiner <b>before</b> the deadline, for example because you are ill.</p><p>Only the examiner decides about deadlines. The teaching assistants cannot give you more time.</p>',
  q:'You are ill, and your report is due tomorrow. What do you do?',
  o:[['Write to the examiner before the deadline',0],
     ['Hand in when you are well again, and explain it then','You must agree with the examiner before the deadline, not after it.'],
@@ -217,7 +266,7 @@ const ALL=[
  ex:['Write a short email to the examiner before the deadline, and say what you need. The address is on the page “Contact info” in Canvas.'],
  fs:'Canvas: page “Contact info”, table “Who to ask”'},
 {id:'ai',t:'AI tools',
- r:'<p>In the reports, the exercises and the project you <b>may use AI tools, but you must tell us</b>. In the written exam, AI tools are not allowed.</p><ul><li>Your use of AI is not graded. AI may support your thinking, but not replace it.</li><li><b>This quiz and the lecture reports:</b> one or two sentences in the comment box in Canvas.</li><li><b>Hand calculations:</b> one or two sentences at the end.</li><li><b>Computer exercises and project:</b> a short text about use, validation, and reflection and responsibility.</li><li>Checks of spelling and grammar do not need to be reported.</li></ul>',
+ r:'<p>In the reports, the exercises and the project you <b>may use AI tools, but you must tell us</b>. In the written exam, AI tools are not allowed.</p><ul><li>Your use of AI is not graded. AI may support your thinking, but not replace it.</li><li><b>This quiz and the lecture reports:</b> one or two sentences in the comment box in Canvas.</li><li><b>Hand calculations:</b> one or two sentences at the end.</li><li><b>Computer exercises and project:</b> a short text about use, validation, and reflection and responsibility.</li><li>Checks of spelling and grammar do not need to be reported.</li><li>Chalmers calls these two rules mode B (permitted, disclosed) and mode C (not used).</li></ul>',
  q:'You asked an AI tool to check your method in a hand calculation. What do you do?',
  o:[['Nothing, because AI tools are allowed','They are allowed, but you must tell us how you used them.'],
     ['Leave this part out, because AI tools are forbidden','They are forbidden only in the written exam.'],
@@ -225,7 +274,7 @@ const ALL=[
  ex:['Say which tool you used, and for what. This does not change your points.','Use the AI tools from Chalmers first. Do not upload personal data, or material that you may not share.'],
  fs:'Canvas: page “Course organization and grading method”, part “Use of AI tools”'},
 {id:'exam',t:'The written exam',
- r:'<p>The written exam is on Monday 15 March 2027, in the afternoon. It takes 4 hours and has 40 points.</p><ul><li><b>Part I:</b> theory, 20 points, no aids. You hand in Part I before you start Part II.</li><li><b>Part II:</b> problems, 20 points. Aids: the course book, the formula sheet and a calculator approved by Chalmers. The lecture slides are not allowed.</li><li>The exam is in English. You may answer in English or in Swedish, and you may also write your reports in Swedish.</li><li>You need <b>more than 5 points in each part</b>. Then 16 points give grade 3, 24 points grade 4, and 32 points grade 5.</li></ul><p>The exam questions are taken from the question library in Canvas. In the problems, the numbers are changed. The library is open during the whole course.</p>',
+ r:'<p>The written exam is on Monday 15 March 2027, in the afternoon. It takes 4 hours and has 40 points.</p><ul><li><b>Part I:</b> theory, 20 points, no aids. You hand in Part I before you start Part II.</li><li><b>Part II:</b> problems, 20 points. Aids: the course book, the formula sheet and a calculator approved by Chalmers. The lecture slides are not an allowed aid.</li><li>You need <b>more than 5 points in each part</b>. Then 16 points give grade 3, 24 points grade 4, and 32 points grade 5.</li></ul><p>The exam questions are taken from the question library in Canvas. In the problems, the numbers are changed. The library is open during the whole course.</p>',
  q:'A student gets 4 points in Part I and 20 points in Part II. Which grade does the student get?',
  o:[['Grade 4, because the sum is 24 points','The sum is enough for grade 4. But look at the points in Part I.'],
     ['Grade 3, one grade lower','There is no such rule. Look at the limit for each part.'],
@@ -283,7 +332,7 @@ const ALL=[
  o:[['You must learn it before the course starts','The course needs no knowledge of the program. You learn it in CE1.'],
     ['One member of the group can do all simulations','Every member must learn the program. You need it again in the final project.'],
     ['You learn it in the course, step by step',0]],
- ex:['Start with the introduction video. In CE1, the manual shows every step, and the teaching assistants help you in the session.','CE1 has two parts in two weeks, so there is time to learn.'],
+ ex:['Start with the introduction video. In CE1, the manual shows every step, and the teaching assistants help you in the session.','The other two computer exercises, CE2 and CE3, take one week each.'],
  fs:'Canvas: pages “STAR-CCM+ toolbox” and “CE1”'},
 {id:'where',t:'Where to run STAR-CCM+',
  r:'<p>The page “STAR-CCM+ toolbox” in Canvas shows where you can run the program.</p><ul><li>In the computer rooms at Chalmers.</li><li>From home, with remote access to a Chalmers computer.</li><li>On your own Windows computer.</li></ul><p>There is no version for Mac. The licence key is on the same page.</p>',
@@ -349,15 +398,16 @@ async function toPdf(pages,check){
 }
 
 const pickQ=a=>a.map(i=>ALL.find(x=>x.id===i));
-const COURSE=pickQ(['parts','points','project','own','person','away','due','late','ai','exam']);
+const COURSE=pickQ(['learn','parts','plan','project','book','find','ask','lang']);
+const RULES=pickQ(['points','own','person','away','due','late','ai','exam']);
 const HAND=pickQ(['steps4','six','units','check','help']);
 const COMP=pickQ(['new','where','form']);
-const TAB=[COURSE,HAND,COMP], NEED=[...COURSE,...HAND,...COMP], PARTS=['The course','Hand calculations','Computer exercises'];
+const TAB=[COURSE,RULES,HAND,COMP], NEED=TAB.flat(), PARTS=['The course','Points and rules','Hand calculations','Computer exercises'], NT=TAB.length;
 const DUE='Friday 29 January, 13:30', WHAT='Course introduction (introduction report)';
 
 /* ---------- state: saved in the student's own browser after every answer and every letter ----------
    p tab, q question in each tab, pick answers tried, how: first, later, shown or done, c the class questions, when: time when all was finished */
-const NAME='mtf115-intro', blank=()=>({p:0,q:[0,0,0],pick:{},how:{},c:{},name:'',when:0,tip:0});
+const NAME='mtf115-intro', blank=()=>({p:0,q:[0,0,0,0],pick:{},how:{},c:{},name:'',when:0,tip:0});
 let S=blank();
 const save=()=>{try{localStorage.setItem(NAME,JSON.stringify(S))}catch{}};
 const isDone=x=>!!S.how[x.id], count=a=>a.filter(isDone).length, ready=()=>count(NEED)===NEED.length;
@@ -367,7 +417,7 @@ const stamp=()=>{if(ready()&&!S.when)S.when=Date.now()};
 function clean(o){
   const n=blank();if(!o||typeof o!=='object')return n;
   const int=(v,m)=>Number.isInteger(v)&&v>=0&&v<m;
-  n.p=int(o.p,4)?o.p:0;if(Array.isArray(o.q))n.q=[0,1,2].map(i=>int(o.q[i],TAB[i].length)?o.q[i]:0);
+  n.p=int(o.p,5)?o.p:0;if(Array.isArray(o.q))n.q=[0,1,2,3].map(i=>int(o.q[i],TAB[i].length)?o.q[i]:0);
   n.tip=o.tip?1:0;n.name=typeof o.name==='string'?o.name.slice(0,80):'';n.when=Number.isFinite(o.when)&&o.when>0?o.when:0;
   for(const x of ALL){const t=o.pick?.[x.id];if(Array.isArray(t))n.pick[x.id]=[...new Set(t.filter(i=>int(i,x.o.length)&&x.o[i][1]))];if(['first','later','shown'].includes(o.how?.[x.id]))n.how[x.id]=o.how[x.id]}
   for(const x of CLASS){const c=o.c?.[x.id];if(!c||!int(c.st,5))continue;const ok=k=>Array.isArray(c[k])?x.it.map((z,i)=>int(c[k][i],z.o.length)?c[k][i]:null):[];
@@ -397,18 +447,18 @@ const later=()=>'';
 /* ---------- views ---------- */
 const U=t=>t.replace(/([αρετ]|F[₁₂]+) = (?=\d)/g,'$1\u00a0=\u00a0').replace(/(\d) (?=°C|K\b|W\b|points|credits|hours|January|February|March)/g,'$1\u00a0');
 const OK='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5l3.5 3.5L12 3.5"/></svg>', AGAIN='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M11.6 8.4a5 5 0 1 1-1-4.6M11.4 1.2v3h-3"/></svg>';
-const WHERE=Array(3).fill('Read the text first. Then try until you find the right answer. A wrong answer does not cost points.');
+const WHERE=Array(4).fill('Read the text first. Then try until you find the right answer. A wrong answer does not cost points.');
 const cur=()=>TAB[S.p][S.q[S.p]];
 function nav(){
-  [0,1,2,3].forEach(p=>{const b=$('#t'+p);b.setAttribute('aria-selected',p===S.p);b.querySelector('span').textContent=p<3?`${count(TAB[p])} of ${TAB[p].length}`:ready()?'ready':`${count(NEED)} of ${NEED.length}`});
-  $('#qs').innerHTML=S.p>2?'':TAB[S.p].map((x,i)=>{const h=S.how[x.id],n=x.lab||i+1;return `<button data-n="${i}" aria-current="${i===S.q[S.p]}" aria-label="${x.lab?x.day+': '+x.t:'Question '+n}${h==='first'||h==='done'?', finished':h?', look at it again':''}">${n}${h==='first'||h==='done'?OK:h?AGAIN:''}</button>`}).join('');
+  [0,1,2,3,4].forEach(p=>{const b=$('#t'+p);b.setAttribute('aria-selected',p===S.p);b.querySelector('span').textContent=p<NT?`${count(TAB[p])} of ${TAB[p].length}`:ready()?'ready':`${count(NEED)} of ${NEED.length}`});
+  $('#qs').innerHTML=S.p>3?'':TAB[S.p].map((x,i)=>{const h=S.how[x.id],n=x.lab||i+1;return `<button data-n="${i}" aria-current="${i===S.q[S.p]}" aria-label="${x.lab?x.day+': '+x.t:'Question '+n}${h==='first'||h==='done'?', finished':h?', look at it again':''}">${n}${h==='first'||h==='done'?OK:h?AGAIN:''}</button>`}).join('');
 }
 const figHtml=(x,d)=>`<figure class="fig"><svg role="img" aria-label="Sketch: ${x.t}"></svg>${d&&x.sl?`<div class="sl"><label for="sl">${slText(x)}</label><input type="range" id="sl" min="${x.sl.a}" max="${x.sl.b}" step="${x.sl.st}" value="${VAL[x.id]??x.sl.v}"></div>`:''}</figure>`;
 const calcHtml=x=>`<div class="calc">${x.ln.map(l=>`<div class="ln">${l}</div>`).join('')}</div>`;
 const readHtml=x=>`<div class="read"><h3>Read</h3>${U(x.r)}</div>`;
 const askHtml=(x,n)=>`<div class="ask"><h2 id="h" tabindex="-1">${n?n+'. ':''}${x.t}</h2><p>${U(x.q)}</p>${x.w?`<p class="line">${x.w}</p>`:''}${x.d?`<ul class="data" aria-label="Data">${x.d.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}</div>`;
 const lastQ=()=>S.q[S.p]===TAB[S.p].length-1;
-const nextHtml=()=>`<div class="go2"><button class="go" id="next">${!lastQ()?'Next question':S.p<2?'Go on to “'+PARTS[S.p+1]+'”':'Go to your report'}</button></div>`;
+const nextHtml=()=>`<div class="go2"><button class="go" id="next">${!lastQ()?'Next question':S.p<NT-1?'Go on to “'+PARTS[S.p+1]+'”':'Go to your report'}</button></div>`;
 const exHtml=x=>`<div class="ex">${x.ex.map(t=>`<p>${U(t)}</p>`).join('')}<p class="fs">${x.fs}</p>${nextHtml()}${later()}</div>`;
 const slText=x=>`${x.sl.l} = ${(+(VAL[x.id]??x.sl.v)).toFixed(x.sl.dg??1)}${x.sl.u||''}`;
 const isDoneNow=x=>x.it?cls(x).st===4:isDone(x);
@@ -416,7 +466,7 @@ function draw(){const e=$('.fig svg');if(!e)return;const x=cur(),W=e.clientWidth
 const fit=()=>{const e=$('.calc');if(!e)return;e.style.fontSize='';const W=e.clientWidth-9,w=Math.max(0,...[...e.querySelectorAll('.ln')].map(l=>l.offsetWidth));if(W>60&&w>W)e.style.fontSize=Math.max(11,parseFloat(getComputedStyle(e).fontSize)*W/w-.05)+'px'};
 function render(){
   nav();tips();
-  if(S.p===3)reportView();
+  if(S.p===4)reportView();
   else{const x=cur();view.innerHTML=`<p class="where">${WHERE[S.p]}</p>`+(x.it?classHtml(x):quizHtml(x));if(x.it)fill(x);draw();fit()}
   save();
 }
@@ -496,10 +546,10 @@ async function give(how){
 /* personal link: the answers stand after # in the address. A browser does not send this part to the server. */
 const pack=o=>{let b='';for(const c of new TextEncoder().encode(JSON.stringify(o)))b+=String.fromCharCode(c);return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const unpack=t=>{try{return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))}catch{return null}};
-const link=()=>location.href.split('#')[0]+'#a='+pack({...S,p:3,tip:0});
+const link=()=>location.href.split('#')[0]+'#a='+pack({...S,p:4,tip:0});
 
 /* ---------- actions ---------- */
-const go=(p,n)=>{S.p=p;if(p<3&&n!=null)S.q[p]=n;render();const y=$('nav').getBoundingClientRect().top+scrollY-8;if(scrollY>y)scrollTo({top:y,behavior:still?'auto':'smooth'});$('#h')?.focus({preventScroll:true})};
+const go=(p,n)=>{S.p=p;if(p<4&&n!=null)S.q[p]=n;render();const y=$('nav').getBoundingClientRect().top+scrollY-8;if(scrollY>y)scrollTo({top:y,behavior:still?'auto':'smooth'});$('#h')?.focus({preventScroll:true})};
 const seeTop=e=>{const r=e.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)scrollTo({top:r.top+scrollY-14,behavior:still?'auto':'smooth'})};
 function finish(x,how){S.how[x.id]=how;stamp();render();const r=$('.opts .r'),f=$('.ask').getBoundingClientRect();if(f.bottom>innerHeight||f.top<0)scrollTo({top:r.getBoundingClientRect().top+scrollY-14,behavior:still?'auto':'smooth'});r.focus({preventScroll:true})}
 const step=(x,n)=>{cls(x).st=n;if(n===4){S.how[x.id]='done';stamp()}render();seeTop($('.ask'));$('#h').focus({preventScroll:true})};
@@ -507,15 +557,15 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const id=b.id;
   if(b.dataset.n!=null)return go(S.p,+b.dataset.n);
   if(b.dataset.go){const [p,n]=b.dataset.go.split(',').map(Number);return go(p,n)}
-  if(/^t[0-3]$/.test(id))return go(+id[1]);
+  if(/^t[0-4]$/.test(id))return go(+id[1]);
   if(id==='tipok'){S.tip=1;render();$('#h')?.focus({preventScroll:true});scrollTo({top:0});return}
   if(id==='dl')return give();if(id==='share')return give('share');
   if(id==='lk'){const t=link(),m=$('#lm');if(location.protocol==='file:'||!/^https?:/.test(location.protocol)){m.textContent='This works when the page is online.';return}
     (navigator.clipboard?.writeText(t)??Promise.reject()).then(()=>m.textContent='Copied.',()=>{const i=document.createElement('input');i.className='tx';i.readOnly=true;i.value=t;m.replaceChildren(i);i.select()});return}
   if(id==='del'){if(b.dataset.sure){S={...blank(),tip:1};for(const k in VAL)delete VAL[k];return go(0,0)}b.dataset.sure=1;b.textContent='Yes, delete all';$('#dm').textContent='This cannot be undone.';return}
   if(id==='use'){S=pending;pending=null;$('#ask2').innerHTML='';stamp();return render()}if(id==='keep'){pending=null;$('#ask2').innerHTML='';return}
-  if(S.p>2)return;const x=cur();
-  if(id==='next')return !lastQ()?go(S.p,S.q[S.p]+1):S.p<2?go(S.p+1,Math.max(0,TAB[S.p+1].findIndex(y=>!isDone(y)))):go(3);
+  if(S.p>3)return;const x=cur();
+  if(id==='next')return !lastQ()?go(S.p,S.q[S.p]+1):S.p<NT-1?go(S.p+1,Math.max(0,TAB[S.p+1].findIndex(y=>!isDone(y)))):go(NT);
   if(id==='give')return finish(x,'shown');
   if(b.dataset.o!=null&&b.getAttribute('aria-disabled')!=='true'){
     const i=+b.dataset.o,t=S.pick[x.id]||(S.pick[x.id]=[]);if(!x.o[i][1])return finish(x,t.length?'later':'first');
@@ -534,7 +584,7 @@ document.addEventListener('input',e=>{const t=e.target;
   else if(t.id==='nm')S.name=t.value;
   else if(t.dataset.own)cls(CLASS.find(x=>x.id===t.dataset.own)).own=t.value;
   else return;
-  save();if(S.p===3){clearTimeout(pvT);pvT=setTimeout(preview,350)}
+  save();if(S.p===4){clearTimeout(pvT);pvT=setTimeout(preview,350)}
 });
 
 /* ---------- start ---------- */
