@@ -311,7 +311,7 @@ const stop=()=>{job++;pend=0;busy=run=paused=false;pen.style.display='none'};
 
 /* ---------- views ---------- */
 const lines=a=>a.map(x=>`<div class="ln">${x}</div>`).join(''), why=x=>x.why.map(t=>`<p>${t}</p>`).join('')+(x.fs?`<p class="fs">${x.fs}</p>`:'');
-function quizHtml(i){const z=parts(BASE)[S.q][i].quiz;if(!z)return'';const id=S.q+'-'+i,a=S.ans[id];
+function quizHtml(i){let z=parts(BASE)[S.q][i].quiz;if(!z)return'';{const m=z.o.length,k=(S.q+1)%m;z={...z,o:z.o.map((_,j)=>z.o[(j-k+m)%m]),a:(z.a+k)%m}}const id=S.q+'-'+i,a=S.ans[id];
   return `<div class="q"><p>${z.q}</p><div class="opts">${z.o.map((o,k)=>`<button data-q="${i}" data-k="${k}" class="${a==null?'':k===z.a?'r':k===a?'w':''}">${o}</button>`).join('')}</div>${a==null?'':`<p class="ex">${a===z.a?'Yes. ':'Not quite. '}${z.ex}</p>`}</div>`}
 const stepW=i=>{const x=parts(BASE)[S.q][i];return `<section class="step" id="s${i}"><div class="note"><h3>${AB[i]}) ${x.t}</h3><p class="ask">${x.q}</p>${why(x)}</div><div class="calc" tabindex="-1">${lines(x.ln)}</div><div class="qz">${quizHtml(i)}</div></section>`};
 function bar(){
