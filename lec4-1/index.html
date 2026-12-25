@@ -482,7 +482,8 @@ function reportView(){
   put2($('#nm'),S.name);t.forEach(x=>put2($('#o-'+x.id),cls(x).own));preview();
 }
 const canShare=()=>{try{return !!navigator.canShare?.({files:[new File(['a'],'a.pdf',{type:'application/pdf'})]})&&matchMedia('(pointer:coarse)').matches}catch{return false}};
-const fileName=()=>`MTF115_Lecture report ${LECT} part ${PART}_${S.name.trim().replace(/[^\p{L}\p{M}\p{N} ._-]/gu,'').replace(/\s+/g,' ')||'no name'}.pdf`;
+/* Canvas shortens long file names, in the middle for students and at the end for teachers. So the part stands first. */
+const fileName=()=>`Part ${PART}_MTF115_Lecture report ${LECT}_${S.name.trim().replace(/[^\p{L}\p{M}\p{N} ._-]/gu,'').replace(/\s+/g,' ')||'no name'}.pdf`;
 async function makePdf(){const d=reportData();return new File([await toPdf(await drawReport(d),`lecture=${LECT}; part=${PART}; done=${d.done}; all=${d.all}; first=${THEORY.filter(x=>S.how[x.id]==='first').length}`)],fileName(),{type:'application/pdf'})}
 async function give(how){
   if(!S.name.trim()){$('#rm').textContent='Write your name first.';$('#nm').focus();return}
