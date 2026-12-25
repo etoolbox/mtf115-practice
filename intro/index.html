@@ -125,13 +125,14 @@ textarea{min-height:128px;resize:vertical}input.tx{height:48px;max-width:420px}
 .read p{margin:0 0 8px;max-width:62ch}.read ul,.read ol{margin:0 0 8px;padding-inline-start:21px;max-width:62ch}.read li{margin:0 0 5px}
 .read table{border-collapse:collapse;width:100%;margin:0 0 10px;font-size:16px}.read td{padding:4px 8px 4px 0;border-bottom:1px solid var(--grid)}
 .read td:last-child{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums;padding-right:0}.read tr:last-child td{font-weight:700;border-bottom:0}
+.rep ul.more{margin:0 0 4px;padding-inline-start:21px;max-width:64ch}.rep ul.more li{margin:0 0 5px}
 .ask .line{font:20px/1.5 Kalam,Mynerve,"Segoe Print","Bradley Hand",cursive;color:var(--pen);font-weight:400;margin-top:8px;overflow-wrap:anywhere}
 @media(min-width:760px){.read{order:0}}
 </style>
 
 <header><div class="in">
 <h1>Course introduction</h1>
-<p>This quiz shows you how the course MTF115 works. Read each short text and answer the question. All 17 questions together are your introduction report (5 points). It does not matter if you were at the first lecture or not. Your answers stay in this browser, and you make the report at the end.</p>
+<p>This quiz shows you how the course MTF115 works. Read each short text and answer the question. All 18 questions together are your introduction report (5 points). The quiz has the key points, and the details are on the pages in Canvas. It does not matter if you were at the first lecture or not. Your answers stay in this browser, and you make the report at the end.</p>
 <nav role="tablist" aria-label="Parts of the page"><button role="tab" id="t0" aria-controls="main">The course<span></span></button><button role="tab" id="t1" aria-controls="main">Hand calculations<span></span></button><button role="tab" id="t2" aria-controls="main">Computer exercises<span></span></button><button role="tab" id="t3" aria-controls="main">Report<span></span></button></nav>
 </div></header>
 <main id="main"><div class="in"><div id="ask2"></div><div id="tip"></div><div id="qs" role="group" aria-label="Questions"></div><div id="view"></div><details id="tips" hidden><summary>Tips: how to keep your answers</summary><div></div></details></div></main>
@@ -167,8 +168,16 @@ const ALL=[
  ln:[s('5 + 20 + 20 + 20 =')+res('65'),s('65 is less than 70')],
  ex:['Without the project report, the student has 65 points, and the limit is 70. You can lose at most 15 points in the whole course.','Each of the four large parts gives 20 points. So you cannot leave out the lecture reports, the hand calculations, the computer exercises or the project.'],
  fs:'Canvas: page “Course organization and grading method”, part “Course activities: what earns points”'},
+{id:'project',t:'The final project',
+ r:'<p>In the final project you study how hot tubes give heat to air, in three ways. You compare the three in one written report.</p><table><tr><td>Lab: one cylinder and a tube bank</td><td>8</td></tr><tr><td>Simulation of two tube banks</td><td>7</td></tr><tr><td>Hand calculation of the same tube banks</td><td>5</td></tr><tr><td>Sum</td><td>20</td></tr></table><ul><li>The project starts with the lab on 22–24 February.</li><li>The report is group work, with 10–20 pages. There is no oral presentation.</li><li>The report is due on Friday 12 March at 23:30. Try to finish by 5 March, because the exam is on 15 March.</li></ul>',
+ q:'How do you present your final project?',
+ o:[['In a written report of 10–20 pages',0],
+    ['In a written report and an oral presentation','There is no oral presentation in this course.'],
+    ['In a form with boxes, like the computer exercises','The forms are for CE1 to CE3. The project needs a connected text.']],
+ ex:['The report compares the lab, the simulation and the hand calculation. This comparison is its most interesting part.','The week of 8–12 March has no teaching, so that you can finish the report.'],
+ fs:'Canvas: module “Final extensive project”, page “Final project: overview”'},
 {id:'own',t:'Your own report or a group report?',
- r:'<ul><li><b>Your own:</b> this quiz and the five lecture reports. Each student uploads their own PDF.</li><li><b>Group reports:</b> the hand calculations HC1–HC4, the computer exercises CE1–CE3 and the final project. One report for each group, with the names of all members on the first page. One person hands in.</li></ul><p>You choose your groups in Canvas: People, then Groups. Join one group in each of the two sets (hand calculation and computer, project). The group size is free. If you want to work alone, join an empty group.</p><p>Every member must be able to explain the whole report.</p>',
+ r:'<ul><li><b>Your own:</b> this quiz and the five lecture reports. Each student uploads their own PDF. Lecture 4 has two quizzes, one for each part, so lecture report 4 has two PDFs.</li><li><b>Group reports:</b> the hand calculations HC1–HC4, the computer exercises CE1–CE3 and the final project. One report for each group, with the names of all members on the first page. One person hands in.</li></ul><p>You choose your groups in Canvas: People, then Groups. Join one group in each of the two sets (hand calculation and computer, project). The group size is free. If you want to work alone, join an empty group.</p><p>Every member must be able to explain the whole report.</p>',
  q:'You and two friends answer the quiz for Lecture 2 together. How many reports are uploaded for lecture report 2?',
  o:[['Three, one from each of you',0],
     ['One, with three names on it','The lecture reports are not group reports. You may talk about the questions together, but each student makes their own report.'],
@@ -216,7 +225,7 @@ const ALL=[
  ex:['Say which tool you used, and for what. This does not change your points.','Use the AI tools from Chalmers first. Do not upload personal data, or material that you may not share.'],
  fs:'Canvas: page “Course organization and grading method”, part “Use of AI tools”'},
 {id:'exam',t:'The written exam',
- r:'<p>The written exam is on Monday 15 March 2027, in the afternoon. It takes 4 hours and has 40 points.</p><ul><li><b>Part I:</b> theory, 20 points, no aids. You hand in Part I before you start Part II.</li><li><b>Part II:</b> problems, 20 points. Aids: the course book, the formula sheet and a calculator approved by Chalmers.</li><li>You need <b>more than 5 points in each part</b>. Then 16 points give grade 3, 24 points grade 4, and 32 points grade 5.</li></ul><p>The exam questions are taken from the question library in Canvas. In the problems, the numbers are changed. The library is open during the whole course.</p>',
+ r:'<p>The written exam is on Monday 15 March 2027, in the afternoon. It takes 4 hours and has 40 points.</p><ul><li><b>Part I:</b> theory, 20 points, no aids. You hand in Part I before you start Part II.</li><li><b>Part II:</b> problems, 20 points. Aids: the course book, the formula sheet and a calculator approved by Chalmers. The lecture slides are not allowed.</li><li>The exam is in English. You may answer in English or in Swedish, and you may also write your reports in Swedish.</li><li>You need <b>more than 5 points in each part</b>. Then 16 points give grade 3, 24 points grade 4, and 32 points grade 5.</li></ul><p>The exam questions are taken from the question library in Canvas. In the problems, the numbers are changed. The library is open during the whole course.</p>',
  q:'A student gets 4 points in Part I and 20 points in Part II. Which grade does the student get?',
  o:[['Grade 4, because the sum is 24 points','The sum is enough for grade 4. But look at the points in Part I.'],
     ['Grade 3, one grade lower','There is no such rule. Look at the limit for each part.'],
@@ -269,7 +278,7 @@ const ALL=[
  fs:'Canvas: pages HC1 to HC4, table “Help and solutions”'},
 /* --- computer exercises --- */
 {id:'new',t:'New to STAR-CCM+?',
- r:'<p>In the computer exercises you simulate heat transfer with the program STAR-CCM+. You do not need to know it before the course.</p><ul><li>CE1 runs over two weeks, so that new users have time to learn the program.</li><li>Monday 18 January at 10:00: a short demonstration.</li><li>The page “STAR-CCM+ toolbox” has an introduction video, and the page CE1 has two tutorials for new users.</li><li>Every group member must learn to use the program. You need it again in the final project.</li></ul>',
+ r:'<p>In the computer exercises you simulate heat transfer with the program STAR-CCM+. You do not need to know it before the course.</p><ul><li>CE1 has two parts, A and B, but only one report. It runs over two weeks, so that new users have time to learn the program.</li><li>Monday 18 January at 10:00: a short demonstration.</li><li>The page “STAR-CCM+ toolbox” has an introduction video, and the page CE1 has two tutorials for new users.</li><li>Every group member must learn to use the program. You need it again in the final project.</li></ul>',
  q:'You have never used STAR-CCM+. What is right?',
  o:[['You must learn it before the course starts','The course needs no knowledge of the program. You learn it in CE1.'],
     ['One member of the group can do all simulations','Every member must learn the program. You need it again in the final project.'],
@@ -340,7 +349,7 @@ async function toPdf(pages,check){
 }
 
 const pickQ=a=>a.map(i=>ALL.find(x=>x.id===i));
-const COURSE=pickQ(['parts','points','own','person','away','due','late','ai','exam']);
+const COURSE=pickQ(['parts','points','project','own','person','away','due','late','ai','exam']);
 const HAND=pickQ(['steps4','six','units','check','help']);
 const COMP=pickQ(['new','where','form']);
 const TAB=[COURSE,HAND,COMP], NEED=[...COURSE,...HAND,...COMP], PARTS=['The course','Hand calculations','Computer exercises'];
@@ -468,6 +477,7 @@ function reportView(){
   <div><p class="msg" id="rm" role="status"></p><div class="row"><button class="go" id="dl">Download the report (PDF)</button>${canShare()?'<button id="share">Share or save</button>':''}</div>
   <p style="margin-top:10px">Then upload the file in Canvas under “${WHAT}”, before ${DUE}. If you used AI tools, write one or two sentences about it in the comment box there.</p></div>
   ${again.length?`<div><h3>Look at these once more</h3><p>You needed more than one try here. The report is still complete.</p><ul class="todo">${again.map(go).join('')}</ul></div>`:''}
+  <div><h3>Read more in Canvas</h3><p>This quiz has the key points. The details are in the module “Course management” in Canvas.</p><ul class="more"><li><b>Start here: course overview:</b> the plan and all deadlines.</li><li><b>Course organization and grading method:</b> all rules about points, groups, AI and the exam.</li><li><b>Aims, objectives, content &amp; outcomes:</b> what you learn.</li><li><b>Literature:</b> the course book and the chapters.</li><li><b>Contact info:</b> who to ask.</li></ul></div>
   <div><h3>This is your report</h3><div id="pv" role="img" aria-label="Preview of the report"></div></div>
   <div><h3>Go on with another phone or computer</h3><p>Your answers are saved only in this browser. Copy your personal link, send it to yourself, and open it on the other device. The link has your name and your answers in it, so do not give it to others.</p><div class="row"><button id="lk">Copy my personal link</button><span id="lm" role="status"></span></div></div>
   <div><h3>Start again</h3><div class="row"><button id="del">Delete all my answers</button><span id="dm" role="status"></span></div></div></div>`;
