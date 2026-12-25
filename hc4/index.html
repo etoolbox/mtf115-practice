@@ -123,6 +123,9 @@ const big=x=>x>=1e5?sg(x):n(x);
 const AIR=[[250,1.395,11.44,.0223,.720],[300,1.161,15.89,.0263,.707],[350,.995,20.92,.0300,.700],[400,.871,26.41,.0338,.690],[450,.774,32.39,.0373,.686],[500,.696,38.79,.0407,.684]];
 function air(T){let i=AIR.findIndex(r=>r[0]===T);if(i>=0){const r=AIR[i];return{T,x:0,a:r,r:r[1],nu:r[2],k:r[3],Pr:r[4],p3:rd(Math.cbrt(r[4]),3)}}
   i=AIR.findIndex(r=>r[0]>T)-1;const a=AIR[i],b=AIR[i+1],x=rd((T-a[0])/50,2),l=(j,k)=>rd(a[j]+x*(b[j]-a[j]),k);const Pr=l(4,3);return{T,x,a,b,r:l(1,3),nu:l(2,2),k:l(3,4),Pr,p3:rd(Math.cbrt(Pr),3)}}
+/* Thermal diffusivity of air (10^-6 m2/s), Table A.4. Used for the Rayleigh number in question 3 */
+const ALP={250:15.9,300:22.5,350:29.9,400:38.3};
+function alp(T){const a=250+50*Math.floor((T-250)/50),x=rd((T-a)/50,2);return x?rd(ALP[a]+x*(ALP[a+50]-ALP[a]),1):ALP[a]}
 
 /* ---------- handwriting pieces ---------- */
 const s=t=>`<span>${t}</span>`, fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`, res=t=>`<span class="res">${t}</span>`;
@@ -174,7 +177,9 @@ function calcB(p){
 }
 function calcC(p){
   const {L,T1,T2,e,ka,ec,kg,M}=p,A=T1+273,B=T2+273,dT=T1-T2,qc=ka*dT/L,top=rs(SB*(A**4-B**4),3),b1=rd(2/e-1,2),b2=rd(1/e+1/ec-1,1),qr=top/b1,qk=top/b2,tot=qc+qr,tk=qc+qk,qg=kg*dT/L;
-  return {A,B,dT,qc,top,b1,b2,qr,qk,tot,tk,dec:100*(tot-tk)/tot,qg,tg:qg+qk,qm:M.k*(M.hot-M.cold)/M.L};
+  /* Rayleigh number of the gap with the data of air, and of a gap of 10 cm (it grows with L^3) */
+  const Tm=(A+B)/2,nu=air(Tm).nu,al=alp(Tm),Ra=rs(9.81/Tm*dT*L**3/(nu*al)*1e12,3),wide=rs((.1/L)**3,3),Ra2=rs(Ra*wide,3);
+  return {A,B,dT,qc,top,b1,b2,qr,qk,tot,tk,dec:100*(tot-tk)/tot,qg,tg:qg+qk,qm:M.k*(M.hot-M.cold)/M.L,Tm,nu,al,Ra,wide,Ra2};
 }
 
 /* ---------- the questions of HC4, for any numbers ---------- */
@@ -277,11 +282,14 @@ function partsC(p){
    hint:`Bottom: 1/${e} + 1/${ec} − 1. The total is conduction and radiation together. Compare the total before and now.`,
    f:[{l:'radiation',u:'W/m²',v:c.qk,tol:.025,d:[[c.top/(2/ec-1),'Only one pane has the coating. The other pane is the same as before.'],[c.top/(1/e+1/ec),'The “− 1” in the bottom is missing.'],[c.qr*ec/e,'The radiation is not proportional to one emissivity here. Use the formula again.']]},
       {l:'total decreases by',u:'%',v:c.dec,tol:.035,alt:c.dec/100,d:[[100*(c.qr-c.qk)/c.qr,'That is the decrease of the radiation alone. Take the total, with the conduction.'],[100*c.tk/c.tot,'That is what is left. The question asks for the decrease.'],[100*(c.tot-c.tk)/c.tk,'You divided by the new total. Divide by the total before.'],[c.tot-c.tk,'That is the decrease in W/m². Divide it by the total before.']]}]},
-  {t:'Another gas in the gap',q:`The gap with the coated pane is now filled with ${gas}, k = ${kg} W/(m K). Calculate the total heat flux again. Conduction would be even smaller in a gap of 10 cm. Why do windows not have such wide gaps?`,
-   why:['The radiation is the same, because the gas does not stop it.','In a wide gap the gas does not stand still. It rises at the warm pane and falls at the cold pane, and carries heat with it. This is free convection (Lecture 4, part 2).'],
-   ln:[s('conduction:'),s(`${kg} ·`)+fr(c.dT,v(L))+s(`= ${n(c.qg)} ${WM}`),s(`total: ${n(c.qg)} + ${n(c.qk)} =`)+res(`${n(c.tg)} ${WM}`)],
-   hint:`Conduction with k = ${kg} W/(m K), plus the same radiation as in part 3`,
-   f:[{l:'total',u:'W/m²',v:c.tg,tol:.025,d:[[c.qg,'That is only the conduction. Add the radiation.'],[c.qg+c.qr,'The pane still has the coating. Use the radiation from part 3.'],[c.tk*kg/ka,'Only the conduction depends on k. The radiation is the same as before.'],[c.tk,`That is with air. Use k of ${gas}.`]]}],
+  {t:'Another gas, and a wider gap',q:`The gap with the coated pane is now filled with ${gas}, k = ${kg} W/(m K). Calculate the total heat flux again. Conduction would be even smaller in a gap of 10 cm. But does the gas still stand still? Calculate the Rayleigh number for the gap of ${mm(L)} and for a gap of 10 cm, with the data of air: ν = ${c.nu}${M6} m²/s and α = ${c.al}${M6} m²/s. Why do windows not have such wide gaps?<br>${eq('Ra =',fr(`g β (${f1} − ${f2}) L<sup>3</sup>`,'ν α'))}`,
+   why:['The radiation is the same, because the gas does not stop it.','Warm gas is lighter and wants to rise. Friction and conduction hold it back. The Rayleigh number compares the two. Here g = 9.81 m/s², and for a gas β = 1/T<sub>m</sub>, with the mean temperature of the two panes in K.',`In the gap of ${mm(L)} the gas moves only slowly. In a gap of 10 cm, Ra is ${n(c.wide)} times larger. There the gas does not stand still. It rises at the warm pane and falls at the cold pane, and carries heat with it. This is free convection (Lecture 4, part 2).`],fs:'Rayleigh number: Lecture 4, part 2, slide 15',
+   ln:[s('conduction:'),s(`${kg} ·`)+fr(c.dT,v(L))+s(`= ${n(c.qg)} ${WM}`),s(`total: ${n(c.qg)} + ${n(c.qk)} =`)+res(`${n(c.tg)} ${WM}`),
+       s(`T<sub>m</sub> = (${c.A} + ${c.B}) / 2 = ${v(c.Tm)} K`),s('Ra =')+fr(`9.81 · ${c.dT} · ${v(L)}<sup>3</sup>`,`${v(c.Tm)} · ${c.nu}${M6} · ${c.al}${M6}`)+s('=')+res(big(c.Ra)),s(`10 cm: (100 / ${v(L*1000)})<sup>3</sup> = ${n(c.wide)} times larger`),s('Ra =')+res(big(c.Ra2))],
+   hint:`Conduction with k = ${kg} W/(m K), plus the same radiation as in part 3. Rayleigh number: g = 9.81 m/s², β = 1/T<sub>m</sub> with T<sub>m</sub> in K, L in m, and ν and α with 10<sup>−6</sup>. For 10 cm: Ra grows with L<sup>3</sup>`,
+   f:[{l:'total',u:'W/m²',v:c.tg,tol:.025,d:[[c.qg,'That is only the conduction. Add the radiation.'],[c.qg+c.qr,'The pane still has the coating. Use the radiation from part 3.'],[c.tk*kg/ka,'Only the conduction depends on k. The radiation is the same as before.'],[c.tk,`That is with air. Use k of ${gas}.`]]},
+      {l:'Ra, narrow gap',u:'',v:c.Ra,tol:.03,d:[[c.Ra*1e9,'Use the width of the gap in metres.'],[c.Ra*1e-12,'ν and α are given in 10⁻⁶ m²/s. Multiply both by 10⁻⁶.'],[c.Ra*1e-6,'ν and α are both given in 10⁻⁶ m²/s. One of them is without 10⁻⁶ in your calculation.'],...(A+B>0?[[c.Ra*c.Tm/((A+B)/2),'β = 1/T<sub>m</sub> needs the mean temperature in kelvin.']]:[]),[c.Ra*c.Tm,'β is missing. For a gas, β = 1/T<sub>m</sub>.'],[c.Ra/L**2,'The width of the gap has the power 3.'],[c.Ra/L,'The width of the gap has the power 3, and not 2.'],[c.Ra*c.al/c.nu,'You divided by ν². That is the Grashof number. Divide by ν · α.'],[c.Ra/9.81,'g = 9.81 m/s² is missing.']]},
+      {l:'Ra, 10 cm',u:'',v:c.Ra2,tol:.03,d:[[c.Ra,`That is the gap of ${mm(L)}. Now L = 0.1 m.`],[c.Ra*.1/L,'Ra grows with L³, and not with L.'],[c.Ra*(.1/L)**2,'Ra grows with L³, and not with L².'],[c.Ra2*1e6,'Use 0.1 m for 10 cm.'],[c.Ra2*1e-12,'ν and α are given in 10⁻⁶ m²/s. Multiply both by 10⁻⁶.']]}],
    c:{q:'Why do windows not have a gap of 10 cm?',o:['The radiation becomes much larger in a wide gap','The gas starts to move in a wide gap and carries heat','The gas conducts heat better in a wide gap'],a:1,no:['The formula for the radiation does not have the width of the gap.','','k of the gas is the same. What can the gas do when it has more space?']}},
   {t:'Another gap, with still air',q:`Here is a hotter gap: ${v(M.L*100)} cm between a surface at ${M.hot} K and a surface at ${M.cold} K. The air has k = ${M.k} W/(m K). Calculate the heat flux by conduction if the air stands still.`,
    why:['In HC4, save this number. You simulate such a gap in CE3. There the air moves, and you will see how many times larger the heat flux becomes.','Later: the heat flux from the simulation divided by this number is the Nusselt number of the gap.'],fs:'Fourier’s law, formula sheet (2)',
