@@ -238,13 +238,13 @@ hole(W,done){let o='';const x=W*.16,y=12,w=W*.68,h=136,q=y+48,a=12;o+=rect(x,y,w
   return [178,o+txt(W/2,172,'each hit: 75 % is left','middle','r')]}
 };
 
-/* ---------- the questions for the class: questions 1 and 2 of the radiation exercise ----------
+/* ---------- the questions for the class: questions 1 and 2 of HC5 ----------
    it: the parts that the student answers alone and again after the talk [text, why it is wrong (0 = right)].
    talk: what the group does on paper. num: a table that the group calculates during the talk. own: a short text in the student's own words. */
 const CLASS=[
-{id:'solar',day:'Monday',lab:'Solar collector',t:'A solar collector',rt:'Solar collector',f:'solar',q:'The sun heats a plate, and water in small pipes takes the useful heat away. The back of the plate is insulated, and there is no glass in front of it. You can choose between black paint and a selective coating. This is question 1 of the radiation exercise.',
+{id:'solar',day:'Monday',lab:'Solar collector',t:'A solar collector',rt:'Solar collector',f:'solar',q:'The sun heats a plate, and water in small pipes takes the useful heat away. The back of the plate is insulated, and there is no glass in front of it. You can choose between black paint and a selective coating. This is question 1 of HC5.',
  d:['sun: 800 W/m²','plate 60 °C','air 20 °C, h = 8 W/(m² K)','sky 0 °C','black paint: α = 0.95, ε = 0.95','coating: α = 0.95, ε = 0.10'],
- home:'slides 11 to 13 and question 1 of the radiation exercise',
+ home:'slides 11 to 13 and question 1 of HC5',
  it:[{s:'useful heat',q:'First make a guess for the black paint. How much of the absorbed sunlight becomes useful heat in the water?',
    o:[['Almost all of it','The plate absorbs 95 % of the sunlight, that is right. But a warm plate also gives heat to the air and to the sky.'],
       ['About half','This is right for the selective coating. The black plate radiates much more.'],
@@ -267,10 +267,10 @@ const CLASS=[
  own:'How can the coating absorb 95 % of the sunlight and still have an emissivity of only 0.10? Use the two wavelengths. Write 2 or 3 sentences.',
  ln:[s('760 = convection + radiation + useful'),s('black: 760 − 320 − 363 =')+res('77'),s('coating: 760 − 320 − 38 =')+res('402'),s('sun: 0.50 μm, plate: 8.7 μm'),s('pump off: 65 °C and')+res('105 °C')],
  ex:['Both surfaces absorb 760 W/m², and both lose 320 W/m² to the air. Only the radiation is different: 363 W/m² from the black paint, and 38 W/m² from the coating. So the coating gives five times more useful heat.','The sunlight has short wavelengths (about 0.5 μm), and the plate radiates at long wavelengths (about 9 μm). The coating absorbs well at the short ones and emits badly at the long ones. At each wavelength, it still absorbs as well as it emits. Such a surface is not gray, so you need two values: α for the sunlight and ε for its own radiation.','When the pump stops, the plate gets hotter until convection and radiation together take 760 W/m². With the coating, the water can boil.'],
- fs:'Slides 11 to 13. Radiation exercise, question 1. Practise: question library 5.6 and 5.16'},
-{id:'shield',day:'Monday',lab:'Radiation shield',t:'A radiation shield',rt:'Radiation shield',f:'shield',q:'A hot plate and a cold plate stand close to each other. To protect the cold plate, you put a thin metal sheet between them. This is question 2 of the radiation exercise.',
+ fs:'Slides 11 to 13. HC5, question 1. Practise: question library 5.6 and 5.16'},
+{id:'shield',day:'Monday',lab:'Radiation shield',t:'A radiation shield',rt:'Radiation shield',f:'shield',q:'A hot plate and a cold plate stand close to each other. To protect the cold plate, you put a thin metal sheet between them. This is question 2 of HC5.',
  d:['hot plate: 600 K, ε = 0.8','cold plate: 330 K, ε = 0.8','shield: ε = 0.1 on both sides','distance between the plates: 20 mm','air: k = 0.038 W/(m K)'],
- home:'slides 21 to 24 and question 2 of the radiation exercise',
+ home:'slides 21 to 24 and question 2 of HC5',
  it:[{s:'resistances',q:'The radiation goes from the hot plate to the shield and then to the cold plate. How many resistances are there in the line?',
    o:[['Four','Four surfaces, that is right. But what is between the surfaces?'],
       ['Six',0],
@@ -294,13 +294,13 @@ const CLASS=[
     {n:'conduction through the air (W/m²)',v:[{v:513,s:'513',tol:.012,d:[[1026,'The heat must go through the whole distance, 20 mm.'],[10.26,'Divide by the distance, in m.'],[.513,'The digits are right, but look at the distance. It is 0.020 m.']]}]}]},
  ln:[s('σ (600'+p4+' − 330'+p4+') = 6676 W/m<sup>2</sup>'),s('without:')+fr('6676','1.5')+s('=')+res('4450'),s('with:')+fr('6676','20.5')+s('=')+res('326'),s('T<sub>3</sub><sup>4</sup> =')+fr('600'+p4+' + 330'+p4,'2')+s('→')+res('516 K'),s('air:')+fr('0.038 · 270','0.020')+s('=')+res('513')],
  ex:['There are six resistances: four surfaces and two gaps, 0.25 + 1 + 9 + 9 + 1 + 0.25 = 20.5. The two shiny sides of the shield have 18 of them. So a shiny shield is important, and 14 times less heat goes through.','The shield has the mean value of T⁴, because the resistance is the same on both sides. It is 84 K colder than the hot plate, and 186 K hotter than the cold plate.','Now the air carries the largest part of the heat. A vacuum takes this part away too. This is why a thermos has both shiny walls and a vacuum.'],
- fs:'Slides 21 to 24, and Lecture 4 (part 1), slide 14. Radiation exercise, question 2. Practise: question library 5.4 and 5.9'}
+ fs:'Slides 21 to 24, and Lecture 4 (part 1), slide 14. HC5, question 2. Practise: question library 5.4 and 5.9'}
 ];
 
 /* ---------- the theory questions and the questions on the slides ----------
    id, t title, q question, d data, f picture, o answers [text, why it is wrong (0 = right)],
    ln handwritten lines, ex explanation, fs where to read, sl slider for the picture.
-   The numbers are not from HC1-HC4, CE1-CE3, the radiation exercise or the final project, and must stay different from them. */
+   The numbers are not from HC1-HC5, CE1-CE3 or the final project, and must stay different from them. */
 const ALL=[
 {id:'kelvin',t:'Which unit?',f:'kelvin',q:'A wall has 45 °C, and it radiates to a room with 20 °C. A student puts °C into the formula and calculates 45⁴ − 20⁴. What happens to the answer?',
  o:[['It is right, as in convection','In convection, only T₁ − T₂ counts, and this is the same in °C and in K. Is this also true for <span class="nb">T₁⁴ − T₂⁴?</span>'],
