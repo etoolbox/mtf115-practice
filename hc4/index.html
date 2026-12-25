@@ -93,6 +93,14 @@ input.r{border-color:var(--ok)}input.w{border-color:var(--red)}
 @media(max-width:440px){#bar .in{gap:5px}#bar button{padding:0 9px;font-size:15px}#play{min-width:66px}#pos{display:none}}
 #pos{margin-inline-start:auto;font-weight:600}
 </style>
+<style>
+/* small screens: the handwriting and the tables get a little smaller, so that whole lines are visible */
+@media(max-width:345px){.calc.calc.calc.calc{font-size:14.4px}.ln{gap:.24em}.sk.sk{width:262px;height:auto}.pt.pt{font-size:13px}.pt.pt th,.pt.pt td{padding:4px 5px}}
+@media(min-width:346px) and (max-width:366px){.calc.calc.calc.calc{font-size:16px}}
+@media(min-width:367px) and (max-width:389px){.calc.calc.calc.calc{font-size:17.2px}}
+@media(min-width:680px) and (max-width:780px){.calc.calc.calc.calc{font-size:16.8px}.pt.pt{font-size:14px}.pt.pt th,.pt.pt td{padding:4px 6px}}
+@media(min-width:781px) and (max-width:830px){.calc.calc.calc.calc{font-size:18.2px}}
+</style>
 <main id="main"><div class="in"><div id="qs"><button data-n="0">Question 1</button><button data-n="1">Question 2</button><button data-n="2">Question 3</button></div><h2 id="qt"></h2><div id="paper"></div></div>
 <svg id="pen" viewBox="0 0 34 34" aria-hidden="true"><path d="M2 32 6 21 25 2l7 7L13 28Z" fill="#f9d46c" stroke="#0d3a69" stroke-width="2"/><path d="M2 32 6 21l7 7Z" fill="#0d3a69"/></svg>
 </main>
@@ -377,7 +385,10 @@ function draw(){
 /* ---------- writing by hand ---------- */
 let busy=false,paused=false,skip=false,run=false,job=0;
 const frame=()=>new Promise(requestAnimationFrame), wait=async ms=>{const j=job;let t=0,l=performance.now();while(t<ms&&!skip&&j===job){await frame();const k=performance.now();if(!paused)t+=k-l;l=k}};
+const fit=e=>{e.style.fontSize='';const W=e.clientWidth-9,w=Math.max(0,...[...e.querySelectorAll('.ln')].map(l=>l.offsetWidth));if(W>60&&w>W)e.style.fontSize=Math.max(11,parseFloat(getComputedStyle(e).fontSize)*W/w-.05)+'px'};
+const fitAll=()=>paper.querySelectorAll('.calc').forEach(fit);
 async function write(calcEl){
+  fit(calcEl);
   const j=++job,L=[...calcEl.querySelectorAll('.ln')];busy=true;skip=false;paused=false;bar();
   L.forEach(e=>e.style.clipPath='inset(-14px 100% -14px -6px)');
   for(const e of L){
@@ -412,7 +423,7 @@ function render(){
   $('#tabW').setAttribute('aria-selected',S.mode==='W');$('#tabT').setAttribute('aria-selected',S.mode==='T');
   document.querySelectorAll('#qs button').forEach((b,i)=>b.setAttribute('aria-current',i===S.q));$('#qt').textContent=TITLES[S.q];
   if(S.mode==='W')paper.innerHTML=[...Array(S.done[S.q]).keys()].map(stepW).join('');else renderTry();
-  draw();bar();
+  fitAll();draw();bar();
 }
 const show=e=>e.scrollIntoView({block:'nearest',behavior:still?'auto':'smooth'});
 const goto=k=>{stop();S.q=k;S.typed=[];S.sel=S.bad=null;S.msg='';S.hint=false;render()};
@@ -485,7 +496,7 @@ paper.addEventListener('click',e=>{
 });
 
 /* ---------- start ---------- */
-const ro=new ResizeObserver(draw);ro.observe($('#fin'));
+const ro=new ResizeObserver(()=>{draw();fitAll()});ro.observe($('#fin'));document.fonts?.ready.then(fitAll);
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
 const start=d=>{let o=d?.mode?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(NAME))}catch{}if(o?.p?.a&&o.p.b&&o.p.c&&Array.isArray(o.got)&&Array.isArray(o.done))S={...S,...o};S.done=S.done.map(x=>Math.max(1,x));render()};
 hot?.ready?hot.ready(start):start(hot?.data);
