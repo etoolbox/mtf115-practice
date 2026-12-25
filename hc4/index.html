@@ -94,6 +94,7 @@ input.r{border-color:var(--ok)}input.w{border-color:var(--red)}
 #pos{margin-inline-start:auto;font-weight:600}
 </style>
 <style>
+.step.step{scroll-margin-bottom:24px}
 /* small screens: the handwriting and the tables get a little smaller, so that whole lines are visible */
 @media(max-width:345px){.calc.calc.calc.calc{font-size:14.4px}.ln{gap:.24em}.sk.sk{width:262px;height:auto}.pt.pt{font-size:13px}.pt.pt th,.pt.pt td{padding:4px 5px}}
 @media(min-width:346px) and (max-width:366px){.calc.calc.calc.calc{font-size:16px}}
@@ -185,15 +186,15 @@ function partsA(p){
    why:[`Look at one tube and the space around it, with the height ${S}. The same air that comes in through ${S} must pass through the smaller opening ${S} − D. So it must go faster.`],fs:'Lecture 3, part 2, slides 7 to 9',
    ln:[s(`V ${S} = ${Vm} (${S} − D)`),s(`${Vm} =`)+fr(S,`${S} − D`)+s('V'),s(`${Vm} =`)+fr(v(ST),`${v(ST)} − ${v(D)}`)+s(`· ${V} =`)+res(`${n(c.Vm)} m/s`)],
    hint:`${Vm} = ${S} / (${S} − D) · V`,
-   f:[{l:Vm,u:'m/s',v:c.Vm,d:[[V*ST/D,`The opening between the tubes is ${S} − D, and not D.`],[V*(ST-D)/ST,'Upside down. The air must go faster in the narrow place.'],[V,'That is the speed before the tubes. The air goes faster between them.'],[V*ST/(ST-D/2),`From one tube to the next, two halves of a tube are in the way. The opening is ${S} − D.`]]}],
-   quiz:{q:'Now the tubes stand closer to each other, with the same diameter. The speed before the tubes is the same. What happens to the highest speed?',o:['It becomes higher','It becomes lower','It does not change'],a:0,ex:`The opening ${S} − D becomes smaller, and the same rule as above gives a higher speed. The pressure loss also becomes larger.`}},
+   f:[{l:Vm,u:'m/s',v:c.Vm,d:[[V*ST/D,`The opening between the tubes is ${S} − D, and not D.`],[V*(ST-D)/ST,'Upside down. The air must go faster in the narrow place.'],[V,'That is the speed before the tubes. The air goes faster between them.'],[V*ST/(ST-D/2),`From one tube to the next, two halves of a tube are in the way. The opening is ${S} − D.`]]}]},
   {t:'Properties and Reynolds number',q:`You do not know how warm the air becomes. Guess that it has ${g} °C after the tubes, so the mean temperature is ${v((Tin+g)/2)} °C. Take ν and k of air at this temperature. Calculate Re with ${Vm} and D.`,tab:airTab(250,350),
    why:['In a tube bank, take the properties at the mean temperature of the air, and not at the film temperature.',`In the same way, Pr = ${a.Pr.toFixed(3)}. The correlation in part 3 is valid for Re between 1000 and 200 000.`],fs:'Lecture 3, part 2, slides 7 to 9',
    ln:[s(`${v((Tin+g)/2)} °C + 273 = ${v(c.Tm)} K`),...airLn(a),s('Re =')+fr(`${Vm} D`,'ν')+s('=')+fr(`${n(c.Vm)} · ${v(D)}`,`${a.nu.toFixed(2)}${M6}`),s('Re =')+res(n(c.Re))],
    hint:`Take a straight line between two rows of the table. Then Re = ${Vm} D / ν, with ν in 10<sup>−6</sup> m²/s`,
    f:[{l:'ν',u:'·10⁻⁶ m²/s',v:a.nu,tol:.007,alt:a.nu*1e-6,d:[...(a.x?[[a.a[2],`That is the value at ${a.a[0]} K. Go ${v(a.x*100)} % of the way to the next row.`],[a.b[2],`That is the value at ${a.b[0]} K. Go ${v(a.x*100)} % of the way from the row before.`]]:[]),[air((Tin+Tw)/2+273).nu,'That is the film temperature. In a tube bank, use the mean temperature of the air before and after the tubes.']]},
       {l:'k',u:'W/(m K)',v:a.k,tol:.007,d:[...(a.x?[[a.a[3],`That is the value at ${a.a[0]} K. Go ${v(a.x*100)} % of the way to the next row.`],[a.b[3],`That is the value at ${a.b[0]} K. Go ${v(a.x*100)} % of the way from the row before.`]]:[]),[air((Tin+Tw)/2+273).k,'That is the film temperature. In a tube bank, use the mean temperature of the air before and after the tubes.']]},
-      {l:'Re',u:'',v:c.Re,tol:.02,d:[[V*D/c.nu,`You used the speed before the tubes. Use ${Vm}.`],[c.Vm*ST/c.nu,'Use the diameter of the tubes, and not the distance between them.'],[c.Re/2,'You used the radius. Use the diameter.']]}]},
+      {l:'Re',u:'',v:c.Re,tol:.02,d:[[V*D/c.nu,`You used the speed before the tubes. Use ${Vm}.`],[c.Vm*ST/c.nu,'Use the diameter of the tubes, and not the distance between them.'],[c.Re/2,'You used the radius. Use the diameter.']]}],
+   quiz:{q:'Now the tubes stand closer to each other, with the same diameter. The speed before the tubes is the same as before. What happens to the highest speed?',o:['It becomes higher','It becomes lower','It does not change'],a:0,ex:`The opening ${S} − D becomes smaller, and the same rule as above gives a higher speed. The pressure loss also becomes larger.`}},
   {t:'Nusselt number and h',q:`Calculate Nu and h with the correlation Nu = C<sub>2</sub> · 0.27 Re<sup>0.63</sup> Pr<sup>0.36</sup>. For ${NL} rows, C<sub>2</sub> = ${C2}. (For air you can put the last factor, (Pr/Pr<sub>s</sub>)<sup>1/4</sup>, equal to 1.) Use Pr = ${a.Pr.toFixed(3)}.`,
    why:['In the bank the air is faster and more turbulent than around one single tube. So h is larger.'],fs:'Lecture 3, part 2, slides 7 to 9',
    ln:[s(`Re<sup>0.63</sup> = ${n(c.Re)}<sup>0.63</sup> = ${n(c.R)}`),s(`Pr<sup>0.36</sup> = ${a.Pr.toFixed(3)}<sup>0.36</sup> = ${c.P}`),s(`Nu = ${C2} · 0.27 · ${n(c.R)} · ${c.P} =`)+res(n(c.N)),s('h =')+fr('Nu k','D')+s('=')+fr(`${n(c.N)} · ${a.k.toFixed(4)}`,v(D)),s('h =')+res(`${n(c.h)} ${WK}`)],
@@ -393,7 +394,7 @@ async function write(calcEl){
   L.forEach(e=>e.style.clipPath='inset(-14px 100% -14px -6px)');
   for(const e of L){
     const w=e.offsetWidth,dur=still?1:Math.max(500,w*5);let t=0,l=performance.now();
-    if(!skip&&!still){const r=e.getBoundingClientRect();if(r.bottom>innerHeight-90)scrollBy({top:r.bottom-innerHeight+190,behavior:'smooth'})}
+    if(!skip&&!still){const r=e.getBoundingClientRect();const hb=$('#bar').offsetHeight;if(r.bottom>innerHeight-hb-24)scrollBy({top:r.bottom-innerHeight+hb+124,behavior:'smooth'})}
     while(t<1&&!skip&&j===job){
       await frame();if(j!==job)return false;const k=performance.now();if(!paused)t=Math.min(1,t+(k-l)*S.sp/dur);l=k;
       e.style.clipPath=`inset(-14px ${(1-t)*100}% -14px -6px)`;
@@ -414,7 +415,7 @@ function quizHtml(i){let z=parts(BASE)[S.q][i].quiz;if(!z)return'';{const m=z.o.
 const stepW=i=>{const x=parts(BASE)[S.q][i];return `<section class="step" id="s${i}"><div class="note"><h3>${i+1}) ${x.t}</h3><p class="ask">${x.q}</p>${x.tab||''}${why(x)}</div><div class="calc" tabindex="-1">${lines(x.ln)}</div><div class="qz">${quizHtml(i)}</div></section>`};
 function bar(){
   const d=S.done[S.q],end=d>4&&!busy;
-  $('#bar').style.display=S.mode==='W'?'':'none';
+  $('#bar').style.display=S.mode==='W'?'':'none';document.documentElement.style.scrollPaddingBottom=$('#bar').offsetHeight+14+'px';
   $('#play').textContent=busy&&!paused&&run?'Pause':end?'Replay':'Play';
   $('#pos').textContent=`Question ${S.q+1}, part ${d||1} of 5`;$('#speed').textContent=S.sp+'×';$('#back').disabled=d<2;
   $('#next').textContent=end&&S.q<2?'Question '+(S.q+2):'Next';$('#next').disabled=end&&S.q===2;$('#all').disabled=end;save();
@@ -496,7 +497,7 @@ paper.addEventListener('click',e=>{
 });
 
 /* ---------- start ---------- */
-const ro=new ResizeObserver(()=>{draw();fitAll()});ro.observe($('#fin'));document.fonts?.ready.then(fitAll);
+const ro=new ResizeObserver(()=>{draw();fitAll();document.documentElement.style.scrollPaddingBottom=$('#bar').offsetHeight+14+'px'});ro.observe($('#fin'));document.fonts?.ready.then(fitAll);
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
 const start=d=>{let o=d?.mode?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(NAME))}catch{}if(o?.p?.a&&o.p.b&&o.p.c&&Array.isArray(o.got)&&Array.isArray(o.done))S={...S,...o};S.done=S.done.map(x=>Math.max(1,x));render()};
 hot?.ready?hot.ready(start):start(hot?.data);
