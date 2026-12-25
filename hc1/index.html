@@ -297,7 +297,7 @@ async function write(calcEl){
     const w=e.offsetWidth,dur=still?1:Math.max(500,w*5);let t=0,l=performance.now();
     if(!skip&&!still){const r=e.getBoundingClientRect();if(r.bottom>innerHeight-90)scrollBy({top:r.bottom-innerHeight+190,behavior:'smooth'})}
     while(t<1&&!skip&&j===job){
-      await frame();const k=performance.now();if(!paused)t=Math.min(1,t+(k-l)*S.sp/dur);l=k;
+      await frame();if(j!==job)return false;const k=performance.now();if(!paused)t=Math.min(1,t+(k-l)*S.sp/dur);l=k;
       e.style.clipPath=`inset(-14px ${(1-t)*100}% -14px -6px)`;
       if(!still){const a=e.getBoundingClientRect(),b=$('#main').getBoundingClientRect();pen.style.display='block';pen.style.transform=`translate(${a.left-b.left+w*t}px,${a.top-b.top+a.height/2-28+Math.sin(t*w/5)*5}px)`}
     }
