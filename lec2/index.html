@@ -23,6 +23,7 @@ button.go{background:var(--navy);color:#fff}button:disabled{opacity:.45;cursor:d
 sub,sup{font-size:.68em;line-height:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<meta name="darkreader-lock">
 </head>
 <body>
 
@@ -111,6 +112,11 @@ textarea{min-height:128px;resize:vertical}input.tx{height:48px;max-width:420px}
 @media(max-width:440px){nav{gap:4px}nav button{padding:8px 9px;font-size:15px}nav button span{font-size:13.5px}.nt{font-size:15px}.nt th:first-child{width:25%}.nt input{padding:0 5px;font-size:16px}}
 @media(max-width:350px){nav{gap:3px}nav button{padding:8px 6px;font-size:14px}nav button span{font-size:12.5px}.nt{font-size:14px}}
 @media(min-width:760px){.L .box,.R .box,.talk,.card .go1,.card .ex,.card .calc{order:0}}
+
+/* --- tips --- */
+#tip:not(:empty){padding-top:20px}#tip .talk{max-width:820px}.talk ul{margin:0 0 14px;padding-inline-start:20px;max-width:68ch}.talk li{margin:0 0 6px}.talk p.nosave{font-weight:700;color:#a30f16}
+.later{margin-top:16px}.later h3{font-size:19px}.talk .row button{background:#fff;color:#0d3a69;border-color:#0d3a69}
+#tips{margin-top:34px;background:var(--bg);max-width:820px;border:2px solid var(--grid);border-radius:10px;padding:4px 16px}#tips summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}#tips summary::before{content:"+";display:inline-block;width:22px;font-weight:700}#tips[open] summary::before{content:"–"}#tips summary::-webkit-details-marker{display:none}#tips ul{margin:0 0 14px;padding-inline-start:20px;max-width:68ch}#tips li{margin:0 0 6px}
 .nt.one th:first-child{width:46%}.nt.one th{vertical-align:middle}.nt.one input{max-width:200px}
 </style>
 
@@ -119,7 +125,7 @@ textarea{min-height:128px;resize:vertical}input.tx{height:48px;max-width:420px}
 <p>“In class” and “Theory” together are your lecture report 2. “Slides” is extra practice. Your answers stay in this browser, and you make the report at the end.</p>
 <nav role="tablist" aria-label="Parts of the page"><button role="tab" id="t0" aria-controls="main">In class<span></span></button><button role="tab" id="t1" aria-controls="main">Theory<span></span></button><button role="tab" id="t2" aria-controls="main">Slides<span></span></button><button role="tab" id="t3" aria-controls="main">Report<span></span></button></nav>
 </div></header>
-<main id="main"><div class="in"><div id="ask2"></div><div id="qs" role="group" aria-label="Questions"></div><div id="view"></div></div></main>
+<main id="main"><div class="in"><div id="ask2"></div><div id="tip"></div><div id="qs" role="group" aria-label="Questions"></div><div id="view"></div><details id="tips" hidden><summary>Tips: how to keep your answers</summary><div></div></details></div></main>
 
 <script>
 {
@@ -295,7 +301,7 @@ nusselt(W,done){let o='';const P=(x,w,flow,n,l)=>{o+=box(x,126,w,16,'#c8161d')+l
    it: the parts that the student answers alone and again after the talk [text, why it is wrong (0 = right)].
    talk: what the group does on paper. num: a table that the group calculates during the talk. own: a short text in the student's own words. */
 const CLASS=[
-{id:'suit',day:'Monday',lab:'Monday 1',t:'The suit',f:'suit',q:'A suit with a thin layer of insulation covers the whole body. The body may lose only 100 W, in cold air and in cold water.',
+{id:'suit',day:'Monday',lab:'Mon: suit',t:'The suit',f:'suit',q:'A suit with a thin layer of insulation covers the whole body. The body may lose only 100 W, in cold air and in cold water.',
  d:['A = 1.8 m²','skin: 3 mm, k = 0.3','insulation: k = 0.014','air: h = 2, h<sub>r</sub> = 5.9','water: h = 200'],
  home:'slides 2 to 4 of the Monday slides',
  it:[{s:'air or water',q:'Where must the insulation be thicker?',
@@ -320,7 +326,7 @@ const CLASS=[
  ln:[s('R″ = 25 · 1.8/100 = 0.45'),s('air: 0.45 − 0.01 − 0.127 = 0.313'),s('L = 0.014 · 0.313 =')+res('4.4 mm'),s('water: 0.45 − 0.01 − 0.005 = 0.435'),s('L = 0.014 · 0.435 =')+res('6.1 mm'),s('skin: 35 − (100/1.8) · 0.01 =')+res('34.4 °C')],
  ex:['In air, the outside of the suit is already a good resistance: 0.127 of the 0.45 that you need. In water it is almost nothing, so the insulation must do nearly all the work.','The same 100 W go through the same 3 mm of skin, so the temperature falls by the same 0.6 K. In water there is no radiation, because water lets no heat radiation through.'],
  fs:'Slides of Monday, slide 4 (Example 3.1). Practise: question library 1.18'},
-{id:'corner',day:'Monday',lab:'Monday 2',t:'The corner of a wall',rt:'The corner',ownT:'Heat that is made, and heat that is stored',f:'corner',q:'You see the corner of an outer wall from above. The temperatures do not change with time.',
+{id:'corner',day:'Monday',lab:'Mon: corner',t:'The corner of a wall',rt:'The corner',ownT:'Heat that is made, and heat that is stored',f:'corner',q:'You see the corner of an outer wall from above. The temperatures do not change with time.',
  home:'slides 6 to 15 of the Monday slides',
  it:[{s:'the isotherms',q:'Isotherms are lines of equal temperature. How do they go in the wall?',
    o:[['Straight through the wall, from the room to the outside','On this way the temperature falls from warm to cold, so it is not the same along the line. This is how the heat goes.'],
@@ -335,7 +341,7 @@ const CLASS=[
  ln:[s('along an isotherm:'),s('slope = 0')+s('→')+res('q″ = 0'),s('the heat crosses the lines'),s('at a right angle')],
  ex:['The isotherms follow the wall and bend around the corner. In the corner, a small inside surface gives heat to a large outside surface. So the inside gets colder there: 15 °C in the corner, and 18 °C on the flat wall. (Calculated for a wall of 0.3 m with k = 0.2.)','Heat is made when another form of energy becomes heat in the body, as in a battery or an electric cable. Heat is stored when the body gets warmer, as a steel shaft in a furnace. When it gets colder, the stored heat comes out again.'],
  fs:'Slides of Monday, slides 6, 11 and 16. Practise: question library 2.1, 2.2 and 2.15'},
-{id:'ball',day:'Wednesday',lab:'Wednesday 1',t:'A ball that cools in two steps',rt:'The ball',f:'ball',q:'A hot metal ball cools first in air, and then in water. The air and the water have 20 °C.',
+{id:'ball',day:'Wednesday',lab:'Wed: ball',t:'A ball that cools in two steps',rt:'The ball',f:'ball',q:'A hot metal ball cools first in air, and then in water. The air and the water have 20 °C.',
  d:['radius 5 mm','ρ = 3000 kg/m³','c = 1000 J/(kg K)','k = 20 W/(m K)'],
  home:'slides 5 to 7 of the Wednesday slides',
  it:[{s:'one temperature',q:'Where can you use one temperature for the whole ball?',
@@ -356,7 +362,7 @@ const CLASS=[
  ln:[s('L<sub>c</sub> = r/3 = 1.67 mm'),s('air: Bi = ')+res('0.0008')+s('&lt; 0.1'),s('τ = 500 s'),s('t = 500 · ln(380/315) =')+res('94 s'),s('water: Bi = ')+res('0.5')+s('&gt; 0.1')],
  ex:['In air, the resistance at the surface is much larger than the resistance inside. The heat has time to come out from the middle, so the whole ball has almost one temperature.','In water, the surface gets cold first. After 2 s the surface has 59 °C and the middle 95 °C, but the method says 50 °C for all. So the ball needs more time than the method says. For Bi larger than 0.1 you need the conduction equation, for example in STAR-CCM+.'],
  fs:'Slides of Wednesday, slides 6, 7 and 10. Practise: question library 2.3, 2.8 and 2.20'},
-{id:'plate',day:'Wednesday',lab:'Wednesday 2',t:'Water over a plate',rt:'The plate',f:'plate',q:'Water flows over a plate that is 0.6 m long, with 1 m/s. First the water has 300 K, and then 350 K. The flow becomes turbulent at '+nb('Re = 5 · 10⁵')+'.',
+{id:'plate',day:'Wednesday',lab:'Wed: plate',t:'Water over a plate',rt:'The plate',f:'plate',q:'Water flows over a plate that is 0.6 m long, with 1 m/s. First the water has 300 K, and then 350 K. The flow becomes turbulent at '+nb('Re = 5 · 10⁵')+'.',
  d:['300 K: ρ = 997, μ = 855 · 10⁻⁶','350 K: ρ = 974, μ = 365 · 10⁻⁶'],
  home:'slides 15 to 19 of the Wednesday slides',
  it:[{s:'turbulent earlier',q:'In which water does the flow become turbulent earlier on the plate?',
@@ -548,7 +554,7 @@ const LECT=2, DUE='Friday 29 January, 13:30';
 
 /* ---------- state: saved in the student's own browser after every answer and every letter ----------
    p tab, q question in each tab, pick answers tried, how: first, later, shown or done, c the class questions, when: time when all was finished */
-const NAME='mtf115-lec2', blank=()=>({p:0,q:[0,0,0],pick:{},how:{},c:{},name:'',when:0});
+const NAME='mtf115-lec2', blank=()=>({p:0,q:[0,0,0],pick:{},how:{},c:{},name:'',when:0,tip:0});
 let S=blank();
 const save=()=>{try{localStorage.setItem(NAME,JSON.stringify(S))}catch{}};
 const isDone=x=>!!S.how[x.id], count=a=>a.filter(isDone).length, ready=()=>count(NEED)===NEED.length;
@@ -559,7 +565,7 @@ function clean(o){
   const n=blank();if(!o||typeof o!=='object')return n;
   const int=(v,m)=>Number.isInteger(v)&&v>=0&&v<m;
   n.p=int(o.p,4)?o.p:0;if(Array.isArray(o.q))n.q=[0,1,2].map(i=>int(o.q[i],TAB[i].length)?o.q[i]:0);
-  n.name=typeof o.name==='string'?o.name.slice(0,80):'';n.when=Number.isFinite(o.when)&&o.when>0?o.when:0;
+  n.tip=o.tip?1:0;n.name=typeof o.name==='string'?o.name.slice(0,80):'';n.when=Number.isFinite(o.when)&&o.when>0?o.when:0;
   for(const x of ALL){const t=o.pick?.[x.id];if(Array.isArray(t))n.pick[x.id]=[...new Set(t.filter(i=>int(i,x.o.length)&&x.o[i][1]))];if(['first','later','shown'].includes(o.how?.[x.id]))n.how[x.id]=o.how[x.id]}
   for(const x of CLASS){const c=o.c?.[x.id];if(!c||!int(c.st,5))continue;const ok=k=>Array.isArray(c[k])?x.it.map((z,i)=>int(c[k][i],z.o.length)?c[k][i]:null):[];
     const m={st:c.st,a:ok('a'),b:ok('b'),own:typeof c.own==='string'?c.own.slice(0,1500):''},full=k=>x.it.every((_,i)=>m[k][i]!=null);
@@ -570,6 +576,22 @@ function clean(o){
 }
 const VAL={};   /* sliders */
 
+/* ---------- tips: how the students keep their answers. Shown at the first opening, and always at the bottom of the page ---------- */
+const TIPS=`<p>Your answers are saved only in this browser, on this phone or computer.</p><ul>
+<li>Use the <b>same phone or computer and the same browser</b> until you have handed in your report.</li>
+<li>Use your <b>normal browser</b>, for example Chrome, Edge, Firefox or Safari. Do not work in the window inside the Canvas app.</li>
+<li>Do <b>not use a private window</b>. It forgets your answers when you close it.</li>
+<li>Do <b>not delete the browser data</b> before you have handed in your report.</li>
+<li><b>iPhone, iPad, and Safari on a Mac:</b> the browser can delete your answers if you do not use this page for 7 days. So open the page and tap on something at least once a week.</li>
+<li>Do you want to be extra safe, or go on with another device? Copy your <b>personal link</b> in “Report” and send it to yourself.</li></ul>`;
+const canSave=()=>{try{localStorage.setItem(NAME+'-t','1');localStorage.removeItem(NAME+'-t');return true}catch{return false}};
+function tips(){
+  $('#tip').innerHTML=S.tip?'':`<section class="talk" aria-labelledby="tph"><h3 id="tph">Before you start: keep your answers</h3>${canSave()?'':'<p class="nosave">This browser cannot save your answers. Open the page in another browser, or in a normal window.</p>'}${TIPS}<button class="go" id="tipok">OK, I understand</button></section>`;
+  $('#tips').hidden=!S.tip;
+}
+/* after the last question of the day in class */
+const later=()=>S.p===0&&sameDay()<0&&!ready()?`<div class="talk later"><h3>Do you want to go on later?</h3><p>Your answers are saved in this browser. To be extra safe, or to go on with another phone or computer, copy your personal link and send it to yourself. Do not give it to others, because it has your answers in it.</p><div class="row"><button id="lk">Copy my personal link</button><span id="lm" role="status"></span></div></div>`:'';
+
 /* ---------- views ---------- */
 const U=t=>t.replace(/(\d) (?=°C|K\b|mm|%|W\/|m² K|times|pieces)/g,'$1\u00a0');
 const OK='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5l3.5 3.5L12 3.5"/></svg>', AGAIN='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M11.6 8.4a5 5 0 1 1-1-4.6M11.4 1.2v3h-3"/></svg>';
@@ -579,20 +601,20 @@ const WHERE=['Answer alone, talk with your neighbour, and answer again. Not in c
 const cur=()=>TAB[S.p][S.q[S.p]];
 function nav(){
   [0,1,2,3].forEach(p=>{const b=$('#t'+p);b.setAttribute('aria-selected',p===S.p);b.querySelector('span').textContent=p<2?`${count(TAB[p])} of ${TAB[p].length}`:p===2?'extra':ready()?'ready':`${count(NEED)} of ${NEED.length}`});
-  $('#qs').innerHTML=S.p>2?'':TAB[S.p].map((x,i)=>{const h=S.how[x.id],n=x.lab||i+1;return `<button data-n="${i}" aria-current="${i===S.q[S.p]}" aria-label="${x.lab?x.lab+': '+x.t:'Question '+n}${h==='first'||h==='done'?', finished':h?', look at it again':''}">${n}${h==='first'||h==='done'?OK:h?AGAIN:''}</button>`}).join('');
+  $('#qs').innerHTML=S.p>2?'':TAB[S.p].map((x,i)=>{const h=S.how[x.id],n=x.lab||i+1;return `<button data-n="${i}" aria-current="${i===S.q[S.p]}" aria-label="${x.lab?x.day+': '+x.t:'Question '+n}${h==='first'||h==='done'?', finished':h?', look at it again':''}">${n}${h==='first'||h==='done'?OK:h?AGAIN:''}</button>`}).join('');
 }
 const figHtml=(x,d)=>`<figure class="fig"><svg role="img" aria-label="Sketch: ${x.t}"></svg>${d&&x.sl?`<div class="sl"><label for="sl">${slText(x)}</label><input type="range" id="sl" min="${x.sl.a}" max="${x.sl.b}" step="${x.sl.st}" value="${VAL[x.id]??x.sl.v}"></div>`:''}</figure>`;
 const calcHtml=x=>`<div class="calc">${x.ln.map(l=>`<div class="ln">${l}</div>`).join('')}</div>`;
 const askHtml=(x,n)=>`<div class="ask"><h2 id="h" tabindex="-1">${n?n+'. ':''}${x.t}</h2><p>${U(x.q)}</p>${x.d?`<ul class="data" aria-label="Data">${x.d.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}</div>`;
 const sameDay=()=>CLASS.findIndex(y=>y.day===cur().day&&!isDone(y));   /* the next question of the same day, or -1 */
 const nextHtml=()=>{const L=S.q[S.p]===TAB[S.p].length-1,t=S.p===0?(sameDay()>=0?`Next question for ${cur().day}`:count(THEORY)<THEORY.length?'Go on to Theory':'Go to your report'):L?'Go to your report':'Next question';return `<div class="go2"><button class="go" id="next">${t}</button></div>`};
-const exHtml=x=>`<div class="ex">${x.ex.map(t=>`<p>${U(t)}</p>`).join('')}<p class="fs">${x.fs}</p>${nextHtml()}</div>`;
+const exHtml=x=>`<div class="ex">${x.ex.map(t=>`<p>${U(t)}</p>`).join('')}<p class="fs">${x.fs}</p>${nextHtml()}${later()}</div>`;
 const slText=x=>`${x.sl.l} = ${(+(VAL[x.id]??x.sl.v)).toFixed(1)}`;
 const isDoneNow=x=>x.it?cls(x).st===4:isDone(x);
 function draw(){const e=$('.fig svg');if(!e)return;const x=cur(),W=e.clientWidth||400,[h,o]=FIG[x.f](W,isDoneNow(x),VAL[x.id]??x.sl?.v);e.setAttribute('height',h);e.innerHTML=o}
 const fit=()=>{const e=$('.calc');if(!e)return;e.style.fontSize='';const W=e.clientWidth-9,w=Math.max(0,...[...e.querySelectorAll('.ln')].map(l=>l.offsetWidth));if(W>60&&w>W)e.style.fontSize=Math.max(11,parseFloat(getComputedStyle(e).fontSize)*W/w-.05)+'px'};
 function render(){
-  nav();
+  nav();tips();
   if(S.p===3)reportView();
   else{const x=cur();view.innerHTML=`<p class="where">${WHERE[S.p]}</p>`+(x.it?classHtml(x):quizHtml(x));if(x.it)fill(x);draw();fit()}
   save();
@@ -677,7 +699,7 @@ async function give(how){
 /* personal link: the answers stand after # in the address. A browser does not send this part to the server. */
 const pack=o=>{let b='';for(const c of new TextEncoder().encode(JSON.stringify(o)))b+=String.fromCharCode(c);return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const unpack=t=>{try{return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))}catch{return null}};
-const link=()=>location.href.split('#')[0]+'#a='+pack({...S,p:3});
+const link=()=>location.href.split('#')[0]+'#a='+pack({...S,p:3,tip:0});
 
 /* ---------- actions ---------- */
 const go=(p,n)=>{S.p=p;if(p<3&&n!=null)S.q[p]=n;render();const y=$('nav').getBoundingClientRect().top+scrollY-8;if(scrollY>y)scrollTo({top:y,behavior:still?'auto':'smooth'});$('#h')?.focus({preventScroll:true})};
@@ -689,10 +711,11 @@ document.addEventListener('click',e=>{
   if(b.dataset.n!=null)return go(S.p,+b.dataset.n);
   if(b.dataset.go){const [p,n]=b.dataset.go.split(',').map(Number);return go(p,n)}
   if(/^t[0-3]$/.test(id))return go(+id[1]);
+  if(id==='tipok'){S.tip=1;render();$('#h')?.focus({preventScroll:true});scrollTo({top:0});return}
   if(id==='dl')return give();if(id==='share')return give('share');
   if(id==='lk'){const t=link(),m=$('#lm');if(location.protocol==='file:'||!/^https?:/.test(location.protocol)){m.textContent='This works when the page is online.';return}
     (navigator.clipboard?.writeText(t)??Promise.reject()).then(()=>m.textContent='Copied.',()=>{const i=document.createElement('input');i.className='tx';i.readOnly=true;i.value=t;m.replaceChildren(i);i.select()});return}
-  if(id==='del'){if(b.dataset.sure){S=blank();for(const k in VAL)delete VAL[k];return go(0,0)}b.dataset.sure=1;b.textContent='Yes, delete all';$('#dm').textContent='This cannot be undone.';return}
+  if(id==='del'){if(b.dataset.sure){S={...blank(),tip:1};for(const k in VAL)delete VAL[k];return go(0,0)}b.dataset.sure=1;b.textContent='Yes, delete all';$('#dm').textContent='This cannot be undone.';return}
   if(id==='use'){S=pending;pending=null;$('#ask2').innerHTML='';stamp();return render()}if(id==='keep'){pending=null;$('#ask2').innerHTML='';return}
   if(S.p>2)return;const x=cur();
   if(id==='next'){if(S.p===0){const d=sameDay();if(d>=0)return go(0,d);const n=THEORY.findIndex(y=>!isDone(y));return n<0?go(3):go(1,n)}return S.q[S.p]<TAB[S.p].length-1?go(S.p,S.q[S.p]+1):go(3)}
@@ -718,6 +741,7 @@ document.addEventListener('input',e=>{const t=e.target;
 });
 
 /* ---------- start ---------- */
+$('#tips>div').innerHTML=TIPS;
 let w0=0,pending=null;new ResizeObserver(()=>{const w=view.clientWidth;if(w!==w0){w0=w;draw();fit()}}).observe(view);for(const f of ['22px Kalam','22px Mynerve'])document.fonts?.load(f,'hε').then(()=>{draw();fit()});document.fonts?.addEventListener?.('loadingdone',()=>{draw();fit()});
 try{S=clean(JSON.parse(localStorage.getItem(NAME)))}catch{S=blank()}
 if(location.hash.startsWith('#a=')){const o=unpack(location.hash.slice(3));history.replaceState(null,'',location.href.split('#')[0]);
