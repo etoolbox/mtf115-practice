@@ -93,6 +93,7 @@ input.r{border-color:var(--ok)}input.w{border-color:var(--red)}
 #pos{margin-inline-start:auto;font-weight:600}
 </style>
 <style>
+.step.step{scroll-margin-bottom:24px}
 /* small screens: the handwriting and the tables get a little smaller, so that whole lines are visible */
 @media(max-width:345px){.calc.calc.calc.calc{font-size:14.6px}.ln{gap:.24em}.sk.sk{width:262px;height:auto}.pt.pt{font-size:13px}.pt.pt th,.pt.pt td{padding:4px 5px}}
 @media(min-width:346px) and (max-width:366px){.calc.calc.calc.calc{font-size:16.1px}}
@@ -376,7 +377,7 @@ async function write(calcEl){
   L.forEach(e=>e.style.clipPath='inset(-14px 100% -14px -6px)');
   for(const e of L){
     const w=e.offsetWidth,dur=still?1:Math.max(500,w*5);let t=0,l=performance.now();
-    if(!skip&&!still){const r=e.getBoundingClientRect();if(r.bottom>innerHeight-90)scrollBy({top:r.bottom-innerHeight+190,behavior:'smooth'})}
+    if(!skip&&!still){const r=e.getBoundingClientRect();const hb=$('#bar').offsetHeight;if(r.bottom>innerHeight-hb-24)scrollBy({top:r.bottom-innerHeight+hb+124,behavior:'smooth'})}
     while(t<1&&!skip&&j===job){
       await frame();if(j!==job)return false;const k=performance.now();if(!paused)t=Math.min(1,t+(k-l)*S.sp/dur);l=k;
       e.style.clipPath=`inset(-14px ${(1-t)*100}% -14px -6px)`;
@@ -397,7 +398,7 @@ function quizHtml(i){let z=parts(BASE)[S.q][i].quiz;if(!z)return'';{const m=z.o.
 const stepW=i=>{const x=parts(BASE)[S.q][i];return `<section class="step" id="s${i}"><div class="note"><h3>${i+1}) ${x.t}</h3><p class="ask">${x.q}</p>${why(x)}</div><div class="calc" tabindex="-1">${lines(x.ln)}</div><div class="qz">${quizHtml(i)}</div></section>`};
 function bar(){
   const d=S.done[S.q],end=d>4&&!busy;
-  $('#bar').style.display=S.mode==='W'?'':'none';
+  $('#bar').style.display=S.mode==='W'?'':'none';document.documentElement.style.scrollPaddingBottom=$('#bar').offsetHeight+14+'px';
   $('#play').textContent=busy&&!paused&&run?'Pause':end?'Replay':'Play';
   $('#pos').textContent=`Question ${S.q+1}, part ${d||1} of 5`;$('#speed').textContent=S.sp+'×';$('#back').disabled=d<2;
   $('#next').textContent=end&&S.q<2?'Question '+(S.q+2):'Next';$('#next').disabled=end&&S.q===2;$('#all').disabled=end;save();
@@ -479,7 +480,7 @@ paper.addEventListener('click',e=>{
 });
 
 /* ---------- start ---------- */
-const ro=new ResizeObserver(()=>{draw();fitAll()});ro.observe($('#fin'));document.fonts?.ready.then(fitAll);
+const ro=new ResizeObserver(()=>{draw();fitAll();document.documentElement.style.scrollPaddingBottom=$('#bar').offsetHeight+14+'px'});ro.observe($('#fin'));document.fonts?.ready.then(fitAll);
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
 const start=d=>{let o=d?.mode?d:null;if(!o)try{o=JSON.parse(localStorage.getItem('hc2'))}catch{}if(o?.p?.c?.dt&&Array.isArray(o.got)&&Array.isArray(o.done))S={...S,...o};S.done=S.done.map(x=>Math.max(1,x));render()};
 hot?.ready?hot.ready(start):start(hot?.data);
