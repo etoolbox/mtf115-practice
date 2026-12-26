@@ -52,6 +52,7 @@ function hcProgress(id){
 const NEW={
   learn1:{all:8,get(){const o=store.get('learn1',{});return Object.values(o.read||{}).filter(Boolean).length}},
   ce1a:{all:10,get(){const o=store.get('ce1a',{});return Object.values(o.how||{}).filter(Boolean).length}},
+  ce1b:{all:10,get(){const o=store.get('ce1b',{});return Object.values(o.how||{}).filter(Boolean).length}},
   train1:{all:11,get(){const o=store.get('train1',{});return Object.values(o.q||{}).filter(x=>x&&x.seen).length}},
   prob1:{all:5,get(){const o=store.get('prob1',{});return Math.min(5,(o.sets||0)>0?5:(o.parts||[]).filter(Boolean).length)},sets(){return store.get('prob1',{}).sets||0}}
 };

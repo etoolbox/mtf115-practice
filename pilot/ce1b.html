@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MTF115 Before you simulate: CE1, part B (pilot)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="darkreader-lock">
+<meta name="theme-color" content="#f9d46c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header><div class="in">
+  <a class="back" href="./">← All parts of the course</a>
+  <h1>Before you simulate: CE1, part B <span class="pilot">PILOT</span></h1>
+  <p>Ten short questions about a body that is heated in a furnace: the hand method, what is new in the set-up, the time step, the checks and the picture at the right time. They use another rod than the shaft of CE1, so you still do CE1 yourself. <span class="free">Voluntary, no points</span></p>
+  <p class="small">About 15 minutes. Do them before the session on Wednesday 27 January at 13:15. <span id="cnt"></span></p>
+</div></header>
+<main><div class="in">
+  <div id="warn"></div>
+  <figure><div id="case"></div><figcaption><b>The rod of this page:</b> a long rod of stainless steel that is heated in a furnace. The question is when its centre reaches 700 K. It is not the shaft of CE1.</figcaption></figure>
+  <div id="qs" role="group" aria-label="Questions"></div>
+  <div id="card"></div>
+</div></main>
+<script src="app.js"></script>
+<script>
+const NAME='ce1b',R={r:.012,rho:7900,c:500,k:15,Ti:295,Tg:900,h:150,Tt:700};
+const Bi=R.h*(R.r/2)/R.k,tau=R.rho*R.c*(R.r/2)/R.h,tL=tau*Math.log((R.Tg-R.Ti)/(R.Tg-R.Tt)),tS=185;   /* tS: centre at 700 K in a fine 2D calculation (separate code) */
+const blank=()=>({q:0,how:{},pick:{},got:{},tries:{}});
+let S={...blank(),...store.get(NAME,{})};for(const k of ['how','pick','got','tries'])if(!S[k]||typeof S[k]!=='object')S[k]={};
+const save=()=>store.set(NAME,S);
+const caseFig=()=>svg(330,170,`<rect x="4" y="4" width="322" height="162" rx="10" fill="var(--warm)" opacity=".45"/>
+  <circle cx="96" cy="88" r="58" fill="var(--metal)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="96" cy="88" r="3.5" fill="var(--ink)"/>
+  <path d="M96,88L137,47" stroke="var(--ink)" stroke-width="1.5"/><text x="104" y="62">r</text><text x="96" y="110" text-anchor="middle" class="s">centre</text>
+  ${[0,60,120,180,240,300].map(a=>{const c=Math.cos(a*Math.PI/180),d=Math.sin(a*Math.PI/180);return arr(96+84*c,88+84*d,96+64*c,88+64*d,'var(--red)',2)}).join('')}
+  <text x="196" y="30">furnace gas 900 K</text><text x="196" y="50">h = 150 W/(m² K)</text>
+  <text x="196" y="82">r = 12 mm</text><text x="196" y="102">k = 15 W/(m K)</text><text x="196" y="122">ρ = 7900 kg/m³</text><text x="196" y="142">c = 500 J/(kg K)</text><text x="196" y="160" class="s">start: 295 K</text>`,
+  'The round cross-section of a long steel rod with the radius 12 mm in a furnace. Gas of 900 kelvin heats it from all sides with h = 150. The rod has k = 15, density 7900 and specific heat 500, and starts at 295 kelvin.');
+/* The questions. o: [answer, why it is wrong] and the right answer has 0. ex: shown after the right answer. */
+const Q=[
+ {id:'new',t:'What is new?',q:'In part A the fin was steady: nothing changed with time. Now a cold rod is put into a hot furnace. What is new in the set-up in STAR-CCM+?',
+  o:[['The model “Implicit Unsteady” with a time step, a temperature at the start, and the density and the specific heat of the steel.',0],
+     ['Only the shape. All models and data are the same as for the fin.','No. The temperature now changes with time. The program needs a time step and a start temperature, and it must know how much heat the steel stores.'],
+     ['A flow model for the gas in the furnace.','No. As in part A, only the solid is calculated. The gas is in the number $h$ and in the gas temperature.'],
+     ['A finer mesh, because the rod is round.','The shape does not decide this. What is new is that the temperature changes with time.']],
+  ex:'The stored heat is $\\rho V c \\frac{\\t{d}T}{\\t{d}t}$. In a steady case it is zero, so $\\rho$ and $c$ do not matter there. Now they decide how fast the rod gets warm.'},
+ {id:'assume',t:'The hand method',q:'By hand you use the lumped capacitance method (Lecture 2). What do you suppose in this method?',
+  o:[['At each time, the whole rod has one temperature.',0],
+     ['The temperature of the rod does not change with time.','This is a steady case. Here the rod gets warmer all the time.'],
+     ['The surface of the rod has the gas temperature from the start.','No. Then there would be no resistance between the gas and the surface. The method keeps $h$.'],
+     ['Only the outer layer of the rod gets warm.','It is the other way round: the method supposes that the heat spreads so fast inside that the whole rod has the same temperature.']],
+  ex:'One temperature for the whole body gives one simple energy balance: heat in by convection = heat stored. The next two questions show when this is good enough.'},
+ {id:'biot',t:'The Biot number',q:'Calculate the Biot number of the rod of this page. For a long rod the length is $r/2$, so $\\t{Bi} = h (r/2) / k$.',
+  f:[{id:'bi',l:'Biot number',u:'(no unit)',v:Bi,tol:.02,
+     d:[[R.h*R.r/R.k,'You used the whole radius. For a long rod the length is volume divided by surface, $r/2$.'],
+        [R.h*(R.r*1e3/2)/R.k,'You used $r/2$ in mm. Use metres: 6 mm = 0.006 m.'],
+        [R.h*R.r*1e3/R.k,'You used the whole radius, and in mm. Use $r/2$ = 0.006 m.'],
+        [R.h*2*R.r/R.k,'You used the diameter. For a long rod the length is $r/2$.'],
+        [R.k/(R.h*R.r/2),'This is upside down. $h$ and $r/2$ are above the line, and $k$ is below it.']]}],
+  ex:`Bi = 150 · 0.006 / 15 = ${sig(Bi,2)}. In CE1 you calculate it for the shaft of CE1 in the same way.`},
+ {id:'valid',t:'Is the hand method good enough?',q:`The rod of this page has Bi = ${sig(Bi,2)}. What does this tell you?`,
+  o:[['It is below 0.1. The temperature differences inside the rod are small, so the method is good enough, with a small error.',0],
+     ['The method is exact for this rod.','Not exact. The centre is heated last, so it is a little colder than the surface. The method leaves this out.'],
+     ['The method cannot be used, because Bi is not zero.','Bi is never zero. The usual limit is 0.1.'],
+     ['The rod gets warm very slowly.','The Biot number says nothing about the time. It compares the resistance inside the rod with the resistance to the gas.']],
+  ex:'With a small Biot number, most of the temperature difference is between the gas and the surface, and only a small part is inside the rod. So the hand result is close, but the centre is always a little behind.'},
+ {id:'time',t:'The time by hand',q:`The energy balance of the whole rod is $\\rho V c \\frac{\\t{d}T}{\\t{d}t} = h A (T_\\infty - T)$, and $V/A = r/2$. Its solution gives the time $t = \\frac{\\rho c (r/2)}{h} \\ln\\frac{T_\\infty - T_i}{T_\\infty - T}$. How long does it take until the rod of this page has 700 K?`,
+  f:[{id:'t',l:'Time to reach 700 K',u:'s',v:tL,tol:.02,
+     d:[[2*tL,'You used the whole radius. For a long rod, $V/A = r/2$.'],
+        [tau*Math.log10((R.Tg-R.Ti)/(R.Tg-R.Tt)),'You used the logarithm with base 10. Use the natural logarithm, ln.'],
+        [tau*Math.log(R.Tg/R.Tt),'You divided the two temperatures. The logarithm needs the two temperature differences to the gas: (900 − 295) and (900 − 700).'],
+        [tau*(R.Tt-R.Ti)/(R.Tg-R.Ti),'You used a straight line. The rod gets warm more and more slowly, so the formula has a logarithm.'],
+        [tau*Math.log((R.Tg-R.Ti)/(R.Tt-R.Ti)),'Below the line in the logarithm stands the difference to the gas, 900 − 700, and not 700 − 295.'],
+        [tau,'This is only the time constant $\\rho c (r/2)/h$. Multiply it by the logarithm.'],
+        [tau*1e3*Math.log((R.Tg-R.Ti)/(R.Tg-R.Tt)),'You used $r/2$ in mm. Use metres.',.02]]}],
+  ex:`$\\frac{\\rho c (r/2)}{h} = \\frac{7900 * 500 * 0.006}{150} = ${sig(tau,3)}$ s, and $t = ${sig(tau,3)} * \\ln\\frac{605}{200} = ${sig(tL,3)}$ s. The number ${sig(tau,3)} s is the time constant.`},
+ {id:'step',t:'The time step',q:'The time step is 5 s. How many time steps does the program calculate until 200 s?',
+  f:[{id:'n',l:'Time steps',u:'steps',v:40,tol:.03,n:2,
+     d:[[1000,'You multiplied. Divide the time by the time step.',.03],[.025,'This is upside down. Divide the time by the time step.',.03],[200,'This is right for a time step of 1 s. The time step is 5 s.',.03]]}],
+  ex:'200 s / 5 s = 40 time steps. In each time step the program solves the temperature in all cells again. A much longer time step gives only a few points on the curve, and a less exact result. So do not change the time step of the manual.'},
+ {id:'lowest',t:'Where is the centre in the plot?',q:'You plot the lowest temperature in the rod against the time. Where in the rod is this temperature?',
+  o:[['In the centre, because the heat comes in from all sides.',0],
+     ['At the surface, because it touches the gas.','The surface touches the hot gas, so it is the warmest place.'],
+     ['At the bottom of the rod, because warm material rises.','Nothing moves in a solid. The heat comes in evenly from all sides.'],
+     ['It moves around during the run.','The rod and the heating are the same all around, so the coldest place stays in the centre.']],
+  ex:'So the plot of the lowest temperature is the temperature of the centre, and you do not need a probe in the centre. The highest temperature is at the surface.'},
+ {id:'check',t:'The lines “Check” in the manual',q:`By hand the rod of this page needs ${sig(tL,3)} s. In your simulation the centre reaches 700 K after 350 s. What do you do?`,
+  o:[['Stop. Compare the radius, the density, the specific heat, k, h and the two temperatures with the data, in the simulation and in the hand calculation.',0],
+     ['Go on. The simulation is more exact, so the hand calculation was wrong by half.',`With Bi = ${sig(Bi,2)} the two results must be close. A factor of two comes from wrong data.`],
+     ['Make the time step smaller and run again.','The time step can change the result by a few seconds, not by a factor of two.'],
+     ['Explain it in the report: the centre is heated last.','The centre is heated last, but this explains only about 10 s here, not 175 s.']],
+  ex:`A fine simulation of this rod gives about ${tS} s, ${tS-Math.round(tL)} s later than by hand, because the centre is heated last. You get 350 s if the density or the specific heat is twice as large, or if $h$ is half as large. Check such things before you go on.`},
+ {id:'picture',t:'The picture at the right time',q:'You need a picture of the rod when the centre has just reached 700 K. Your run stopped at 300 s. What do you do?',
+  o:[['Read in the plot when the lowest temperature passes 700 K. Set the maximum physical time to this time, clear the solution and run again.',0],
+     ['Take the picture at 300 s.','At 300 s the rod is much warmer. The picture then shows another moment than the question asks for.'],
+     ['Take the picture at 300 s, and set the top of the colour scale to 700 K.','The colours change, but the picture still shows the rod at 300 s.'],
+     ['Stop the run by hand when the plot is near 700 K.','You can hardly stop at the right time step by hand. Let the stopping criterion do it.']],
+  ex:'A steady case has one final picture. An unsteady case has one picture for each time, so the picture must be saved at the right time. The manual of CE1 has the same steps.'},
+ {id:'units',t:'A formula with °C',q:'For a material you find the formula $k = 20 - 0.01 T$, with $T$ in °C. The program calculates with kelvin. What do you do?',
+  o:[['Tell the program that the input unit of the formula is °C.',0],
+     ['Type the formula as it is. The unit does not matter for k.','Then the program puts in a temperature that is 273 too high, and $k$ becomes too low everywhere.'],
+     ['Change k to W/(m °C).','W/(m K) and W/(m °C) are the same, because they use a temperature difference. The problem is the temperature inside the formula.'],
+     ['Use the constant value of k. A formula is not worth the work.','Then you cannot answer the questions about the variable thermal conductivity.']],
+  ex:'At 500 K (227 °C) the formula gives $k$ = 17.7 W/(m K). With 500 in place of 227 it gives 15.0. Such a mistake is hard to see in the picture, so check the curve of $k$ in the window of the program, as the manual says. The formula in this question is only an example.'}
+];
+const FIGS={};
+const done=x=>!!S.how[x.id],count=()=>Q.filter(done).length;
+function render(){
+  const x=Q[S.q],i=S.q,d=done(x),ord=x.o?order(x.o.length,hash(x.id)+4):[],bad=S.pick[x.id]||[],last=bad[bad.length-1];
+  $('#cnt').textContent=`Done: ${count()} of ${Q.length}.`;
+  $('#qs').innerHTML=Q.map((y,j)=>`<button data-q="${j}" class="${done(y)?'d':''}" aria-current="${j===i}" aria-label="Question ${j+1}${done(y)?', done':''}">${done(y)?CHECK:''}${j+1}</button>`).join('');
+  let o=`<section class="ask"><p class="n">Question ${i+1} of ${Q.length}</p><h2>${esc(x.t)}</h2><p class="q">${T(x.q)}</p></section>`;
+  if(x.fig)o+=`<figure>${FIGS[x.fig]()}</figure>`;
+  if(x.o){o+=`<div class="opts">${ord.map(k=>{const r=!x.o[k][1],c=d?(r?'o r':'o off'):bad.includes(k)?'o w':'o';return `<button class="${c}" data-k="${k}" ${d||bad.includes(k)?'aria-disabled="true"':''}>${T(x.o[k][0])}</button>`}).join('')}</div>`;
+    if(!d&&last!==undefined)o+=`<p class="no" role="status">${T(x.o[last][1])} Try again.</p>`}
+  else o+=fieldsHtml(x.f,S,'f');
+  if(d)o+=`<p class="yes" role="status">${S.how[x.id]==='shown'?'The number is shown.':'Right.'}</p><div class="ex"><p>${T(x.ex)}</p></div>`+(count()===Q.length?endHtml():`<div class="row"><button class="go" id="next">Next question</button></div>`);
+  $('#card').innerHTML=o;fit();
+  if(x.f&&!d)fieldsWire($('#card'),x.f,S,(id,how)=>{if(id&&x.f.every(f=>S.got[f.id])){S.how[x.id]=x.f.some(f=>S.got[f.id]==='shown')?'shown':(x.f.some(f=>S.tries[f.id])?'later':'first')}save();if(id)render()});
+}
+const endHtml=()=>`<div class="sum"><h2>You are ready for the session</h2><p>Bring this to the computer room:</p><ul><li>your answers to HC2, question 3,</li><li>the manual and the report form for CE1 from Canvas,</li><li>the idea of this page: calculate by hand first, check the data, and save the picture at the right time.</li></ul><div class="row"><a class="btn go" href="./">All parts of the course</a><button id="again">Do the questions again</button></div></div>`;
+$('#card').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const x=Q[S.q];
+  if(b.id==='next'){const n=Q.findIndex((y,j)=>j>S.q&&!done(y));S.q=n<0?Q.findIndex(y=>!done(y)):n;if(S.q<0)S.q=0;save();render();scrollTo({top:$('#qs').offsetTop-12});return}
+  if(b.id==='again'){if(b.dataset.sure){S=blank();save();render();scrollTo({top:0})}else{b.dataset.sure=1;b.textContent='Press again to delete your answers on this page'}return}
+  if(b.dataset.k===undefined||done(x)||b.getAttribute('aria-disabled'))return;
+  const k=+b.dataset.k;
+  if(!x.o[k][1]){S.how[x.id]=(S.pick[x.id]||[]).length?'later':'first'}else (S.pick[x.id]||(S.pick[x.id]=[])).push(k);
+  save();render();
+};
+$('#qs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.q=+b.dataset.q;save();render()};
+if(!(S.q>=0&&S.q<Q.length))S.q=0;
+$('#warn').innerHTML=noSave();$('#case').innerHTML=caseFig();
+render();
+offline();
+</script>
+</body>
+</html>

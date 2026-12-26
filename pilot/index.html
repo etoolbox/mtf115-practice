@@ -23,9 +23,9 @@
   <div class="now" id="now"></div>
   <div id="map"></div>
   <div class="foot">
-    <p><b>This is a test version.</b> Section 1 is complete. In the other sections you find the quizzes and practice pages that exist already.</p>
+    <p><b>This is a test version.</b> Section 1 is complete, and section 2 has its page “Before you simulate”. In the other sections you find the quizzes and practice pages that exist already.</p>
     <p>Your answers are saved only in this browser, on this phone or computer. Nothing is sent to the teachers. Use the same browser all the time, and not a private window.</p>
-    <p id="inst">On a phone you can put this page on the home screen: open the menu of the browser and choose “Add to Home screen”. After the first visit, this page and the new pages of section 1 also open without network. The quizzes and the practice pages need network when you open them.</p>
+    <p id="inst">On a phone you can put this page on the home screen: open the menu of the browser and choose “Add to Home screen”. After the first visit, this page and the new pages also open without network. The quizzes and the practice pages need network when you open them.</p>
   </div>
 </div></main>
 <script src="app.js"></script>
@@ -49,7 +49,8 @@ const COURSE=[
   days:'Mon 25 Jan: Lecture 2, part 1 (08:00) and HC2 (10:00). Wed 27 Jan: Lecture 2, part 2 (10:00) and CE1, part B (13:15).',
   items:[
    {k:'Quiz and report',t:'Lecture 2: Conduction in general, and change with time',page:'lec2',href:'../lec2/',note:R+'lecture report 2 (4 points).'+C+'Friday 29 January, 13:30.'},
-   {k:'Practise',t:'HC2: Electronics, battery cell and plate, step by step',page:'hc2',href:'../hc2/',note:'The steps of HC2 with other numbers. Your group hands in HC2 on Canvas by Tuesday 2 February, 23:30 (5 points).'}],
+   {k:'Practise',t:'HC2: Electronics, battery cell and plate, step by step',page:'hc2',href:'../hc2/',note:'The steps of HC2 with other numbers. Your group hands in HC2 on Canvas by Tuesday 2 February, 23:30 (5 points).'},
+   {k:'Before you simulate',t:'CE1, part B: the steel shaft',page:'ce1b',href:'ce1b.html',fresh:1,note:'Ten questions before the session on Wednesday 27 January. Voluntary, no points.'}],
   later:'CE1 (both parts, one report, 6 points) is due on Wednesday 3 February, 23:30.'},
  {id:'s3',t:'Section 3: Flow over plates and cylinders, and in pipes',when:'1 to 5 February',
   days:'Mon 1 Feb: Lecture 3, part 1 (08:00) and HC3 (10:00). Wed 3 Feb: Lecture 3, part 2 (10:00) and CE2 (13:15).',
@@ -89,7 +90,7 @@ render();
 /* show new progress when the student comes back from another page */
 addEventListener('pageshow',render);addEventListener('storage',render);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
-if(matchMedia('(display-mode:standalone)').matches)$('#inst').textContent='This page and the new pages of section 1 also open without network. The quizzes and the practice pages need network when you open them.';
+if(matchMedia('(display-mode:standalone)').matches)$('#inst').textContent='This page and the new pages also open without network. The quizzes and the practice pages need network when you open them.';
 offline();
 </script>
 </body>

@@ -3,8 +3,8 @@
    It never answers for the quiz and practice pages outside this folder.
    Network first: with network the student always gets the newest files. The saved copy is used only without network.
    If the folder "pilot" is deleted, the pages give "not found" and the browser removes this service worker by itself. */
-const CACHE='mtf115-app-pilot-v1';
-const FILES=['./','index.html','learn1.html','ce1a.html','train1.html','app.css','app.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png'];
+const CACHE='mtf115-app-pilot-v2';
+const FILES=['./','index.html','learn1.html','ce1a.html','ce1b.html','train1.html','app.css','app.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png'];
 const SCOPE=new URL('./',self.location).href;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('mtf115-app-pilot-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
