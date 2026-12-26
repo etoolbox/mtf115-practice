@@ -3,7 +3,7 @@
    It never answers for the quiz and practice pages outside this folder.
    Network first: with network the student always gets the newest files. The saved copy is used only without network.
    If the folder "pilot" is deleted, the pages give "not found" and the browser removes this service worker by itself. */
-const CACHE='mtf115-app-pilot-v7';
+const CACHE='mtf115-app-pilot-v8';
 /* pages, code and texts: all of them must be saved, or the service worker is not installed */
 const FILES=['./','index.html','learn1.html','learn.html','ce1a.html','ce1b.html','ce2.html','ce3.html','hc5.html','project.html','train1.html','train.html','ready.html','derive.html','probs.html','manual.html','man1.js','man2.js','man3.js','app.css','app.js','ask.js','prob.js','tex.js','hl.js','lib1.js','lib2.js','lib3.js','lib4.js','lib5.js','katex.min.js','katex.min.css','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png'];
 /* fonts of the formulas and pictures of the question library: saved one by one, and a missing one does not stop the others */
