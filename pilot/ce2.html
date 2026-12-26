@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MTF115: Before you simulate, CE2</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="darkreader-lock">
+<meta name="theme-color" content="#f9d46c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header><div class="in">
+  <a class="back" href="./">← All parts of the course</a>
+  <h1>Before you simulate: CE2</h1>
+  <p>Ten short questions about a warm rod in an air flow: the model, the heat flux, the Reynolds number, the reference values of the Nusselt number and the checks. They use another rod than the cylinder of CE2, so you still do CE2 yourself. <span class="free">Voluntary, no points</span></p>
+  <p class="small">About 15 minutes. Do them before the session on Wednesday 3 February at 13:15. <span id="cnt"></span></p>
+</div></header>
+<main><div class="in">
+  <div id="warn"></div>
+  <figure><div id="case"></div><figcaption><b>The rod of this page:</b> a long rod with an electric heater inside. Air blows across it. It is not the cylinder of CE2.</figcaption></figure>
+  <div id="qs" role="group" aria-label="Questions"></div>
+  <div id="card"></div>
+</div></main>
+<script src="app.js"></script>
+<script src="ask.js"></script>
+<script>
+/* The rod of this page (own numbers, not those of CE2 or HC3). The air data are round numbers for this page. */
+const C={D:.016,V:6,Ta:290,P:400,nu:2.0e-5,k:.029,ks:15,Ts:420,Tfilm:360};
+const Re=C.V*C.D/C.nu,qf=C.P/(Math.PI*C.D),h=qf/(C.Ts-C.Ta),Nu=h*C.D/C.k,NuShown=Math.round(h/C.k/10)*10,NuRight=NuShown*C.D,hand=32,sim=34;
+const caseFig=()=>svg(380,170,`${[40,70,100,130].map(y=>arr(14,y,92,y,'var(--ok)',2)).join('')}
+  <circle cx="160" cy="85" r="42" fill="var(--warm)" stroke="var(--ink)" stroke-width="2.5"/><text x="160" y="80" text-anchor="middle">heater</text><text x="160" y="98" text-anchor="middle">400 W/m</text>
+  <path d="M118,150H202" stroke="var(--ink)" stroke-width="1.5"/><path d="M118,144V156M202,144V156" stroke="var(--ink)" stroke-width="1.5"/><text x="160" y="167" text-anchor="middle">D = 16 mm</text>
+  <text x="14" y="22" class="t">air: 6 m/s, 290 K</text>
+  <text x="228" y="52">air, for this page:</text><text x="228" y="72">ν = 2.0·10⁻⁵ m²/s</text><text x="228" y="92">k = 0.029 W/(m K)</text><text x="228" y="122" class="s">rod: k = 15 W/(m K)</text>`,
+  'A round rod with the diameter 16 mm and a heater of 400 watt for each metre. Air of 290 kelvin blows across it with 6 metres per second. Air data for this page: kinematic viscosity 2.0 times ten to the minus 5 square metres per second, thermal conductivity 0.029. The rod has k = 15.');
+const Q=[
+ {id:'plan',t:'Why simulate?',q:'By hand you use a correlation for a cylinder in a flow. It gives one number: the average Nusselt number. What can the simulation show that the correlation cannot?',
+  o:[['How the heat transfer changes around the rod, from the front to the back.',0],
+     ['The right air data. The correlation needs them, but the simulation finds them itself.','No. You type the air data into both. The simulation does not know more about air than you tell it.'],
+     ['The true answer. A simulation has no errors.','No. A simulation has errors too: from the mesh, from the turbulence model and from the data. That is why you compare it with the hand calculation.'],
+     ['How much heat the heater gives.','No. This is a number that you give to the program. It is not a result.']],
+  ex:'The correlation is a fit to many measurements, and it gives only the average over the whole surface. The simulation gives the speed and the temperature at every place. So you can see where the rod is cooled well, and where not.'},
+ {id:'half',t:'Only one half',q:'The rod and the mean flow look the same above and below the middle line. How do you use this in the model?',
+  o:[['Simulate only the upper half, and set “symmetry” on the cut line.',0],
+     ['Simulate only one quarter, because the rod is round.','No. The air comes from the left. The front of the rod meets the flow, and the back lies in the wake. Left and right are not the same.'],
+     ['Simulate only the upper half, and set a “wall” on the cut line.','No. At a wall the air stands still, so a wall would brake the flow in the middle. Symmetry lets the air slide along the line, and nothing goes through it.'],
+     ['You cannot. A flow with turbulence is never the same above and below.','In a steady calculation with a turbulence model you calculate the mean flow. The mean flow is the same above and below here.']],
+  ex:'Half the model means half the cells and half the time. Remember it when you check the heat: the model has only half of the rod.'},
+ {id:'flux',t:'From power to heat flux',q:'The program wants the heat flux on the surface of the rod, in W/m². The heater gives 400 W for each metre of the rod. Calculate the heat flux.',
+  f:[{id:'qf',l:'Heat flux on the surface, $q\'\'$',u:'W/m²',v:qf,
+     d:[[C.P/(Math.PI*C.D*C.D/4),'You divided by the cross-section, $\\pi D^2/4$. The heat leaves through the surface. For 1 m of the rod it is $\\pi D$ · 1 m.'],
+        [C.P/C.D,'$\\pi$ is missing. The surface of 1 m of the rod is $\\pi D$ · 1 m.'],
+        [C.P/(2*Math.PI*C.D),'You used $2\\pi D$. The surface of 1 m of the rod is $2\\pi r$, and this is $\\pi D$.'],
+        [C.P/(Math.PI*C.D/2),'You used $\\pi r$. The surface of 1 m of the rod is $2\\pi r$, or $\\pi D$.'],
+        [C.P*Math.PI*C.D,'You multiplied by the surface. Divide the power by the surface.']]}],
+  ex:`$q'' = \\frac{400}{\\pi * 0.016} = ${tex(qf,4)}$ W/m². The model with one half has half of the heat, 200 W for each metre, and half of the surface. So the heat flux is the same. In the heat balance of the half model, look for 200 W and not for 400 W.`},
+ {id:'re',t:'The Reynolds number',q:'Calculate the Reynolds number of the flow around the rod. Use the data in the picture.',
+  f:[{id:'re',l:'Reynolds number',u:'(no unit)',v:Re,
+     d:[[C.V*C.D/2/C.nu,'You used the radius. For a cylinder in a flow, the length in Re and Nu is the diameter.'],
+        [C.V*C.D/C.k,'You divided by $k$. The Reynolds number is $V D / \\nu$.'],
+        [C.V/C.nu,'The diameter is missing: $\\t{Re} = V D / \\nu$.']]}],
+  ex:`$\\t{Re} = \\frac{V D}{\\nu} = \\frac{6 * 0.016}{2.0*10^{-5}} = ${tex(Re,3)}$. Check for each correlation that your Reynolds number lies in the range where the correlation is valid.`},
+ {id:'film',t:'Air data at which temperature?',q:'The air comes with 290 K, and you expect about 430 K on the surface of the rod. The simulation uses one constant value for each air property. At which temperature do you take the values?',
+  o:[['At about 360 K, the mean of the surface and the air (the film temperature).',0],
+     ['At 290 K, because this is the temperature of the air.','Only the air far from the rod has 290 K. The heat transfer is decided in the thin layer at the surface, and the air is warmer there.'],
+     ['At 430 K, because the heat comes from the surface.','Only the air that touches the surface has this temperature. In the boundary layer the temperature goes from 430 K down to 290 K.'],
+     ['It does not matter. The properties of air change very little.','From 290 K to 430 K the kinematic viscosity of air becomes about two times larger. That changes the Reynolds number a lot.']],
+  ex:'The film temperature is $T_f = (T_s + T_\\infty)/2$. It is in the middle of the boundary layer. You do not know $T_s$ before you start, so you guess it, calculate, and check the guess afterwards.'},
+ {id:'nuref',t:'The reference length',q:`STAR-CCM+ calculates the Nusselt number as $\\t{Nu} = h L_{\\t{ref}} / k_{\\t{ref}}$. You set $k_{\\t{ref}}$ right, but you forget the reference length. It is still 1 m. The program shows Nu = ${NuShown}. What is the right Nusselt number of the rod?`,
+  f:[{id:'nu',l:'Right Nusselt number',u:'(no unit)',v:NuRight,
+     d:[[NuShown/C.D,'You divided by the diameter. Nu is $h L / k$, so a shorter length gives a smaller Nu. Multiply by 0.016.'],
+        [NuShown*C.D/2,'You used the radius. The length in Nu for a cylinder is the diameter.'],
+        [NuShown,'This is the number with the length 1 m. The rod is only 0.016 m thick.']]}],
+  ex:`${NuShown} · 0.016 = ${sig(NuRight,3)}. A Nusselt number of some thousands for a thin rod in a slow air flow is a sign that a reference value is wrong. Check all three before you believe the number: the reference temperature (the air), the reference length (the diameter) and the reference thermal conductivity (the air).`},
+ {id:'check',t:'Check the program by hand',q:'The run is ready. The average temperature of the surface is 420 K. Calculate $h$ and Nu yourself from this temperature, the heat flux of question 3 and the data in the picture.',
+  f:[{id:'h',l:'Average $h$',u:'W/(m² K)',v:h,
+     d:[[qf/C.Ts,'You divided by the surface temperature. Divide by the difference between the surface and the air, 420 − 290 K.'],
+        [C.P/(C.Ts-C.Ta),'You used 400 W/m. Use the heat flux in W/m² from question 3.'],
+        [(C.Ts-C.Ta)/qf,'This is upside down: $h = q\'\' / (T_s - T_\\infty)$.']]},
+     {id:'nu2',l:'Average Nusselt number',u:'(no unit)',v:Nu,
+     d:[[h*C.D/C.ks,'You used $k$ of the rod. Nu has $k$ of the air. With $k$ of the solid, the number would say something about the temperature inside the rod, not about the flow.'],
+        [h*C.D/2/C.k,'You used the radius. The length in Nu for a cylinder is the diameter.'],
+        [h/C.k,'The diameter is missing: $\\t{Nu} = h D / k$.']]}],
+  ex:`$h = \\frac{${tex(qf,4)}}{420 - 290} = ${tex(h,3)}$ W/(m² K), and $\\t{Nu} = \\frac{${tex(h,3)} * 0.016}{0.029} = ${tex(Nu,3)}$. If the program shows another Nusselt number, a reference value is wrong.`},
+ {id:'stop',t:'When is the run ready?',q:'After 800 iterations the residuals are low and flat. But the monitor of the highest temperature in the rod still rises slowly. What do you do?',
+  o:[['Go on, until the temperature does not change any more.',0],
+     ['Stop. Low residuals mean that the run is ready.','Not always. The energy often needs many more iterations than the speed. The temperature that you want to report still changes, so the run is not ready.'],
+     ['Stop, and make the mesh finer.','First let this run finish. A finer mesh answers another question: if the result depends on the mesh.'],
+     ['Change to an unsteady calculation.','There is a steady answer here. It only needs more iterations.']],
+  ex:'Use both signs: low residuals, and monitors of the numbers that you will report. The run is ready when these numbers stay the same. Then check the heat balance too.'},
+ {id:'shear',t:'Where the flow leaves the surface',q:'You plot the x component of the wall shear stress along the upper side of the rod, from the front to the back. At one place the value changes from positive to negative. What happens there?',
+  o:[['The flow leaves the surface. Behind this place the air at the wall moves backwards.',0],
+     ['The boundary layer becomes turbulent there.','A change to turbulence makes the shear stress larger. It does not turn its direction.'],
+     ['The heat changes direction there, from the air to the rod.','The shear stress is a force along the wall. It says nothing about the direction of the heat.'],
+     ['The air is fastest there.','Where the air outside the boundary layer is fastest, the shear stress is large and positive.']],
+  ex:'The wall shear stress has the same direction as the air close to the wall. Positive means forwards, and negative means backwards. Behind the place where it changes sign there is a wake with slow air that turns round.'},
+ {id:'percent',t:'The difference in per cent',q:`The report form says: difference in per cent = (simulation − hand calculation) / hand calculation · 100. For the rod of this page you get Nu = ${hand}.0 by hand and Nu = ${sim}.0 in the simulation. How large is the difference?`,
+  f:[{id:'pc',l:'Difference',u:'%',v:100*(sim-hand)/hand,tol:.02,
+     d:[[100*(sim-hand)/sim,'You divided by the simulation. The form divides by the hand calculation.',.01],
+        [(sim-hand)/hand,'This is a part of one. Multiply by 100 to get per cent.'],
+        [sim-hand,'This is the difference of the two numbers. Divide it by the hand calculation and multiply by 100.']]}],
+  ex:`(${sim} − ${hand}) / ${hand} · 100 = +${sig(100*(sim-hand)/hand,3)} %. Write the number with its sign. Then the reader sees which of the two is larger.`}
+];
+$('#case').innerHTML=caseFig();
+runAsk({name:'ce2',Q,seed:7,end:'<h2>You are ready for the session</h2><p>Bring this to the computer room:</p><ul><li>your answers to HC3, question 3,</li><li>the manual and the report form for CE2 from Canvas,</li><li>the idea of this page: half of the heat in the half model, three reference values for the Nusselt number, and your own check of $h$ and Nu.</li></ul>'});
+offline();
+</script>
+</body>
+</html>

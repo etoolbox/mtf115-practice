@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MTF115: Before the final project</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="darkreader-lock">
+<meta name="theme-color" content="#f9d46c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header><div class="in">
+  <a class="back" href="./">← All parts of the course</a>
+  <h1>Before the final project</h1>
+  <p>Twelve short questions for the three tasks of the project: the lab, the simulation and the hand calculation. They use another rod and another tube bank than the project, so you still do the project yourself. <span class="free">Voluntary, no points</span></p>
+  <p class="small">About 25 minutes. Do the first four before your lab (22, 23 or 24 February), and the others before Wednesday 3 March. <span id="cnt"></span></p>
+</div></header>
+<main><div class="in">
+  <div id="warn"></div>
+  <div class="box"><p><b>Where is what?</b> The tasks, the data, the questions and the points (20) are in Canvas, on the pages “Final project: overview”, “laboratory work”, “computer work” and “hand calculation”. This page only helps you to prepare.</p></div>
+  <div id="qs" role="group" aria-label="Questions"></div>
+  <div id="card"></div>
+</div></main>
+<script src="app.js"></script>
+<script src="ask.js"></script>
+<script>
+/* Own numbers for this page. They are not the numbers of the lab, of the two tube banks of the project, or of HC4. */
+const LAB={dp:30,rho:1.2,W:.1,D:.012,Uin:5,U:12,I:.9,Lr:.1,Tr:52,Ta:22};
+const Ulab=Math.sqrt(2*LAB.dp/LAB.rho),Ubeside=LAB.Uin*LAB.W/(LAB.W-LAB.D),Pw=LAB.U*LAB.I,Ar=Math.PI*LAB.D*LAB.Lr,hlab=Pw/(Ar*(LAB.Tr-LAB.Ta));
+const SIM={qs:950,strips:16,Ts:380,Tin:290,Tout:318,q:1200,half:8,D:.016};
+const d1=SIM.Ts-SIM.Tin,d2=SIM.Ts-SIM.Tout,lm=(d1-d2)/Math.log(d1/d2),hsim=SIM.q/(SIM.half/2*Math.PI*SIM.D*lm);
+const TB={D:.016,ST:.04,SLa:.03,SLs:.024,V:4,Tin:290,Ts:380,NL:8,NT:16,h:120,rho:1.2,cp:1007,dp:180};
+const VmaxA=TB.V*TB.ST/(TB.ST-TB.D),SD=Math.hypot(TB.SLs,TB.ST/2),gapD=2*(SD-TB.D),gapT=TB.ST-TB.D,VmaxS=TB.V*TB.ST/Math.min(gapT,gapD);
+const Nt=TB.NL*TB.NT,mdot=TB.rho*TB.V*TB.NT*TB.ST,ex=Math.PI*TB.D*Nt*TB.h/(mdot*TB.cp),Tout=TB.Ts-(TB.Ts-TB.Tin)*Math.exp(-ex),qkW=mdot*TB.cp*(Tout-TB.Tin)/1e3,Vol=TB.V*TB.NT*TB.ST,Pfan=TB.dp*Vol;
+const tout=N=>TB.Ts-(TB.Ts-TB.Tin)*Math.exp(-Math.PI*TB.D*N*TB.h/(mdot*TB.cp));
+const dot=(x,y,r,c='var(--warm)')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="var(--ink)" stroke-width="2"/>`;
+const figs={
+ stag:()=>svg(380,190,`${arr(8,56,52,56,'var(--ok)',2)}${arr(8,136,52,136,'var(--ok)',2)}<text x="6" y="24" class="t">air, 4 m/s</text>
+   ${[16,96,176].map(y=>dot(110,y,16)).join('')}${[56,136].map(y=>dot(158,y,16)).join('')}${[16,96,176].map(y=>dot(206,y,16)).join('')}
+   <path d="M110,16L158,56" stroke="var(--red)" stroke-width="2" stroke-dasharray="5 4"/><text x="138" y="30" class="r">S<tspan dy="4" font-size="11">D</tspan></text>
+   <path d="M86,16V96" stroke="var(--ink)" stroke-width="1.5"/><path d="M80,16H92M80,96H92" stroke="var(--ink)" stroke-width="1.5"/><text x="58" y="100">S<tspan dy="4" font-size="11">T</tspan></text>
+   <path d="M110,186H158" stroke="var(--ink)" stroke-width="1.5"/><path d="M110,180V190M158,180V190" stroke="var(--ink)" stroke-width="1.5"/><text x="124" y="176" class="s">S<tspan dy="4" font-size="11">L</tspan></text>
+   <text x="240" y="40">D = 16 mm</text><text x="240" y="62">S<tspan dy="4" font-size="11">T</tspan><tspan dy="-4"> = 40 mm</tspan></text><text x="240" y="84">S<tspan dy="4" font-size="11">L</tspan><tspan dy="-4"> = 24 mm</tspan></text><text x="240" y="116" class="s">Every second row is</text><text x="240" y="134" class="s">moved by half of that.</text>`,
+   'A staggered tube bank seen along the tubes. The tubes have the diameter 16 mm. The distance across the flow is 40 mm, and the distance along the flow is 24 mm. Every second row is moved by half the distance across the flow. S D is the diagonal distance between two tubes in rows next to each other.')
+};
+const Q=[
+ {g:'The lab',id:'speed',t:'From pressure to speed',q:'In the lab the manometer shows a pressure difference, and you calculate the speed of the air from it: $\\Delta p = \\rho U^2 / 2$. The manometer shows 30 Pa. Use $\\rho$ = 1.2 kg/m³. How fast is the air?',
+  f:[{id:'u',l:'Speed of the air',u:'m/s',v:Ulab,
+     d:[[2*LAB.dp/LAB.rho,'This is $U^2$. Take the square root.'],
+        [Math.sqrt(LAB.dp/LAB.rho),'The 2 is missing: $U = \\sqrt{2 \\Delta p / \\rho}$.'],
+        [Math.sqrt(2*LAB.dp*LAB.rho),'You multiplied by the density. Divide by it: $U = \\sqrt{2 \\Delta p / \\rho}$.'],
+        [Math.sqrt(LAB.dp/(2*LAB.rho)),'The 2 is on the wrong side: $U = \\sqrt{2 \\Delta p / \\rho}$.']]}],
+  ex:`$U = \\sqrt{\\frac{2 * 30}{1.2}} = ${tex(Ulab,3)}$ m/s. The pressure grows with the square of the speed: two times the speed needs four times the pressure difference. Before the lab you do this the other way round, to know which pressure to set for each speed.`},
+ {g:'The lab',id:'block',t:'Faster beside the rod',q:'A rod with the diameter 12 mm stands across a channel that is 100 mm wide. The air comes with 5.0 m/s. Beside the rod the channel is narrower. How fast is the air there?',
+  f:[{id:'ub',l:'Speed beside the rod',u:'m/s',v:Ubeside,
+     d:[[LAB.Uin*(LAB.W-LAB.D)/LAB.W,'The air is faster where the channel is narrower, not slower. Multiply by $W/(W - D)$.'],
+        [LAB.Uin*LAB.W/LAB.D,'Divide by the free width, $W - D$, and not by $D$.'],
+        [LAB.Uin,'This is the speed before the rod. Beside the rod the same air must pass a narrower place.']]}],
+  ex:`The same air passes both places, so $U W = U_{\\t{beside}} (W - D)$, and $U_{\\t{beside}} = 5.0 * \\frac{100}{100 - 12} = ${tex(Ubeside,3)}$ m/s. The same idea gives the highest speed in a tube bank.`},
+ {g:'The lab',id:'hlab',t:'h from a measurement',q:'An electric heater warms a rod. All of its heat goes to the air. Calculate $h$ from these measurements.',d:['12.0 V and 0.90 A','rod: $D$ = 12 mm, 100 mm long','rod 52 °C','air 22 °C'],
+  f:[{id:'hl',l:'$h$',u:'W/(m² K)',v:hlab,
+     d:[[Pw/(Math.PI*LAB.D**2/4*(LAB.Tr-LAB.Ta)),'You used the cross-section, $\\pi D^2/4$. The heat leaves through the surface, $\\pi D L$.'],
+        [Pw/(Ar*LAB.Tr),'You divided by the temperature of the rod. Use the difference between the rod and the air, 30 K.'],
+        [LAB.U/(Ar*(LAB.Tr-LAB.Ta)),'The power is voltage times current: 12.0 · 0.90 = 10.8 W.'],
+        [Pw/(Ar*(LAB.Tr+273-LAB.Ta)),'You changed only one temperature to kelvin. A temperature difference is the same in K and in °C.'],
+        [Pw/(Math.PI*LAB.D/2*LAB.Lr*(LAB.Tr-LAB.Ta)),'You used $\\pi r L$. The surface is $2\\pi r L = \\pi D L$.'],
+        [Pw/(LAB.Tr-LAB.Ta),'Divide also by the surface, $\\pi D L$, in m².']]}],
+  ex:`Power: 12.0 · 0.90 = 10.8 W. Surface: $\\pi * 0.012 * 0.100 = ${tex(Ar,3)}$ m². So $h = \\frac{10.8}{${tex(Ar,3)} * 30} = ${tex(hlab,3)}$ W/(m² K). The temperature difference is the smallest number that you measure, so an error of 1 K there changes $h$ most.`},
+ {g:'The lab',id:'off',t:'In which order?',q:'Your measurement is ready, and you want to turn the equipment off. In which order?',
+  o:[['First the heater: turn “output” off and disconnect it. Then the fan.',0],
+     ['First the fan, then the heater.','No. Without moving air the heater becomes too hot and burns out. The heater may only be on when the fan is on.'],
+     ['Both at the same moment.','The fan needs some seconds to stop, and the heater is still hot. Turn the heater off first, and the fan after that.'],
+     ['Only the fan. The heater stays on for the next group.','No. Without moving air the heater burns out.']],
+  ex:'The rule in the lab: the heater is on only when the air moves. When you start, the fan comes first. When you stop, the heater goes first. Ask the teacher for help when you start the fan and when you turn it off.'},
+ {g:'The simulation',id:'strip',t:'From one strip to the whole bank',q:'You simulate one strip of a tube bank, with symmetry on both sides. STAR-CCM+ gives 950 W for 1 m of the tubes in this strip. The whole bank is 16 strips. How much heat does 1 m of the whole bank give?',
+  f:[{id:'qb',l:'Heat from 1 m of the bank',u:'kW',v:SIM.qs*SIM.strips/1e3,
+     d:[[SIM.qs/1e3,'This is one strip. The bank is 16 strips.'],
+        [SIM.qs*SIM.strips/2/1e3,'Each strip counts once. Do not divide by two.'],
+        [SIM.qs/SIM.strips/1e3,'Multiply by the number of strips.']]}],
+  ex:'950 · 16 = 15 200 W = 15.2 kW. A strip with symmetry on both sides is one full period of the pattern. Count how many strips make the bank before you compare with the hand calculation.'},
+ {g:'The simulation',id:'yplus',t:'The wall y+ is too large',q:'After the first run, the wall $y^+$ on the tubes is about 8. You want about 1. What do you change?',
+  o:[['The prism layers: make the first layer about eight times thinner.',0],
+     ['Nothing in the mesh. Run more iterations.','More iterations do not change $y^+$ much. It depends on the height of the first cell at the wall.'],
+     ['The base size: make all cells larger.','Then the first cell at the wall does not become thinner. $y^+$ stays the same or grows.'],
+     ['The speed at the inlet: make it higher.','This changes the case that you want to study. And with a higher speed $y^+$ becomes larger.']],
+  ex:'$y^+$ is the distance from the wall to the middle of the first cell, measured in the length scale of the flow at the wall. It grows in step with the height of the first cell. So a first layer that is eight times thinner gives $y^+$ of about 1. Keep the stretching between the layers at 1.2 or lower, and use more layers if needed.'},
+ {g:'The simulation',id:'lmtd',t:'The global h from a simulation',q:'In a tube bank the air gets warmer on its way, so the temperature difference is not the same at the inlet and at the outlet. Use the log-mean temperature difference. Then calculate the global $h$ of the strip.',d:['tubes: 380 K','air in: 290 K','air out: 318 K','strip: 1200 W for 1 m','8 half tubes, $D$ = 16 mm'],
+  f:[{id:'lm',l:'Log-mean temperature difference',u:'K',v:lm,tol:.005,
+     d:[[(d1+d2)/2,'This is the simple mean. The log-mean is $\\frac{\\Delta T_1 - \\Delta T_2}{\\ln(\\Delta T_1/\\Delta T_2)}$, and it is a little smaller.',.004],
+        [d1,'This is the difference at the inlet. At the outlet it is only 380 − 318 = 62 K.',.004],
+        [(d1-d2)/Math.log10(d1/d2),'You used the logarithm with base 10. Use the natural logarithm, ln.'],
+        [(SIM.Tout-SIM.Tin)/Math.log(SIM.Tout/SIM.Tin),'Use the two differences between the tubes and the air: 380 − 290 = 90 K and 380 − 318 = 62 K.']]},
+     {id:'hs',l:'Global $h$',u:'W/(m² K)',v:hsim,
+     d:[[SIM.q/(SIM.half*Math.PI*SIM.D*lm),'8 half tubes have the same surface as 4 whole tubes.'],
+        [SIM.q/(SIM.half/2*Math.PI*SIM.D*d1),'Use the log-mean temperature difference, not the difference at the inlet.'],
+        [SIM.q/(SIM.half/2*Math.PI*SIM.D/2*lm),'You used $\\pi r$. The surface of 1 m of a tube is $\\pi D$.'],
+        [SIM.q/(Math.PI*SIM.D*lm),'This is with the surface of one tube. The strip has 8 half tubes, which is 4 whole tubes.']]}],
+  ex:`$\\Delta T_{\\t{lm}} = \\frac{90 - 62}{\\ln(90/62)} = ${tex(lm,3)}$ K. Surface for 1 m: 4 · $\\pi$ · 0.016 = ${sig(4*Math.PI*SIM.D,3)} m². So $h = \\frac{1200}{${sig(4*Math.PI*SIM.D,3)} * ${tex(lm,3)}} = ${tex(hsim,3)}$ W/(m² K). Use the mass flow averaged temperature at the outlet.`},
+ {g:'The simulation',id:'ready',t:'When is the run ready?',q:'You have reports for the outlet temperature, the heat from the tubes and the pressure loss. When do you stop the run?',
+  o:[['When the residuals are low, and the three reports do not change any more.',0],
+     ['After exactly 1500 iterations.','1500 is only a good start. Some meshes need more.'],
+     ['When the residuals start to fall.','Then the run has just begun to find the solution. Wait until they are low and flat.'],
+     ['When the picture of the temperature looks smooth.','A picture can look smooth long before the numbers are ready. Look at the reports.']],
+  ex:'Make the three reports and their plots before you start the run. Then you can watch them. If they still move after many iterations, look at the mesh in the narrow gaps between the tubes.'},
+ {g:'The hand calculation',id:'vmaxa',t:'Highest speed, aligned tubes',q:'Air comes with 4 m/s to a bank of aligned tubes. The tubes have $D$ = 16 mm, the distance across the flow is $S_T$ = 40 mm, and the distance along the flow is $S_L$ = 30 mm. How fast is the air in the narrowest place?',
+  f:[{id:'va',l:'Highest speed, $V_{\\t{max}}$',u:'m/s',v:VmaxA,
+     d:[[TB.V*TB.ST/TB.D,'Divide by the gap, $S_T - D$, and not by $D$.'],
+        [TB.V*(TB.ST-TB.D)/TB.ST,'This is upside down. The air is faster in the gap.'],
+        [TB.V*TB.SLa/(TB.SLa-TB.D),'You used $S_L$. The gap that the air must pass lies across the flow: $S_T - D$.'],
+        [TB.V*TB.ST/(TB.ST-TB.D/2),'You took away the radius. The gap is $S_T - D$.']]}],
+  ex:`$V_{\\t{max}} = V \\frac{S_T}{S_T - D} = 4 * \\frac{40}{40 - 16} = ${tex(VmaxA,3)}$ m/s. The Reynolds number of a tube bank uses this speed, and not the speed before the tubes.`},
+ {g:'The hand calculation',id:'vmaxs',fig:'stag',t:'Highest speed, staggered tubes',q:'Now every second row is moved to the side. The air that passes one gap in a row (width $S_T - D$) must then pass two diagonal gaps (each $S_D - D$). The narrower way decides. Calculate $S_D$, the two widths, and the highest speed. The air comes with 4 m/s.',
+  f:[{id:'sd',l:'Diagonal distance, $S_D$',u:'mm',v:SD*1e3,
+     d:[[Math.hypot(TB.SLs,TB.ST)*1e3,'Use half of $S_T$: $S_D = \\sqrt{S_L^2 + (S_T/2)^2}$.'],
+        [(TB.SLs+TB.ST/2)*1e3,'Use Pythagoras: $S_D = \\sqrt{S_L^2 + (S_T/2)^2}$.']]},
+     {id:'g2',l:'Two diagonal gaps together, $2 (S_D - D)$',u:'mm',v:gapD*1e3,
+     d:[[(SD-TB.D)*1e3,'This is one diagonal gap. The air has two of them.'],
+        [(2*SD-TB.D)*1e3,'Take the diameter away from each of the two gaps: $2 (S_D - D)$.']]},
+     {id:'vs',l:'Highest speed, $V_{\\t{max}}$',u:'m/s',v:VmaxS,
+     d:[[TB.V*TB.ST/gapD,'You used the diagonal gaps. In this bank they are wider together than the gap in the row, so the gap in the row decides.',.01],
+        [TB.V*TB.ST/(SD-TB.D),'You used one diagonal gap. The air has two of them, and here they are wider together than the gap in the row.'],
+        [TB.V*TB.ST/TB.D,'Divide by the gap, and not by $D$.']]}],
+  ex:`$S_D = \\sqrt{24^2 + 20^2} = ${tex(SD*1e3,3)}$ mm. The two diagonal gaps are ${sig(gapD*1e3,3)} mm together, and the gap in the row is 24 mm. Here the gap in the row is narrower, so $V_{\\t{max}} = 4 * \\frac{40}{24} = ${tex(VmaxS,3)}$ m/s. In another bank it can be the other way round. Then $V_{\\t{max}} = V \\frac{S_T}{2 (S_D - D)}$. Always compare the two.`},
+ {g:'The hand calculation',id:'tout',t:'Outlet temperature and heat',q:'For a tube bank, $\\frac{T_s - T_{\\t{out}}}{T_s - T_{\\t{in}}} = \\exp\\left(-\\frac{\\pi D N h}{\\rho V N_T S_T c_p}\\right)$. $N$ is the number of all tubes, and $V$ is the speed before the tubes. Calculate the outlet temperature. Then calculate the heat from 1 m of the bank with the energy balance of the air.',d:['$D$ = 16 mm','8 rows with 16 tubes each','$S_T$ = 40 mm','$h$ = 120 W/(m² K)','air: 4 m/s, 290 K','tubes: 380 K','$\\rho$ = 1.2 kg/m³','$c_p$ = 1007 J/(kg K)'],
+  f:[{id:'t',l:'Outlet temperature',u:'K',v:Tout,tol:.003,
+     d:[[tout(TB.NL),'$N$ is the number of all tubes: 8 · 16 = 128.',.002],
+        [tout(TB.NT),'$N$ is the number of all tubes: 8 · 16 = 128.',.002],
+        [TB.Tin+(TB.Ts-TB.Tin)*Math.exp(-ex),'The formula gives $T_s - T_{\\t{out}}$. So $T_{\\t{out}} = T_s - (T_s - T_{\\t{in}}) \\exp(...)$.',.002],
+        [TB.Ts-(TB.Ts-TB.Tin)*Math.exp(-ex*TB.V/VmaxA),'Here $V$ is the speed before the tubes, 4 m/s, and not $V_{\\t{max}}$.',.002],
+        [TB.Ts-(TB.Ts-TB.Tin)*ex,'Take $\\exp$ of the number in the bracket.',.002]]},
+     {id:'qt',l:'Heat from 1 m of the bank',u:'kW',v:qkW,tol:.03,
+     d:[[mdot*TB.cp*(TB.Ts-TB.Tin)/1e3,'You used the difference between the tubes and the air. The energy balance of the air needs its own temperature rise, $T_{\\t{out}} - T_{\\t{in}}$.'],
+        [qkW/TB.NT,'This is for one gap. The air passes 16 gaps side by side: the mass flow is $\\rho V N_T S_T$ for 1 m.'],
+        [TB.V*TB.NT*TB.ST*TB.cp*(Tout-TB.Tin)/1e3,'The density is missing in the mass flow.']]}],
+  ex:`Mass flow for 1 m: $\\rho V N_T S_T = 1.2 * 4 * 16 * 0.040 = ${tex(mdot,4)}$ kg/s. The number in the bracket: $\\frac{\\pi * 0.016 * 128 * 120}{${tex(mdot,4)} * 1007} = ${tex(ex,3)}$. So $T_{\\t{out}} = 380 - 90 * \\exp(-${tex(ex,3)}) = ${tex(Tout,4)}$ K, and $q' = ${tex(mdot,4)} * 1007 * (${tex(Tout,4)} - 290) = ${tex(qkW*1e3,3)}$ W. In the project you do not know $h$ before you know the air data, and the air data depend on the outlet temperature. So you guess, calculate, and repeat.`},
+ {g:'The hand calculation',id:'fan',t:'The power of the fan',q:'The pressure loss over the tube bank of the last question is 180 Pa. The power that the fan gives to the air is the pressure loss times the volume flow. Calculate it for 1 m of the tubes.',
+  f:[{id:'p',l:'Power of the fan',u:'W',v:Pfan,
+     d:[[TB.dp*TB.V,'You multiplied by the speed. Use the volume flow in m³/s: the speed times the area before the tubes, $N_T S_T$ · 1 m.'],
+        [TB.dp*mdot,'You used the mass flow. The power is the pressure loss times the volume flow.'],
+        [TB.dp*TB.V*TB.ST,'This is for one gap. The air passes 16 gaps side by side.'],
+        [TB.dp*VmaxA*TB.NT*TB.ST,'Use the speed before the tubes, 4 m/s, for the volume flow.']]}],
+  ex:`Volume flow: 4 · 16 · 0.040 · 1 = ${sig(Vol,3)} m³/s. Power: 180 · ${sig(Vol,3)} = ${sig(Pfan,3)} W. Compare it with the heat from the last question, ${sig(qkW,3)} kW. A tube bank is good when it moves much heat for little fan power.`}
+];
+runAsk({name:'project',Q,figs,seed:3,end:'<h2>You are ready for the project</h2><p>Remember for the three tasks:</p><ul><li>Lab: read the lab document and watch the videos before you come. Measure the distances between the tubes while you are there.</li><li>Simulation: make the reports before the run, and check the wall $y^+$ after it.</li><li>Hand calculation: compare the gaps to find the highest speed, and repeat the calculation until the outlet temperature does not change any more.</li></ul>'});
+offline();
+</script>
+</body>
+</html>

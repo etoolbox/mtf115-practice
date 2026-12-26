@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MTF115: HC5 practice, radiation</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="darkreader-lock">
+<meta name="theme-color" content="#f9d46c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="tabbed"><div class="in">
+  <a class="back" href="./">← All parts of the course</a>
+  <h1>Practise: HC5, radiation</h1>
+  <p>Three problems of the same kind as HC5, with new numbers each time. The page checks every number and tells you what went wrong. Questions 1 and 2 of HC5 are part of your lecture report 5, so you still solve HC5 yourself. <span class="free">Voluntary, no points</span></p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+</div></header>
+<main><div class="in">
+  <div id="warn"></div>
+  <div id="view"></div>
+</div></main>
+<script src="app.js"></script>
+<script src="prob.js"></script>
+<script>
+/* Three problems on radiation with new numbers each time. The numbers of HC5 itself are never used: the lists below leave them out. */
+const SIG=5.67e-8,K=273,pick=a=>a[Math.floor(Math.random()*a.length)],P4=x=>x**4;
+const draw=(make,ok)=>{for(let i=0;i<200;i++){const p=make();if(ok(p))return p}return make()};
+const num=p=>p&&typeof p==='object'&&Object.values(p).every(Number.isFinite);
+const twoDec=v=>(+v).toFixed(2);
+/* ---------- 1. a solar collector ---------- */
+const colOut=(p,e,T)=>p.h*(T-(p.Ta+K))+e*SIG*(P4(T)-P4(p.Tsky+K));
+const colStop=(p,e)=>{let a=p.Ta+K,b=900;for(let i=0;i<60;i++){const m=(a+b)/2;colOut(p,e,m)<p.a*p.G?a=m:b=m}return (a+b)/2-K};
+const colCalc=p=>{const Tp=p.Tp+K,Tsky=p.Tsky+K,abs=p.a*p.G,ref=(1-p.a)*p.G,conv=p.h*(p.Tp-p.Ta),d4=SIG*(P4(Tp)-P4(Tsky)),radb=p.a*d4,rads=p.e*d4;
+  return {Tp,Tsky,abs,ref,conv,d4,radb,rads,useb:abs-conv-radb,uses:abs-conv-rads,lsun:2898/5800,lpl:2898/Tp,stopb:colStop(p,p.a),stops:colStop(p,p.e)}};
+const colOk=p=>num(p)&&p.G>0&&p.Tp>p.Ta+15&&p.a>.5&&p.e>0&&p.e<p.a&&p.h>0&&p.Tsky<p.Ta-4&&(c=>c.useb>25&&Math.abs(c.useb-c.conv-c.radb)>.06*c.useb)(colCalc(p));
+const collector={id:'collector',tab:'1. Solar collector',title:'A solar collector',from:'Like HC5, question 1, and question library 5.6 · with other numbers',
+ fresh:()=>draw(()=>({G:pick([700,750,850,900]),Tp:pick([50,55,65,70]),Ta:pick([10,15,25]),h:pick([6,7,9,10]),Tsky:pick([-15,-10,-5,5]),a:pick([.9,.92,.94]),e:pick([.08,.12,.15])}),colOk),
+ ok:colOk,calc:colCalc,
+ lead:(p)=>`<p class="q">The sun heats a plate, and water in small pipes takes the useful heat away. The back of the plate is insulated, and there is no glass in front of it. Calculate for 1 m².</p>
+  <div class="scroll"><table class="t"><tr><td>Radiation from the sun</td><td>$G$ = ${p.G} W/m²</td></tr><tr><td>Plate</td><td>${p.Tp} °C</td></tr><tr><td>Air</td><td>${p.Ta} °C, $h$ = ${p.h} W/(m² K)</td></tr><tr><td>Sky (large surroundings)</td><td>${p.Tsky} °C</td></tr>
+  <tr><td>Black paint</td><td>$\\alpha$ = ${twoDec(p.a)} for sunlight, $\\eps$ = ${twoDec(p.a)}</td></tr><tr><td>Selective coating</td><td>$\\alpha$ = ${twoDec(p.a)} for sunlight, $\\eps$ = ${twoDec(p.e)}</td></tr></table></div>
+  <p class="small soft" style="margin:0">Use 0 °C = 273 K and $\\sigma$ = 5.67·10⁻⁸ W/(m² K⁴).</p>`,
+ fig:(p)=>svg(380,170,`<rect x="40" y="112" width="250" height="16" fill="var(--warm)" stroke="var(--ink)" stroke-width="2"/><rect x="40" y="128" width="250" height="12" fill="var(--metal)"/><text x="165" y="158" text-anchor="middle" class="s">plate ${p.Tp} °C, insulation below</text>
+   ${wavy(40,20,92,106,'#eb5c20',2.6)}<text x="16" y="16" fill="#eb5c20" style="fill:#eb5c20">sun ${p.G} W/m²</text>
+   ${arr(150,106,150,48,'var(--ok)',2.4)}<text x="150" y="40" text-anchor="middle" class="t">convection</text><text x="150" y="24" text-anchor="middle" class="t">air ${p.Ta} °C</text>
+   ${wavy(235,106,235,48,'var(--red)',2.4)}<text x="235" y="40" text-anchor="middle" class="r">radiation</text><text x="235" y="24" text-anchor="middle" class="r">sky ${p.Tsky} °C</text>
+   ${arr(292,120,345,120,'var(--red)',2.4)}<text x="336" y="106" text-anchor="middle" class="r">useful heat</text>`,
+   `A plate of ${p.Tp} degrees in the sun, with insulation below. The sun gives ${p.G} watt per square metre. The plate loses heat by convection to air of ${p.Ta} degrees and by radiation to the sky of ${p.Tsky} degrees. The rest is useful heat.`),
+ parts:(p,c)=>{const C4=P4(p.Tp)-P4(p.Tsky),kel='You used °C. In radiation the temperatures must be in K.';
+  return [
+  {t:'Absorbed and reflected sunlight',q:'How much of the sunlight does the plate absorb, and how much does it reflect? The plate is opaque.',hint:'Nothing goes through an opaque plate, so the sunlight is either absorbed or reflected: absorbed $= \\alpha G$, reflected $= (1 - \\alpha) G$.',
+   f:[{id:'abs',l:'Absorbed',u:'W/m²',v:c.abs,d:[[p.G,'This is all the sunlight. The plate absorbs only the part $\\alpha$.',.005],[c.ref,'This is the reflected part.'],[p.e*p.G,'You used the emissivity of the coating. For sunlight, use $\\alpha$.']]},
+      {id:'ref',l:'Reflected',u:'W/m²',v:c.ref,d:[[c.abs,'This is the absorbed part.'],[(1-p.e)*p.G,'You used the emissivity of the coating. For sunlight, use $\\alpha$.']]}],
+   sol:()=>[`$\\alpha G = ${twoDec(p.a)} * ${p.G} = ${tex(c.abs,3)}$ W/m²`,`$(1 - ${twoDec(p.a)}) * ${p.G} = ${tex(c.ref,3)}$ W/m²`],say:()=>'This is the same for both surfaces, because they have the same $\\alpha$ for sunlight.'},
+  {t:'Useful heat with black paint',q:'Write the energy balance of the plate: heat in = heat out. Calculate the convection, the radiation to the sky and the useful heat for black paint.',hint:'$\\alpha G = h (T_s - T_\\infty) + \\eps\\sigma (T_s^4 - T_{\\t{sky}}^4) + q\'\'_{\\t{useful}}$. Use K in the radiation term. The air and the sky have different temperatures.',
+   f:[{id:'conv',l:'Convection',u:'W/m²',v:c.conv,d:[[p.h*(p.Tp-p.Tsky),'You used the temperature of the sky. Convection goes to the air.'],[p.h*(c.Tp-p.Ta),'You changed only one temperature to kelvin. A temperature difference is the same in K and in °C.'],[p.h*p.Tp,'Use the difference between the plate and the air.']]},
+      {id:'radb',l:'Radiation to the sky',u:'W/m²',v:c.radb,d:[[p.a*SIG*C4,kel],[p.a*SIG*(P4(c.Tp)-P4(p.Ta+K)),'You used the air temperature. The plate radiates to the sky.'],[c.d4,'The emissivity is missing.'],[p.a*SIG*P4(c.Tp-c.Tsky),'You took the difference first, and then the power of four. Take $T^4$ of each temperature first.'],[c.rads,'This is with the emissivity of the selective coating. Black paint has $\\eps$ = '+twoDec(p.a)+'.'],[p.a*SIG*P4(c.Tp),'This is what the plate sends out. Take away what comes back from the sky: $T_s^4 - T_{\\t{sky}}^4$.']]},
+      {id:'useb',l:'Useful heat',u:'W/m²',v:c.useb,tol:Math.max(.02,3/c.useb),d:[[p.G-c.conv-c.radb,'The plate absorbs only $\\alpha G$, not all the sunlight.',.01],[c.abs-c.conv,'The radiation to the sky is missing.',.01],[c.abs-c.radb,'The convection is missing.',.01],[c.uses,'This is with the selective coating.',.01],[c.conv+c.radb,'This is the heat that is lost. The useful heat is what is left of the absorbed sunlight.',.01]]}],
+   sol:()=>[`Convection: $${p.h} * (${p.Tp} - ${p.Ta}) = ${tex(c.conv,3)}$ W/m²`,`Radiation: $${twoDec(p.a)} * 5.67*10^{-8} * (${c.Tp}^4 - ${c.Tsky}^4) = ${tex(c.radb,3)}$ W/m²`,`$q''_{\\t{useful}} = ${tex(c.abs,3)} - ${tex(c.conv,3)} - ${tex(c.radb,3)} = ${tex(c.useb,3)}$ W/m²`],say:()=>`Only ${Math.round(100*c.useb/p.G)} % of the sunlight becomes useful heat.`},
+  {t:'Useful heat with the selective coating',q:'Now the plate has the selective coating. Calculate the radiation to the sky and the useful heat again.',hint:'Only the emissivity changes. The absorbed sunlight and the convection are the same.',
+   f:[{id:'rads',l:'Radiation to the sky',u:'W/m²',v:c.rads,d:[[c.radb,'This is the value for black paint. Use the emissivity of the selective coating.'],[p.e*SIG*C4,kel],[p.e*SIG*(P4(c.Tp)-P4(p.Ta+K)),'You used the air temperature. The plate radiates to the sky.']]},
+      {id:'uses',l:'Useful heat',u:'W/m²',v:c.uses,d:[[c.useb,'This is the value for black paint.'],[p.e*p.G-c.conv-c.rads,'For sunlight, use $\\alpha$ = '+twoDec(p.a)+', also for the selective coating. Only the radiation that the plate sends out has the low $\\eps$.'],[c.abs-c.rads,'The convection is missing.']]}],
+   sol:()=>[`Radiation: $${twoDec(p.e)} * 5.67*10^{-8} * (${c.Tp}^4 - ${c.Tsky}^4) = ${tex(c.rads,3)}$ W/m²`,`$q''_{\\t{useful}} = ${tex(c.abs,3)} - ${tex(c.conv,3)} - ${tex(c.rads,3)} = ${tex(c.uses,3)}$ W/m²`],say:()=>`This is ${sig(c.uses/c.useb,2)} times more than with black paint.`},
+  {t:'Two wavelengths',q:'How can a surface absorb sunlight well and still send out little radiation? Use Wien\'s law, $\\lambda_{\\t{max}} T$ = 2898 μm K. At which wavelength is the radiation strongest for the sun (5800 K) and for the plate?',hint:'$\\lambda_{\\t{max}} = 2898 / T$, with $T$ in K and the answer in μm.',
+   f:[{id:'lsun',l:'The sun',u:'μm',v:c.lsun,d:[[5800/2898,'This is upside down: $\\lambda_{\\t{max}} = 2898 / T$.']]},
+      {id:'lpl',l:'The plate',u:'μm',v:c.lpl,d:[[2898/p.Tp,kel],[c.Tp/2898,'This is upside down: $\\lambda_{\\t{max}} = 2898 / T$.']]}],
+   sol:()=>[`Sun: $\\frac{2898}{5800} = ${tex(c.lsun,3)}$ μm`,`Plate: $\\frac{2898}{${c.Tp}} = ${tex(c.lpl,3)}$ μm`],say:()=>'The sunlight has short wavelengths, and the plate radiates at long ones. The coating absorbs well at short wavelengths and emits badly at long ones. At each wavelength $\\alpha_\\lambda = \\eps_\\lambda$ is still true. But the surface is not gray, so $\\alpha$ for sunlight and $\\eps$ for its own radiation are different.'},
+  {t:'The pump stops',q:'No water takes heat away any more. The plate gets hotter, until convection and radiation together take all the absorbed sunlight. How hot does the plate become with each surface? The page accepts answers within 1.5 °C.',hint:'Now the useful heat is zero: $\\alpha G = h (T_s - T_\\infty) + \\eps\\sigma (T_s^4 - T_{\\t{sky}}^4)$. $T_s$ stands both alone and as $T_s^4$, so it is easiest to try. Choose a temperature, calculate convection + radiation, and compare the sum with the absorbed sunlight. Then try a better temperature.',
+   f:[{id:'stopb',l:'Black paint',u:'°C',v:c.stopb,tol:1.5/c.stopb,miss:'Not right. Choose a temperature, calculate convection + radiation, and compare the sum with the absorbed sunlight.'},
+      {id:'stops',l:'Selective coating',u:'°C',v:c.stops,tol:1.5/c.stops,miss:'Not right. Choose a temperature, calculate convection + radiation with the low emissivity, and compare the sum with the absorbed sunlight.'}],
+   sol:()=>[c.stopb,c.stops].map((t,i)=>{const e=i?p.e:p.a,T=Math.round(t),a=p.h*(T-p.Ta),b=e*SIG*(P4(T+K)-P4(c.Tsky));return `${i?'Selective coating':'Black paint'}, try ${T} °C: $${tex(a,3)} + ${tex(b,3)} = ${tex(a+b,3)}$ W/m², and the absorbed sunlight is ${sig(c.abs,3)} W/m²`}),
+   say:()=>`About ${Math.round(c.stopb)} °C with black paint and ${Math.round(c.stops)} °C with the selective coating. ${c.stops>=100?'Water can boil in the selective collector.':'The selective collector becomes much hotter.'}`}
+  ]}};
+/* ---------- 2. a radiation shield ---------- */
+const shCalc=p=>{const Eb=SIG*(P4(p.T1)-P4(p.T2)),R0=2/p.e-1,q0=Eb/R0,rp=(1-p.e)/p.e,rs=(1-p.es)/p.es,Rs=2*rp+2+2*rs,q1=Eb/Rs,T3=((P4(p.T1)+P4(p.T2))/2)**.25,qc=p.k*(p.T1-p.T2)/(p.gap/1e3);return {Eb,R0,q0,rp,rs,Rs,q1,ratio:q0/q1,T3,qc}};
+const shOk=p=>num(p)&&p.T1>p.T2+100&&p.T2>200&&p.e>.3&&p.e<1&&p.es>0&&p.es<p.e&&p.gap>0&&p.k>0;
+const shield={id:'shield',tab:'2. Radiation shield',title:'A radiation shield',from:'Like HC5, question 2, and question library 5.9 · with other numbers',
+ fresh:()=>draw(()=>({T1:pick([500,550,650,700,750]),T2:pick([300,310,320,350]),e:pick([.6,.7,.9]),es:pick([.05,.15,.2]),gap:pick([10,15,25,30]),k:pick([.035,.04,.045])}),shOk),
+ ok:shOk,calc:shCalc,
+ lead:p=>`<p class="q">A hot plate and a cold plate stand close to each other. To protect the cold plate, you put a thin metal sheet between them. The plates are large, and all surfaces are gray. Calculate for 1 m².</p>
+  <div class="scroll"><table class="t"><tr><td>Hot plate</td><td>${p.T1} K, $\\eps$ = ${twoDec(p.e)}</td></tr><tr><td>Cold plate</td><td>${p.T2} K, $\\eps$ = ${twoDec(p.e)}</td></tr><tr><td>Shield</td><td>$\\eps$ = ${twoDec(p.es)} on both sides</td></tr><tr><td>Distance between the plates</td><td>${p.gap} mm, air with $k$ = ${p.k.toFixed(3)} W/(m K)</td></tr></table></div>
+  <p class="small soft" style="margin:0">$\\sigma$ = 5.67·10⁻⁸ W/(m² K⁴).</p>`,
+ fig:p=>svg(380,150,`<rect x="60" y="20" width="16" height="100" fill="var(--red)" opacity=".8" stroke="var(--ink)" stroke-width="2"/><rect x="186" y="20" width="5" height="100" fill="var(--metal)" stroke="var(--ink)" stroke-width="1.6"/><rect x="302" y="20" width="16" height="100" fill="var(--cold)" stroke="var(--ink)" stroke-width="2"/>
+   ${wavy(84,55,178,55,'var(--red)',2.2)}${wavy(198,85,294,85,'var(--red)',2.2)}
+   <text x="68" y="140" text-anchor="middle" class="r">${p.T1} K</text><text x="188" y="140" text-anchor="middle">shield</text><text x="310" y="140" text-anchor="middle">${p.T2} K</text>`,
+   `A hot plate of ${p.T1} kelvin on the left, a cold plate of ${p.T2} kelvin on the right, and a thin shield between them. Radiation goes from the hot plate to the shield, and from the shield to the cold plate.`),
+ parts:(p,c)=>[
+  {t:'Without the shield',q:'Calculate the heat flux by radiation between the two plates, without the shield.',hint:'For two large parallel plates: $q\'\' = \\frac{\\sigma (T_1^4 - T_2^4)}{1/\\eps_1 + 1/\\eps_2 - 1}$.',
+   f:[{id:'q0',l:'Heat flux without the shield',u:'W/m²',v:c.q0,d:[[c.Eb,'This is for two black plates. Divide by $1/\\eps_1 + 1/\\eps_2 - 1$.'],[p.e*c.Eb,'This is the formula for a small body in large surroundings. For two large plates, divide by $1/\\eps_1 + 1/\\eps_2 - 1$.'],[c.Eb/(2/p.e),'The $-1$ is missing below the line.'],[SIG*P4(p.T1-p.T2)/c.R0,'You took the difference first, and then the power of four. Take $T^4$ of each temperature first.'],[c.Eb*c.R0,'You multiplied by the resistance. Divide by it.']]}],
+   sol:()=>[`$\\sigma (T_1^4 - T_2^4) = 5.67*10^{-8} * (${p.T1}^4 - ${p.T2}^4) = ${tex(c.Eb,4)}$ W/m²`,`$\\frac{1}{${twoDec(p.e)}} + \\frac{1}{${twoDec(p.e)}} - 1 = ${tex(c.R0,3)}$`,`$q'' = \\frac{${tex(c.Eb,4)}}{${tex(c.R0,3)}} = ${tex(c.q0,3)}$ W/m²`]},
+  {t:'The resistances with the shield',q:'Follow the heat from the hot plate to the cold plate. How many resistances for radiation are there with the shield? Calculate their sum for 1 m².',hint:'Each surface has the resistance $(1 - \\eps)/\\eps$, and each gap between large parallel plates has 1. The shield has two surfaces.',
+   f:[{id:'n',l:'Number of resistances',u:'',v:6,tol:.001,n:1,miss:'Not right. Count every surface and every gap on the way.',d:[[3,'These are the three without the shield. The shield adds two surfaces and one gap.',.001],[4,'Count also the gaps: there are two.',.001],[5,'The shield has two sides, and each side is a surface.',.001]]},
+      {id:'Rs',l:'Sum of the resistances',u:'(for 1 m²)',v:c.Rs,d:[[2*c.rp+2+c.rs,'The shield has two sides. Count its surface resistance two times.'],[2*c.rp+1+2*c.rs,'With the shield there are two gaps, each with the resistance 1.'],[c.R0+c.rs,'The shield adds two surfaces and one more gap.'],[2*c.rp+2*c.rs,'The two gaps are missing, each with the resistance 1.']]}],
+   sol:()=>[`Plate, $\\eps$ = ${twoDec(p.e)}: $\\frac{1 - ${twoDec(p.e)}}{${twoDec(p.e)}} = ${tex(c.rp,3)}$. Shield, $\\eps$ = ${twoDec(p.es)}: $\\frac{1 - ${twoDec(p.es)}}{${twoDec(p.es)}} = ${tex(c.rs,3)}$. Gap: 1`,`Sum: $${tex(c.rp,3)} + 1 + ${tex(c.rs,3)} + ${tex(c.rs,3)} + 1 + ${tex(c.rp,3)} = ${tex(c.Rs,3)}$`],say:()=>`Six: four surfaces and two gaps. The two sides of the shield give ${Math.round(100*2*c.rs/c.Rs)} % of the sum.`},
+  {t:'With the shield',q:'Calculate the heat flux with the shield. How many times smaller is it?',hint:'$q\'\' = \\frac{\\sigma (T_1^4 - T_2^4)}{\\t{sum of the resistances}}$',
+   f:[{id:'q1',l:'Heat flux with the shield',u:'W/m²',v:c.q1,d:[[c.q0/2,'One shield gives half only if it has the same emissivity as the plates. This shield is shinier. Use the sum of the six resistances.'],[c.Eb/(c.R0+2*c.rs),'One gap is missing. With the shield there are two gaps.'],[c.Eb*c.Rs,'You multiplied by the resistance. Divide by it.']]},
+      {id:'ratio',l:'How many times smaller',u:'times',v:c.ratio,tol:.02,d:[[c.q1/c.q0,'This is upside down. Divide the heat flux without the shield by the heat flux with it.']]}],
+   sol:()=>[`$q'' = \\frac{${tex(c.Eb,4)}}{${tex(c.Rs,3)}} = ${tex(c.q1,3)}$ W/m²`,`$\\frac{${tex(c.q0,3)}}{${tex(c.q1,3)}} = ${tex(c.ratio,3)}$`]},
+  {t:'Temperature of the shield',q:'The heat flux from the hot plate to the shield is the same as from the shield to the cold plate. Calculate the temperature of the shield. The page accepts answers within 0.4 %.',hint:'The resistance is the same on both sides of the shield. So $\\sigma T_3^4$ lies in the middle between $\\sigma T_1^4$ and $\\sigma T_2^4$: $T_3^4 = (T_1^4 + T_2^4)/2$.',
+   f:[{id:'T3',l:'Temperature of the shield',u:'K',v:c.T3,tol:.004,d:[[(p.T1+p.T2)/2,'This is the mean of the temperatures. Take the mean of $T^4$, and then the fourth root.',.003]]}],
+   sol:()=>[`$T_3 = \\left(\\frac{${p.T1}^4 + ${p.T2}^4}{2}\\right)^{1/4} = ${tex(c.T3,4)}$ K`],say:()=>`The mean of the two temperatures, ${sig((p.T1+p.T2)/2,4)} K, is wrong. The shield is closer to the hot plate, because radiation goes with $T^4$.`},
+  {t:'Conduction through the air',q:'There is air between the plates. Calculate the conduction through the air, as if the air stands still. Leave out the thin sheet.',hint:'$q\'\' = k \\frac{T_1 - T_2}{L}$, with the distance in metres.',
+   f:[{id:'qc',l:'Conduction through the air',u:'W/m²',v:c.qc,d:[[p.k*(p.T1-p.T2),'Divide by the distance between the plates, in metres.'],[p.k*(p.T1-p.T2)/(p.gap/2e3),'Use the whole distance between the plates.']]}],
+   sol:()=>[`$q'' = ${p.k.toFixed(3)} * \\frac{${p.T1} - ${p.T2}}{${tex(p.gap/1e3,3)}} = ${tex(c.qc,3)}$ W/m²`],say:()=>c.qc>c.q1?`This is more than the radiation with the shield (${sig(c.q1,3)} W/m²). When a shiny surface has stopped most of the radiation, the conduction through the air is the largest part. A vacuum takes it away too. This is why a thermos has both shiny walls and a vacuum.`:`This is ${Math.round(100*c.qc/c.q1)} % of the radiation with the shield (${sig(c.q1,3)} W/m²). The shinier the shield, the more important the conduction through the air becomes. A thermos has both shiny walls and a vacuum.`}
+ ]};
+/* ---------- 3. an oven: two surfaces that see only each other ---------- */
+const ovCalc=p=>{const A1=Math.PI*p.r*p.r,A2=A1+2*Math.PI*p.r*p.H,F21=A1/A2,T1=p.Tf+K,T2=p.Tw+K,Eb=SIG*(P4(T2)-P4(T1)),R=(1-p.e)/(p.e*A1)+1/A1+(1-p.e)/(p.e*A2),q=Eb/R,qc=p.h*(p.Tw-p.Tf);return {A1,A2,F21,F22:1-F21,T1,T2,Eb,R,q,qf:q/A1,qc,share:qc/(q/A1)}};
+const ovOk=p=>num(p)&&p.r>0&&p.H>0&&p.Tw>p.Tf+100&&p.e>.5&&p.e<.9&&p.h>0&&Math.abs(ovCalc(p).F21-.5)>.04;
+const oven={id:'oven',tab:'3. An oven',title:'A round oven',from:'Like HC5, question 3 (extra), and question library 5.3 and 5.7 · with another shape and other numbers',
+ fresh:()=>draw(()=>({r:pick([.3,.35,.45,.5]),H:pick([.25,.3,.4]),Tw:pick([350,400,500]),Tf:pick([80,90,110,120]),e:pick([.7,.8,.85]),h:pick([8,12,15])}),ovOk),
+ ok:ovOk,calc:ovCalc,
+ lead:p=>`<p class="q">An oven is a closed cylinder. Its round floor is covered with bread. The side wall and the roof have the same temperature, so count them as one surface. Both surfaces are gray.</p>
+  <div class="scroll"><table class="t"><tr><td>Oven</td><td>radius ${twoDec(p.r)} m, height ${twoDec(p.H)} m</td></tr><tr><td>Surface 1: the floor with bread</td><td>${p.Tf} °C, $\\eps$ = ${twoDec(p.e)}</td></tr><tr><td>Surface 2: the side wall and the roof</td><td>${p.Tw} °C, $\\eps$ = ${twoDec(p.e)}</td></tr><tr><td>Hot air in the oven</td><td>${p.Tw} °C, $h$ = ${p.h} W/(m² K)</td></tr></table></div>
+  <p class="small soft" style="margin:0">Use 0 °C = 273 K and $\\sigma$ = 5.67·10⁻⁸ W/(m² K⁴).</p>`,
+ fig:p=>svg(380,160,`<rect x="80" y="30" width="180" height="92" fill="var(--warm)" opacity=".35"/><path d="M80,122V30H260V122" fill="none" stroke="var(--red)" stroke-width="5"/><rect x="80" y="122" width="180" height="10" fill="var(--metal)" stroke="var(--ink)" stroke-width="2"/>
+   ${wavy(120,38,140,116,'var(--red)',2)}${wavy(170,38,170,116,'var(--red)',2)}${wavy(220,38,200,116,'var(--red)',2)}
+   <text x="170" y="20" text-anchor="middle" class="r">2: side wall and roof, ${p.Tw} °C</text><text x="170" y="150" text-anchor="middle">1: floor with bread, ${p.Tf} °C</text>
+   <path d="M282,30V122" stroke="var(--ink)" stroke-width="1.5"/><path d="M276,30H288M276,122H288" stroke="var(--ink)" stroke-width="1.5"/><text x="294" y="80">${twoDec(p.H)} m</text>`,
+   `A closed round oven seen from the side, ${twoDec(p.H)} metres high. Surface 2, the side wall and the roof, has ${p.Tw} degrees and radiates to surface 1, the floor with bread, which has ${p.Tf} degrees.`),
+ parts:(p,c)=>[
+  {t:'Areas and view factors',q:'Calculate the two areas. Then find the view factors with the sum rule and the reciprocity rule. No integral is needed.',hint:'The floor is flat, so it cannot see itself: $F_{11} = 0$. Sum rule: $F_{11} + F_{12} = 1$ and $F_{21} + F_{22} = 1$. Reciprocity: $A_1 F_{12} = A_2 F_{21}$. The side wall has the area $2\\pi r H$.',
+   f:[{id:'A1',l:'Floor, $A_1$',u:'m²',v:c.A1,d:[[2*Math.PI*p.r,'This is the length of the edge. The area of the floor is $\\pi r^2$.'],[Math.PI*4*p.r*p.r,'You used the diameter. The area is $\\pi r^2$.']]},
+      {id:'A2',l:'Side wall and roof, $A_2$',u:'m²',v:c.A2,d:[[2*Math.PI*p.r*p.H,'This is only the side wall. Add the roof, $\\pi r^2$.'],[c.A1+c.A2,'The floor does not belong to surface 2.'],[c.A1+Math.PI*p.r*p.H,'The side wall is $2\\pi r H$.']]},
+      {id:'F12',l:'From the floor to surface 2, $F_{12}$',u:'',v:1,tol:.005,n:2,miss:'Not right. Where can the radiation from the flat floor go?',d:[[.5,'All radiation that leaves the flat floor hits the side wall or the roof.',.005],[c.F21,'This is $F_{21}$. All radiation that leaves the flat floor hits surface 2.',.005]]},
+      {id:'F21',l:'From surface 2 to the floor, $F_{21}$',u:'',v:c.F21,d:[[c.A2/c.A1,'A view factor cannot be larger than 1. Reciprocity: $F_{21} = A_1 F_{12} / A_2$.'],[1,'The side wall and the roof also see each other. Use reciprocity: $A_1 F_{12} = A_2 F_{21}$.',.005],[c.F22,'This is $F_{22}$.',.005]]},
+      {id:'F22',l:'From surface 2 to itself, $F_{22}$',u:'',v:c.F22,d:[[0,'Surface 2 is not flat. The side wall sees the roof, and one part of the side wall sees another part.'],[c.F21,'This is $F_{21}$. The sum rule gives $F_{22} = 1 - F_{21}$.',.005]]}],
+   sol:()=>[`$A_1 = \\pi * ${twoDec(p.r)}^2 = ${tex(c.A1,3)}$ m², $A_2 = ${tex(c.A1,3)} + 2\\pi * ${twoDec(p.r)} * ${twoDec(p.H)} = ${tex(c.A2,3)}$ m²`,`$F_{11} = 0$, so $F_{12} = 1$`,`$F_{21} = \\frac{A_1}{A_2} F_{12} = \\frac{${tex(c.A1,3)}}{${tex(c.A2,3)}} = ${tex(c.F21,3)}$, and $F_{22} = 1 - ${tex(c.F21,3)} = ${tex(c.F22,3)}$`]},
+  {t:'Heat to the bread by radiation',q:'The two surfaces see only each other. Calculate the heat from surface 2 to the floor.',hint:'Three resistances one after the other: $q = \\frac{\\sigma (T_2^4 - T_1^4)}{\\frac{1 - \\eps_1}{\\eps_1 A_1} + \\frac{1}{A_1 F_{12}} + \\frac{1 - \\eps_2}{\\eps_2 A_2}}$, with the temperatures in K.',
+   f:[{id:'q',l:'Heat by radiation, $q$',u:'W',v:c.q,d:[[c.Eb*c.A1,'This is for black surfaces. The two surface resistances are missing.',.01],[SIG*(P4(p.Tw)-P4(p.Tf))/c.R,'You used °C. In radiation the temperatures must be in K.',.01],[c.Eb/((1-p.e)/(p.e*c.A1)+1/c.A1+(1-p.e)/(p.e*c.A1)),'You used $A_1$ for both surface resistances. Surface 2 has the area $A_2$.',.008],[c.Eb/c.R/c.A1,'This is for 1 m² of the floor. The question asks for the whole floor, in W.',.01],[c.Eb/(1/c.A1),'The two surface resistances are missing.',.01]]}],
+   sol:()=>[`$\\sigma (T_2^4 - T_1^4) = 5.67*10^{-8} * (${c.T2}^4 - ${c.T1}^4) = ${tex(c.Eb,4)}$ W/m²`,`Resistances: $${tex((1-p.e)/(p.e*c.A1),3)} + ${tex(1/c.A1,3)} + ${tex((1-p.e)/(p.e*c.A2),3)} = ${tex(c.R,3)}$ 1/m²`,`$q = \\frac{${tex(c.Eb,4)}}{${tex(c.R,3)}} = ${tex(c.q,3)}$ W`],say:()=>`For 1 m² of bread this is ${sig(c.qf,3)} W/m².`},
+  {t:'Convection',q:'The hot air in the oven has the same temperature as surface 2. Calculate the heat flux to the bread by convection. How large is it compared with the radiation for 1 m² of the floor?',hint:'$q\'\' = h (T_{\\t{air}} - T_1)$. For the radiation, divide the heat of part 2 by the area of the floor.',
+   f:[{id:'qc',l:'Convection',u:'W/m²',v:c.qc,d:[[p.h*(c.T2-p.Tf),'You changed only one temperature to kelvin. A temperature difference is the same in K and in °C.'],[p.h*p.Tw,'Use the difference between the air and the bread.']]},
+      {id:'share',l:'Convection divided by radiation',u:'',v:c.share,tol:.03,n:2,d:[[c.qc/c.q,'You divided by the radiation of the whole floor, in W. Use the radiation for 1 m²: divide $q$ by $A_1$ first.',.02],[1/c.share,'This is upside down. Divide the convection by the radiation.',.02]]}],
+   sol:()=>[`$q'' = ${p.h} * (${p.Tw} - ${p.Tf}) = ${tex(c.qc,3)}$ W/m²`,`Radiation for 1 m²: $\\frac{${tex(c.q,3)}}{${tex(c.A1,3)}} = ${tex(c.qf,3)}$ W/m²`,`$\\frac{${tex(c.qc,3)}}{${tex(c.qf,3)}} = ${tex(c.share,2)}$`],say:()=>c.share<.5?'A hot oven heats mostly by radiation.':'Here convection and radiation are of the same size.'}
+ ]};
+runProb({name:'hc5',problems:[collector,shield,oven]});
+offline();
+</script>
+</body>
+</html>

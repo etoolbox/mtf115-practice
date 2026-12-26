@@ -1,7 +1,7 @@
-/* MTF115 course app, pilot. Shared code of the pages in the folder "pilot".
-   Rules of the pilot:
+/* MTF115 course app. Shared code of the pages in the folder "pilot" (the folder keeps its first name, so that old links go on working).
+   Rules of the app:
    - The saved answers of the existing quiz and practice pages are only READ here (function peek). This file never writes under their names.
-   - Everything the pilot saves starts with "mtf115-app-".
+   - Everything the app saves starts with "mtf115-app-".
    - Nothing is sent anywhere. No login. No points. */
 'use strict';
 const APP='mtf115-app-';
@@ -48,17 +48,33 @@ function hcProgress(id){
   if(seen>3)return {state:1,done:0,all:15,label:`Watched ${seen} of 15`};
   return {state:0,done:0,all:15,label:'Not started'};
 }
-/* the new pages of the pilot */
+/* the pages of the app itself (folder "pilot") */
+/* the questions of the question library: Part I (theory) and Part II (problems) of each lecture. Made by the build script from the LaTeX files. */
+const LIBQ={'1':{'t':['1.1','1.2','1.3','1.4','1.5','1.11','1.13','1.14','1.15','1.16','1.17'],'p':['1.6','1.7','1.8','1.9','1.10','1.12','1.18','1.19']},'2':{'t':['2.1','2.2','2.3','2.4','2.5','2.11','2.12','2.13','2.15','2.16','2.17','2.18','2.19','2.20'],'p':['2.6','2.7','2.8','2.9','2.10','2.14','2.21','2.22','2.23']},'3':{'t':['3.1','3.2','3.3','3.4','3.5','3.6','3.12','3.13','3.14','3.15','3.19','3.20','3.21','3.22'],'p':['3.7','3.8','3.9','3.10','3.11','3.16','3.17','3.18','3.23','3.24','3.25']},'4':{'t':['4.1','4.2','4.3','4.4','4.5','4.12','4.16','4.17','4.18','4.19','4.20','4.21'],'p':['4.6','4.7','4.8','4.9','4.10','4.11','4.13','4.14','4.15','4.22','4.23','4.24']},'5':{'t':['5.1','5.2','5.3','5.4','5.11','5.14','5.15','5.16'],'p':['5.5','5.6','5.7','5.8','5.9','5.10','5.12','5.13','5.17']}};
+const HLN={2:10,3:11,4:9,5:8};   /* theory highlights: number of texts in Lectures 2 to 5 */
+const cnt=o=>Object.values(o||{}).filter(Boolean).length;
+const times=n=>n===1?'once':n+' times';
 const NEW={
-  learn1:{all:8,get(){const o=store.get('learn1',{});return Object.values(o.read||{}).filter(Boolean).length}},
-  ce1a:{all:10,get(){const o=store.get('ce1a',{});return Object.values(o.how||{}).filter(Boolean).length}},
-  ce1b:{all:10,get(){const o=store.get('ce1b',{});return Object.values(o.how||{}).filter(Boolean).length}},
+  learn1:{all:8,get:()=>cnt(store.get('learn1',{}).read)},
+  ce1a:{all:10,get:()=>cnt(store.get('ce1a',{}).how)},
+  ce1b:{all:10,get:()=>cnt(store.get('ce1b',{}).how)},
+  ce2:{all:10,get:()=>cnt(store.get('ce2',{}).how)},
+  ce3:{all:10,get:()=>cnt(store.get('ce3',{}).how)},
+  project:{all:12,get:()=>cnt(store.get('project',{}).how)},
   train1:{all:11,get(){const o=store.get('train1',{});return Object.values(o.q||{}).filter(x=>x&&x.seen).length}},
-  prob1:{all:5,get(){const o=store.get('prob1',{});return Math.min(5,(o.sets||0)>0?5:(o.parts||[]).filter(Boolean).length)},sets(){return store.get('prob1',{}).sets||0}}
+  prob1:{all:5,get(){const o=store.get('prob1',{});return Math.min(5,(o.sets||0)>0?5:(o.parts||[]).filter(Boolean).length)},sets:()=>store.get('prob1',{}).sets||0,said:n=>'Solved '+times(n)},
+  hc5:{all:3,get(){const o=store.get('hc5',{}).P;return o&&typeof o==='object'?Object.values(o).filter(x=>x&&x.sets>0).length:0},
+       started(){const o=store.get('hc5',{}).P;return !!o&&typeof o==='object'&&Object.values(o).some(x=>x&&cnt(x.got)>0)}},
+  ready:{all:1,get:()=>0,sets:()=>store.get('ready',{}).runs||0,said:n=>n===1?'One test done':n+' tests done',started:()=>!!store.get('ready',{}).set}
 };
+for(const n of [2,3,4,5])NEW['learn'+n]={all:HLN[n],get:()=>cnt(store.get('learn'+n,{}).read)};
+/* a question of the library counts when the student has looked at the solution and said how it went */
+const libDone=(n,k)=>{const r=store.get('lib'+n,{}).rate;return r&&typeof r==='object'?LIBQ[n][k].filter(q=>r[q]!==undefined).length:0};
+for(const n of [1,2,3,4,5]){if(n>1)NEW['theory'+n]={all:LIBQ[n].t.length,get:()=>libDone(n,'t')};NEW['probs'+n]={all:LIBQ[n].p.length,get:()=>libDone(n,'p')}}
 function newProgress(id){
   const p=NEW[id],done=Math.min(p.all,p.get()),all=p.all;
-  if(id==='prob1'&&p.sets()>0)return {state:2,done:all,all,label:p.sets()===1?'Solved once':`Solved ${p.sets()} times`};
+  if(p.sets&&p.sets()>0)return {state:2,done:all,all,label:p.said(p.sets())};
+  if(done===0&&p.started&&p.started())return {state:1,done,all,label:'Started'};
   return {state:done>=all?2:done>0?1:0,done,all,label:done>=all?`Done: ${all} of ${all}`:done>0?`${done} of ${all}`:'Not started'};
 }
 const progress=id=>QUIZ[id]?quizProgress(id):HC[id]?hcProgress(id):NEW[id]?newProgress(id):null;
@@ -66,7 +82,7 @@ const progress=id=>QUIZ[id]?quizProgress(id):HC[id]?hcProgress(id):NEW[id]?newPr
 /* ---------- formulas: a small TeX-like text to HTML ---------- */
 function M(s){
   let i=0;
-  const GR={eps:'ε',sigma:'σ',theta:'θ',eta:'η',Delta:'Δ',rho:'ρ',pi:'π',infty:'∞',cdot:'·',approx:'≈',le:'≤',ge:'≥',ll:'≪',gg:'≫',to:'→',alpha:'α',times:'×',pm:'±',quad:'\u2003',deg:'°',sum:'Σ',ne:'≠'};
+  const GR={eps:'ε',sigma:'σ',theta:'θ',eta:'η',Delta:'Δ',rho:'ρ',pi:'π',infty:'∞',cdot:'·',approx:'≈',le:'≤',ge:'≥',ll:'≪',gg:'≫',to:'→',alpha:'α',times:'×',pm:'±',quad:'\u2003',deg:'°',sum:'Σ',ne:'≠',nu:'ν',beta:'β',mu:'μ',lambda:'λ',tau:'τ',partial:'∂',left:'',right:''};
   const FN=['cosh','sinh','tanh','ln','exp'];
   const group=()=>{if(s[i]==='{'){i++;const r=seq('}');i++;return r}return atom()};
   function atom(){

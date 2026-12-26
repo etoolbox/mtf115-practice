@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MTF115: Exam training</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="darkreader-lock">
+<meta name="theme-color" content="#f9d46c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="katex.min.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="tabbed"><div class="in">
+  <a class="back" href="./">← All parts of the course</a>
+  <h1 id="h1">Exam training</h1>
+  <p>The exam has two parts, and so has this page. The questions and the solutions are those of the question library in Canvas. In the exam the numbers are different. <span class="free">Voluntary, no points</span></p>
+  <div class="tabs" role="tablist"><button role="tab" id="tab0" aria-selected="true">Part I: Theory<span id="c0"></span></button><button role="tab" id="tab1" aria-selected="false">Part II: Problems<span id="c1"></span></button></div>
+</div></header>
+<main><div class="in">
+  <div id="warn"></div>
+  <div id="view"></div>
+</div></main>
+<script src="app.js"></script>
+<script src="katex.min.js"></script>
+<script src="tex.js"></script>
+<script>
+/* Exam training for one lecture (train.html?l=1 ... 5, and #problems for Part II). The questions and solutions are in lib1.js ... lib5.js,
+   made from the LaTeX files of the question library (student version). The student answers on paper, looks at the solution, and says how it went.
+   The theory questions of Lecture 1 have their own page with key points (train1.html). */
+const L=+new URLSearchParams(location.search).get('l');
+if(!(L>=1&&L<=5))location.replace('./');else loadData([`lib${L}.js`],start);
+function start(){
+  const D=LIB[L],NAME='lib'+L,SETS=[L===1?[]:D.theory,D.problems];
+  let S={tab:0,i:[0,0],seen:{},rate:{},...store.get(NAME,{})};
+  for(const k of ['seen','rate'])if(!S[k]||typeof S[k]!=='object')S[k]={};
+  if(!Array.isArray(S.i))S.i=[0,0];
+  const save=()=>store.set(NAME,S);
+  let TAB=location.hash==='#problems'||L===1?1:0;
+  document.title=`MTF115: Exam training, Lecture ${L}`;
+  $('#h1').textContent=`Exam training: Lecture ${L}`;
+  $('#warn').innerHTML=noSave();
+  const RATE=[['2','I had it'],['1','I had a part of it'],['0','I did not have it']];
+  const cnt=t=>{const a=SETS[t],n=a.filter(x=>S.rate[x.n]!==undefined).length,g=a.filter(x=>S.rate[x.n]===2).length;return a.length?`${n} of ${a.length} done`+(n?` · ${g} right`:''):''};
+  function counts(){$('#c0').textContent=L===1?'own page with key points':cnt(0);$('#c1').textContent=cnt(1)}
+  function view(){
+    $('#tab0').setAttribute('aria-selected',TAB===0);$('#tab1').setAttribute('aria-selected',TAB===1);counts();
+    if(TAB===0&&L===1){$('#view').innerHTML=`<div class="box"><h2>The theory questions of Lecture 1</h2><p>They have their own page, with key points that you tick.</p><div class="row"><a class="btn go" href="train1.html">Theory questions, Lecture 1</a></div></div>`;return}
+    const A=SETS[TAB];if(!(S.i[TAB]>=0&&S.i[TAB]<A.length))S.i[TAB]=0;
+    const i=S.i[TAB],x=A[i],seen=!!S.seen[x.n],r=S.rate[x.n];
+    let o=`<div id="qs" class="wide" role="group" aria-label="Questions">${A.map((y,j)=>{const q=S.rate[y.n];return `<button data-q="${j}" class="${q===2?'d':q!==undefined?'h':''}" aria-current="${j===i}" aria-label="Question ${y.n}${q===2?', right':q!==undefined?', done, not all right':''}">${q===2?CHECK:''}${y.n}</button>`}).join('')}</div>
+     <section class="ask lib"><p class="n">Question ${x.n} of the question library · ${TAB?'Part II, with the course book, the formula sheet and a calculator':'Part I, without aids'}</p><h2>${x.t}</h2>${x.q}</section>`;
+    if(!seen)o+=`<div class="paper"><p><b>${TAB?'Solve it on paper first.':'Answer on paper first.'}</b> ${TAB?'Write the formulas with symbols, then the numbers, then the answer with its unit, as in the hand calculations.':'Write full sentences, and explain all symbols with their units. Do not look in the book.'}</p><div class="row"><button class="go" id="show">${TAB?'Show the solution':'Show the answer'}</button></div></div>`;
+    else o+=`<section class="answer lib"><h3>${TAB?'Solution':'Answer'}</h3>${x.sol}</section>
+     <div class="rate"><p>Compare with your paper. How did it go?</p><div class="row">${RATE.map(([v,t])=>`<button data-rate="${v}" aria-pressed="${r===+v}">${r===+v?CHECK+' ':''}${t}</button>`).join('')}</div></div>
+     <div class="row"><button class="go" id="next">Next question</button><button id="redo">Hide the ${TAB?'solution':'answer'} and try again</button></div>`;
+    const all=A.every(y=>S.rate[y.n]!==undefined);
+    if(all&&seen)o+=`<div class="sum" style="margin-top:18px"><h2>All ${A.length} ${TAB?'problems':'theory questions'} of Lecture ${L} are done</h2><p>${A.filter(y=>S.rate[y.n]===2).length} of ${A.length} were right. Do the yellow ones again in a few days, without looking at the solution first.</p><div class="row"><a class="btn go" href="./">All parts of the course</a>${TAB?'':`<button id="toprob">Part II: Problems</button>`}</div></div>`;
+    $('#view').innerHTML=o;texify($('#view'));
+  }
+  $('#tab0').onclick=()=>{TAB=0;history.replaceState(null,'',location.pathname+location.search);view()};
+  $('#tab1').onclick=()=>{TAB=1;history.replaceState(null,'',location.pathname+location.search+'#problems');view()};
+  addEventListener('hashchange',()=>{TAB=location.hash==='#problems'||L===1&&location.hash!=='#theory'?1:0;view()});
+  $('#view').onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;const A=SETS[TAB],x=A[S.i[TAB]];
+    if(b.dataset.q!==undefined){S.i[TAB]=+b.dataset.q;save();view();return}
+    if(b.id==='toprob'){$('#tab1').click();scrollTo({top:0});return}
+    if(!x)return;
+    if(b.id==='show'){S.seen[x.n]=1;save();const y=scrollY;view();scrollTo({top:y});return}
+    if(b.id==='redo'){delete S.seen[x.n];delete S.rate[x.n];save();view();return}
+    if(b.dataset.rate!==undefined){S.rate[x.n]=+b.dataset.rate;save();const y=scrollY;view();scrollTo({top:y});return}
+    if(b.id==='next'){const n=A.findIndex((y,j)=>j>S.i[TAB]&&S.rate[y.n]===undefined);S.i[TAB]=n>=0?n:(S.i[TAB]+1)%A.length;save();view();scrollTo({top:0});return}
+  };
+  view();
+}
+offline();
+</script>
+</body>
+</html>

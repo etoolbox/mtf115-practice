@@ -1,7 +1,7 @@
 {
-  "name": "MTF115 Heat transfer (pilot)",
+  "name": "MTF115 Heat transfer",
   "short_name": "MTF115",
-  "description": "The course MTF115 Heat transfer, section by section. Test version.",
+  "description": "The course MTF115 Heat transfer, section by section: theory, quizzes, practice and exam training.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

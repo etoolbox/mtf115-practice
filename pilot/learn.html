@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MTF115: Learn</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="darkreader-lock">
+<meta name="theme-color" content="#f9d46c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="katex.min.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header><div class="in">
+  <a class="back" href="./">← All parts of the course</a>
+  <h1 id="h1">Learn</h1>
+  <p id="lead"></p>
+  <p class="small"><span id="book"></span> <span id="cnt"></span></p>
+</div></header>
+<main><div class="in">
+  <div id="warn"></div>
+  <div class="short lib" id="short"></div>
+  <div id="topics"></div>
+  <div class="sum" id="end"></div>
+</div></main>
+<script src="app.js"></script>
+<script src="katex.min.js"></script>
+<script src="tex.js"></script>
+<script>
+/* One page for the theory highlights of Lectures 2 to 5 (learn.html?l=2 ... 5). The texts are in hl.js, made from the LaTeX files of the course.
+   Lecture 1 has its own page with pictures (learn1.html). */
+const L=+new URLSearchParams(location.search).get('l');
+/* the question in the part "Theory" of the quiz that belongs to each text: [page, name of the question] */
+const QZ={
+ 2:[['lec2','The minus sign'],['lec2','A very small volume'],['lec2','The toaster'],['lec2','From hour to hour'],['lec2','The heat flux around a pipe'],['lec2','The insulated side'],['lec2','A plate that makes heat'],['lec2','Paste under the cooler'],['lec2','The pan on the table'],['lec2','Along the warm plate']],
+ 3:[['lec3','Equations without units'],['lec3','Two temperature curves'],['lec3','The plastic rod'],['lec3','Slow and fast air'],['lec3','Air and water'],['lec3','Which temperature?'],['lec3','Local and average'],['lec3','Around a cylinder'],['lec3','Between the tubes'],['lec3','Faster water in a pipe'],['lec3','The first cell at the wall']],
+ 4:[['lec4-1','Which direction?'],['lec4-1','One shiny wall'],['lec4-1','Water and air'],['lec4-2','A computer in space'],['lec4-2','Only one property changes'],['lec4-2','The model of a room'],['lec4-2','A higher wall'],['lec4-2','Warm below or warm above?'],['lec4-2','The oven door']],
+ 5:[['lec5','Which unit?'],['lec5','What leaves the surface?'],['lec5','A grill that cools'],['lec5','When is α = ε?'],['lec5','A ball in a box'],['lec5','A stove in a large hall'],['lec5','Three thin sheets'],['lec5','Ice on the car']]
+};
+const QUIZNAME={lec2:'Lecture 2',lec3:'Lecture 3','lec4-1':'Lecture 4, part 1','lec4-2':'Lecture 4, part 2',lec5:'Lecture 5'};
+const WORD=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+if(L===1)location.replace('learn1.html');else if(!QZ[L])location.replace('./');else loadData(['hl.js'],start);
+function start(){
+  const H=HL[L],N=H.q.length,NAME='learn'+L;
+  let S=store.get(NAME,{read:{}});if(!S.read||typeof S.read!=='object')S={read:{}};
+  document.title=`MTF115: Learn, Lecture ${L}`;
+  $('#h1').textContent=`Learn: Lecture ${L}`;
+  $('#lead').innerHTML=`${esc(H.title)}, in ${WORD[N]} short texts. They are the answers of “Theory highlights (Lect ${L})” in Canvas. <span class="free">Voluntary, no points</span>`;
+  $('#book').innerHTML=`Read more in the course book: ${H.read}.`;
+  $('#warn').innerHTML=noSave();
+  $('#short').innerHTML=`<h2>In short</h2><ul>${H.short.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  /* the number of the question inside its quiz: Lecture 4 has two quizzes */
+  const nr=i=>QZ[L].slice(0,i+1).filter(x=>x[0]===QZ[L][i][0]).length;
+  $('#topics').innerHTML=H.q.map((t,i)=>{const [pg,nm]=QZ[L][i];return `<section class="topic${S.read[i+1]?' read':''}" id="t${i+1}"><p class="n">Text ${i+1} of ${N}</p><h2>${t.q}</h2>
+   <div class="txt lib">${t.a}</div>
+   <p class="used">Used in: ${t.used}.</p>
+   <div class="act"><button class="tick" data-i="${i+1}" aria-pressed="${S.read[i+1]?'true':'false'}">${S.read[i+1]?CHECK+' ':''}I understand this</button><a class="btn" href="../${pg}/">Quiz${L===4?' ('+(pg==='lec4-1'?'part 1':'part 2')+')':''}: “Theory”, question ${nr(i)} (${esc(nm)})</a></div></section>`}).join('');
+  const quizzes=[...new Set(QZ[L].map(x=>x[0]))],btns=quizzes.map((p,j)=>`<a class="btn${j?'':' go'}" href="../${p}/">Open the quiz for ${QUIZNAME[p]}</a>`).join('');
+  function count(){const n=H.q.filter((_,i)=>S.read[i+1]).length;$('#cnt').textContent=`Read: ${n} of ${N}.`;
+    $('#end').innerHTML=n===N?`<h2>You have read all ${WORD[N]} texts</h2><p>Now test yourself: the quiz has one question for each text, and it makes your lecture report.</p><div class="row">${btns}<a class="btn" href="train.html?l=${L}">Exam training, Lecture ${L}</a><a class="btn" href="./">All parts of the course</a></div>`
+     :`<h2>${N-n} ${N-n===1?'text is':'texts are'} left</h2><p>Tick “I understand this” under each text. When you are ready, the quiz has one question for each text.</p><div class="row">${btns.replace(' go','')}<a class="btn" href="./">All parts of the course</a></div>`}
+  $('#topics').onclick=e=>{const b=e.target.closest('.tick');if(!b)return;const i=b.dataset.i,on=!S.read[i];if(on)S.read[i]=1;else delete S.read[i];store.set(NAME,S);
+    b.setAttribute('aria-pressed',on);b.innerHTML=(on?CHECK+' ':'')+'I understand this';b.closest('.topic').classList.toggle('read',on);count()};
+  count();texify();
+}
+offline();
+</script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MTF115: Am I ready for the exam?</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="darkreader-lock">
+<meta name="theme-color" content="#f9d46c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="katex.min.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header><div class="in">
+  <a class="back" href="./">← All parts of the course</a>
+  <h1>Am I ready for the exam?</h1>
+  <p>A small test from the whole question library: five theory questions and three problems, one set at a time. You answer on paper and check yourself. <span class="free">Voluntary, no points</span></p>
+  <p class="small">Plan about 90 minutes for one test. The result is only for you. It is not a grade, and nobody else sees it.</p>
+</div></header>
+<main><div class="in">
+  <div id="warn"></div>
+  <div id="view"></div>
+</div></main>
+<script src="app.js"></script>
+<script src="katex.min.js"></script>
+<script src="tex.js"></script>
+<script>
+/* A small test with questions of all five lectures, taken from lib1.js ... lib5.js (the question library, student version).
+   Part I: one theory question from each lecture. Part II: three problems from three different lectures. */
+const NAME='ready',NT=5,NP=3;
+loadData([1,2,3,4,5].map(n=>`lib${n}.js`),start);
+function start(){
+  const find=n=>{const l=+String(n).split('.')[0],d=LIB[l];return d&&(d.theory.find(x=>x.n===n)||d.problems.find(x=>x.n===n))};
+  let S={set:null,shown:0,rate:{},runs:0,last:null,used:[],...store.get(NAME,{})};
+  if(!S.rate||typeof S.rate!=='object')S.rate={};if(!Array.isArray(S.used))S.used=[];
+  const okSet=s=>s&&Array.isArray(s.t)&&Array.isArray(s.p)&&s.t.length===NT&&s.p.length===NP&&[...s.t,...s.p].every(find);
+  if(!okSet(S.set)){S.set=null;S.shown=0;S.rate={}}
+  const save=()=>store.set(NAME,S);
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  /* a new test: questions that were not in an earlier test come first */
+  function make(){
+    const fresh=a=>{const b=a.filter(x=>!S.used.includes(x.n));return b.length?b:a};
+    const t=[1,2,3,4,5].map(l=>pick(fresh(LIB[l].theory)).n);
+    const ls=[1,2,3,4,5].sort(()=>Math.random()-.5).slice(0,NP).sort(),p=ls.map(l=>pick(fresh(LIB[l].problems)).n);
+    S.set={t,p};S.shown=0;S.rate={};S.used=[...S.used,...t,...p].slice(-70);save();
+  }
+  const RATE=[['2','I had it'],['1','I had a part of it'],['0','I did not have it']];
+  const all=()=>[...S.set.t,...S.set.p];
+  function intro(){
+    $('#view').innerHTML=`<div class="box"><h2>The written exam</h2>
+      <ul class="facts"><li><b>Monday 15 March 2027, in the afternoon.</b> 4 hours, 40 points.</li>
+      <li><b>Part I: theory, 20 points, no aids.</b> You hand in Part I before you start Part II.</li>
+      <li><b>Part II: problems, 20 points.</b> Aids: the course book, the formula sheet and a calculator approved by Chalmers.</li>
+      <li><b>You need more than 5 points in each part.</b> 16 points give grade 3, 24 points grade 4, and 32 points grade 5.</li>
+      <li>The questions are taken from the question library in Canvas, with other numbers.</li></ul>
+      <p>The rules are on the page “Exam introduction” in Canvas. If they differ from this page, Canvas is right.</p></div>
+     <div class="box"><h2>How this test works</h2><ol style="margin:0 0 12px;padding-inline-start:24px;max-width:70ch"><li>Press the button. You get five theory questions (one from each lecture) and three problems.</li><li>Answer all of them on paper, as in the exam: the theory without aids, the problems with the book, the formula sheet and a calculator.</li><li>Then open the solutions, compare, and say for each question how it went.</li></ol>
+      <div class="row"><button class="go" id="make">Make a test</button>${S.runs?`<span class="soft">You have finished ${S.runs} ${S.runs===1?'test':'tests'}.${S.last?` Last result: ${S.last.t} of ${NT} theory questions and ${S.last.p} of ${NP} problems right.`:''}</span>`:''}</div></div>`;
+  }
+  function card(n,k,part){
+    const x=find(n),r=S.rate[n];
+    return `<section class="ask lib" id="q${k}"><p class="n">${part} · question ${k} of ${NT+NP} · library ${x.n}</p><h2>${x.t}</h2>${x.q}</section>`+
+     (S.shown?`<section class="answer lib"><h3>${part.startsWith('Part II')?'Solution':'Answer'}</h3>${x.sol}</section>
+      <div class="rate"><p>How did it go?</p><div class="row">${RATE.map(([v,t])=>`<button data-n="${n}" data-rate="${v}" aria-pressed="${r===+v}">${r===+v?CHECK+' ':''}${t}</button>`).join('')}</div></div>`:'');
+  }
+  function test(){
+    let k=0,o=`<div class="box"><p><b>${S.shown?'Compare each answer with your paper, and say how it went.':'Answer all eight questions on paper first.'}</b> ${S.shown?'':'Part I without aids. Then Part II with the course book, the formula sheet and a calculator.'}</p>${S.shown?'':`<div class="row"><button id="newset">Other questions</button></div>`}</div>
+     <h2>Part I: Theory</h2>`;
+    for(const n of S.set.t)o+=card(n,++k,'Part I, without aids');
+    o+=`<h2 style="margin-top:22px">Part II: Problems</h2>`;
+    for(const n of S.set.p)o+=card(n,++k,'Part II, with aids');
+    if(!S.shown)o+=`<div class="paper"><p><b>Finished on paper?</b> Then open the solutions. After that you cannot hide them again in this test.</p><div class="row"><button class="go" id="open">I am finished: show the solutions</button></div></div>`;
+    else{const left=all().filter(n=>S.rate[n]===undefined).length;o+=left?`<div class="box"><p style="margin:0"><b>${left} ${left===1?'question is':'questions are'} left</b> to mark above.</p></div>`:result()}
+    $('#view').innerHTML=o;texify($('#view'));
+  }
+  function result(){
+    const sc=a=>a.reduce((s,n)=>s+S.rate[n]/2,0),t=sc(S.set.t),p=sc(S.set.p),weak=all().filter(n=>S.rate[n]<2);
+    const msg=t>=4&&p>=2.5?'This looks good. Take one more test another day, with other questions.':t>=2.5&&p>=1.5?'You are on the way. Train the questions below, then take a new test.':'There is work left. Start with the lectures below, one at a time.';
+    const bar=(l,v,m)=>`<div class="bar"><span>${l}</span><span class="meter" role="img" aria-label="${v} of ${m}"><i style="width:${100*v/m}%"></i></span><b>${v} of ${m}</b></div>`;
+    return `<div class="sum"><h2>Your result</h2>${bar('Part I: Theory',t,NT)}${bar('Part II: Problems',p,NP)}<p class="small soft">“I had a part of it” counts as a half.</p><p><b>${msg}</b></p>
+      ${weak.length?`<p>Train these again:</p><ul>${weak.map(n=>{const x=find(n),l=+n.split('.')[0],pr=S.set.p.includes(n);return `<li><a href="${l===1&&!pr?'train1.html':`train.html?l=${l}${pr?'#problems':''}`}">${x.n} ${x.t}</a> (Lecture ${l}, ${pr?'problem':'theory'})</li>`}).join('')}</ul>`:''}
+      <div class="row"><button class="go" id="again">A new test</button><a class="btn" href="./">All parts of the course</a></div></div>`;
+  }
+  const view=()=>S.set?test():intro();
+  $('#warn').innerHTML=noSave();
+  $('#view').onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.id==='make'||b.id==='newset'){make();view();scrollTo({top:0});return}
+    if(b.id==='open'){S.shown=1;save();view();scrollTo({top:0});return}
+    if(b.id==='again'){S.set=null;S.shown=0;S.rate={};save();view();scrollTo({top:0});return}
+    if(b.dataset.rate!==undefined){
+      const was=all().every(n=>S.rate[n]!==undefined);S.rate[b.dataset.n]=+b.dataset.rate;
+      if(!was&&all().every(n=>S.rate[n]!==undefined)){S.runs=(S.runs||0)+1}
+      if(all().every(n=>S.rate[n]!==undefined))S.last={t:S.set.t.reduce((s,n)=>s+S.rate[n]/2,0),p:S.set.p.reduce((s,n)=>s+S.rate[n]/2,0)};
+      save();const y=scrollY;view();scrollTo({top:y});return}
+  };
+  view();
+}
+offline();
+</script>
+</body>
+</html>

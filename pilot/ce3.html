@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MTF115: Before you simulate, CE3</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="darkreader-lock">
+<meta name="theme-color" content="#f9d46c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header><div class="in">
+  <a class="back" href="./">← All parts of the course</a>
+  <h1>Before you simulate: CE3</h1>
+  <p>Ten short questions about air in a closed box with one warm and one cold wall: why the air moves, the Rayleigh number, the gravity, the Boussinesq model and the Nusselt number. They use another box than CE3, so you still do CE3 yourself. <span class="free">Voluntary, no points</span></p>
+  <p class="small">About 15 minutes. Do them before the session on Wednesday 17 February at 13:15. <span id="cnt"></span></p>
+</div></header>
+<main><div class="in">
+  <div id="warn"></div>
+  <figure><div id="case"></div><figcaption><b>The box of this page:</b> a flat, closed box of air. The bottom is warm, the top is cold, and the short sides are insulated. It is not the box of CE3.</figcaption></figure>
+  <div id="qs" role="group" aria-label="Questions"></div>
+  <div id="card"></div>
+</div></main>
+<script src="app.js"></script>
+<script src="ask.js"></script>
+<script>
+/* The box of this page (own numbers, not those of CE3 or HC4). The air data are round numbers for 300 K. */
+const B={L:.015,W:.12,Th:310,Tc:290,g:9.81,nu:1.59e-5,al:2.25e-5,k:.0263,RaNew:15000,qsim:72,NuShown:5};
+const Tm=(B.Th+B.Tc)/2,dT=B.Th-B.Tc,beta=1/Tm,Ra=B.g*beta*dT*B.L**3/(B.nu*B.al),gNew=B.g*B.RaNew/Ra,q0=B.k*dT/B.L,NuSim=B.qsim/q0;
+const caseFig=()=>svg(380,214,`<rect x="20" y="52" width="230" height="58" fill="var(--cold)" opacity=".5" stroke="var(--ink)" stroke-width="2"/>
+  <rect x="20" y="110" width="230" height="9" fill="var(--red)"/><rect x="20" y="43" width="230" height="9" fill="var(--pen)"/>
+  <rect x="11" y="43" width="9" height="76" fill="var(--metal)" stroke="var(--ink)" stroke-width="1.2"/><rect x="250" y="43" width="9" height="76" fill="var(--metal)" stroke="var(--ink)" stroke-width="1.2"/>
+  <text x="135" y="36" text-anchor="middle">cold wall, 290 K</text><text x="135" y="136" text-anchor="middle" class="r">warm wall, 310 K</text><text x="135" y="86" text-anchor="middle">air</text>
+  <path d="M272,52V110" stroke="var(--ink)" stroke-width="1.5"/><path d="M266,52H278M266,110H278" stroke="var(--ink)" stroke-width="1.5"/><text x="284" y="78">gap</text><text x="284" y="96">15 mm</text>
+  <path d="M20,150H250" stroke="var(--ink)" stroke-width="1.5"/><path d="M20,144V156M250,144V156" stroke="var(--ink)" stroke-width="1.5"/><text x="135" y="170" text-anchor="middle">width 120 mm</text>
+  ${arr(350,48,350,104,'var(--ink)',2.2)}<text x="350" y="40" text-anchor="middle">g</text>
+  <text x="12" y="192" class="s">Air at 300 K: ν = 1.59·10⁻⁵ m²/s, α = 2.25·10⁻⁵ m²/s,</text><text x="12" y="210" class="s">k = 0.0263 W/(m K)</text>`,
+  'A flat closed box of air, 120 mm wide, with a gap of 15 mm between a warm bottom wall of 310 kelvin and a cold top wall of 290 kelvin. The short sides are insulated. Gravity points down. Air at 300 kelvin: kinematic viscosity 1.59 times ten to the minus 5 and thermal diffusivity 2.25 times ten to the minus 5 square metres per second, thermal conductivity 0.0263 watt per metre and kelvin.');
+const Q=[
+ {id:'drive',t:'Why does the air move?',q:'The box is closed, and there is no fan. Still the air can start to move. What drives it?',
+  o:[['Warm air is lighter than cold air. Gravity pulls the heavier cold air down, and the warm air rises.',0],
+     ['The heat pushes the air away from the warm wall.','Heat is not a force. It only makes the air warmer, and so lighter. Without gravity the air would stand still.'],
+     ['The pressure is higher at the warm wall, and the air flows to the lower pressure.','In a still fluid the pressure only carries the weight of the fluid above. What starts the flow is that the weight is not the same everywhere.'],
+     ['The air always moves a little, also without heating.','In a closed box with one temperature, friction stops all motion after some time.']],
+  ex:'This is free convection: differences in density, together with gravity, drive the flow. So the simulation needs two things that forced convection does not need: gravity, and a density that depends on the temperature.'},
+ {id:'beta',t:'The thermal expansion coefficient',q:'Air is almost an ideal gas, so $\\beta = 1/T$. Calculate $\\beta$ for the box of this page. Use the mean temperature of the two walls.',
+  f:[{id:'beta',l:'$\\beta$',u:'1/K',v:beta,
+     d:[[1/(Tm-273),'You used °C. In $\\beta = 1/T$ the temperature must be in K.',.02],
+        [1/B.Th,'You used the warm wall. Use the mean temperature of the two walls, 300 K.',.006],
+        [1/B.Tc,'You used the cold wall. Use the mean temperature of the two walls, 300 K.',.006],
+        [Tm,'This is the temperature. $\\beta$ is one divided by it.']]}],
+  ex:`$\\beta = \\frac{1}{300} = ${tex(beta,3)}$ 1/K. In STAR-CCM+ you type this number yourself. The default value belongs to another temperature.`},
+ {id:'ra',t:'The Rayleigh number',q:'Calculate the Rayleigh number of the box of this page, $\\t{Ra} = \\frac{g \\beta \\Delta T L^3}{\\nu \\alpha}$, with $g$ = 9.81 m/s².',
+  f:[{id:'ra',l:'Rayleigh number',u:'(no unit)',v:Ra,tol:.02,
+     d:[[B.g*beta*dT*B.W**3/(B.nu*B.al),'You used the width, 120 mm. The length $L$ is the gap between the warm and the cold wall.',.03],
+        [B.g*beta*dT*B.L**3/(B.nu*B.nu),'You have $\\nu^2$ below the line. This is the Grashof number. The Rayleigh number has $\\nu\\alpha$.',.02],
+        [B.g*beta*(dT/2)*B.L**3/(B.nu*B.al),'You used half of the temperature difference. $\\Delta T$ is the whole difference between the walls, 20 K.',.02],
+        [B.g*beta*dT*B.L**2/(B.nu*B.al),'The length must be to the power of three, $L^3$.',.03],
+        [B.g/(Tm-273)*dT*B.L**3/(B.nu*B.al),'You used $\\beta$ with °C. Use $\\beta$ = 1/300 1/K.',.03],
+        [B.g*beta*Tm*B.L**3/(B.nu*B.al),'You used the mean temperature in place of the temperature difference.',.03]]}],
+  ex:`$\\t{Ra} = \\frac{9.81 * ${tex(beta,3)} * 20 * 0.015^3}{1.59*10^{-5} * 2.25*10^{-5}} = ${tex(Ra,3)}$. The gap is to the power of three: a gap that is two times wider gives a Rayleigh number that is eight times larger.`},
+ {id:'grav',t:'Another Rayleigh number',q:`You want to simulate the same box at Ra = ${B.RaNew}. The manual says: change only the gravity. Which gravity do you need?`,
+  f:[{id:'g',l:'Gravity',u:'m/s²',v:gNew,tol:.02,
+     d:[[B.g*Ra/B.RaNew,'This is upside down. A higher Rayleigh number needs a stronger gravity.',.02],
+        [B.RaNew/Ra,'This is the factor between the two Rayleigh numbers. Multiply 9.81 m/s² by it.',.02],
+        [B.g*Math.sqrt(B.RaNew/Ra),'Ra grows in step with $g$, not with $g^2$. Multiply 9.81 by the factor between the Rayleigh numbers.',.02]]}],
+  ex:`Ra is proportional to $g$. So $g = 9.81 * \\frac{${B.RaNew}}{${sig(Ra,4)}} = ${tex(gNew,3)}$ m/s². All other numbers stay the same, and so does the mesh. This is why the gravity is the easiest thing to change.`},
+ {id:'turn',t:'Heated from the side',q:'Now the warm and the cold wall shall be vertical, as in a window. The manual says: do not turn the box, turn the gravity. In the picture, in which direction must the gravity point then?',
+  o:[['Along the warm and the cold wall: to the left or to the right in the picture.',0],
+     ['Down, as before, but weaker.','Then the box is still heated from below. Only the Rayleigh number is smaller.'],
+     ['Up, from the warm wall to the cold wall.','Then the warm wall is at the top, seen from the gravity. Light air lies on top of heavy air, and nothing moves.'],
+     ['No direction. Set the gravity to zero.','Without gravity there is no force that moves the air. The heat goes only by conduction then.']],
+  ex:'A wall is vertical when the gravity points along it. To turn the gravity is easier than to draw the box again, and the mesh stays the same. So you can compare the two cases directly.'},
+ {id:'bous',t:'The Boussinesq model',q:'You choose “Constant Density” and “Boussinesq Model”. What does the Boussinesq model do?',
+  o:[['The density is constant everywhere, except in the weight of the air. There it falls in step with the temperature.',0],
+     ['It calculates the density from the ideal gas law in all equations.','No. This is the model “Ideal Gas”. Boussinesq is simpler: the density changes only in one term.'],
+     ['It makes the flow turbulent.','No. It has nothing to do with turbulence. It gives the force that drives the flow.'],
+     ['It takes the gravity out of the equations.','It is the other way round: with this model the gravity can act on the differences in density.']],
+  ex:'In the buoyancy term, $\\rho = \\rho_{\\t{ref}} [1 - \\beta (T - T_{\\t{ref}})]$. This is good enough when $\\beta \\Delta T$ is much smaller than 1. Here it is 20/300 = 0.07. The reference temperature of this model is the mean temperature of the walls.'},
+ {id:'tref',t:'Two reference temperatures',q:`For the Nusselt number, STAR-CCM+ divides the heat flux by the difference between the wall temperature and a reference temperature. The right reference is the cold wall, 290 K. By mistake you type the mean temperature, 300 K. On the warm wall the program shows Nu = ${B.NuShown}.0. What is the right Nusselt number?`,
+  f:[{id:'nu',l:'Right Nusselt number',u:'(no unit)',v:B.NuShown/2,
+     d:[[B.NuShown*2,'It is the other way round. With 300 K the temperature difference is only 10 K, so the program divides by a number that is too small.'],
+        [B.NuShown,'This is the wrong number. With the right reference the temperature difference is 20 K, not 10 K.']]}],
+  ex:`With 300 K the difference is 10 K. With 290 K it is 20 K, two times larger. So the right number is ${B.NuShown}/2 = ${sig(B.NuShown/2,2)}. There are two reference temperatures in this exercise, and they are not the same: the Boussinesq model uses the mean temperature, and the Nusselt number uses the cold wall.`},
+ {id:'still',t:'Compare with still air',q:`A second way to find the Nusselt number: divide the heat flux in the simulation by the heat flux through still air. Calculate the heat flux through still air for the box of this page. Then the simulation gives ${B.qsim} W/m² on the warm wall. Calculate Nu.`,
+  f:[{id:'q0',l:'Heat flux through still air',u:'W/m²',v:q0,
+     d:[[B.k*dT/B.W,'You used the width. The heat goes across the gap, 15 mm.'],
+        [B.k*dT,'Divide by the gap: $q\'\' = k \\Delta T / L$.'],
+        [B.k*Tm/B.L,'Use the temperature difference between the walls, 20 K.'],
+        [dT/B.L/B.k,'$k$ is above the line: $q\'\' = k \\Delta T / L$.']]},
+     {id:'nus',l:'Nusselt number of the simulation',u:'(no unit)',v:NuSim,
+     d:[[q0/B.qsim,'This is upside down. Divide the heat flux of the simulation by the heat flux through still air.']]}],
+  ex:`$q'' = \\frac{0.0263 * 20}{0.015} = ${tex(q0,3)}$ W/m², and $\\t{Nu} = \\frac{${B.qsim}}{${tex(q0,3)}} = ${tex(NuSim,3)}$. The moving air carries ${sig(NuSim,2)} times more heat than still air. If this number and the Nusselt number of the program are not the same, a reference value is wrong.`},
+ {id:'start',t:'The next run',q:'The residuals fall slowly, because the air moves slowly. You have a finished run, and now you need the same box with a higher Rayleigh number. How do you start the new run?',
+  o:[['From the solution of the finished run. Change the gravity and run on.',0],
+     ['From the beginning, with still air of 300 K, so that the old run does not disturb the new one.','You can do this, but it takes much longer. The steady answer of the new run is the same.'],
+     ['With a coarser mesh, to save time.','Then the two runs do not have the same mesh, and you cannot compare them fairly.'],
+     ['With only 100 iterations.','The run is ready when the monitors do not change any more, not after a fixed number of iterations.']],
+  ex:'The old solution already has rolls of air and a temperature field that are close to the new ones. So the new run needs far fewer iterations. Go on until the Nusselt number and the highest and lowest temperature do not change any more.'},
+ {id:'mesh',t:'Where must the cells be thin?',q:'You use prism layers, which are thin cells along a wall. At which walls of the box of this page are they most important?',
+  o:[['At the warm and the cold wall. The temperature changes fast there, and the heat flux is calculated from this change.',0],
+     ['At the two insulated walls, because they are short.','No heat goes through these walls. The temperature changes little in the direction away from them.'],
+     ['In the middle of the box, far from all walls.','Prism layers lie along walls. And in the middle the temperature changes slowly, so larger cells are good enough there.'],
+     ['Nowhere. Cells of the same size everywhere are always best.','Then you need very many cells to get the thin layers at the walls right. Thin cells only where they are needed give the same result in much less time.']],
+  ex:'The heat flux at a wall is $q\'\' = -k \\frac{\\partial T}{\\partial y}$ at the wall. To get this slope right, the program needs several cells inside the thin layer where the temperature changes.'}
+];
+$('#case').innerHTML=caseFig();
+runAsk({name:'ce3',Q,seed:5,end:'<h2>You are ready for the session</h2><p>Bring this to the computer room:</p><ul><li>your answers to HC4, question 3,</li><li>the manual and the report form for CE3 from Canvas,</li><li>the idea of this page: the gap is the length, only the gravity changes between the runs, and the Nusselt number has its own reference temperature.</li></ul>'});
+offline();
+</script>
+</body>
+</html>
