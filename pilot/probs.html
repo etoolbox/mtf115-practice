@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MTF115: Problems with new numbers</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="darkreader-lock">
+<meta name="theme-color" content="#f9d46c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="tabbed"><div class="in">
+  <a class="back" href="./">← All parts of the course</a>
+  <h1>Problems with new numbers</h1>
+  <p>Seven problems of the kinds that Part II of the exam uses, for Lectures 1 to 4. The numbers are new each time. The page checks every number and tells you what went wrong. <span class="free">Voluntary, no points</span></p>
+  <p class="small">Use the formula sheet and a calculator, as in the exam. Problems on radiation (Lecture 5) are on the page “Practise: HC5”.</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+</div></header>
+<main><div class="in">
+  <div id="warn"></div>
+  <div id="view"></div>
+</div></main>
+<script src="app.js"></script>
+<script src="prob.js"></script>
+<script>
+/* Seven problems with new numbers each time (own cases, not the numbers of the HCs, the CEs or the library). */
+const pick=a=>a[Math.floor(Math.random()*a.length)],num=p=>p&&typeof p==='object'&&Object.values(p).every(Number.isFinite);
+const draw=(make,ok)=>{for(let i=0;i<300;i++){const p=make();if(ok(p))return p}return make()};
+const row=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`,tab=r=>`<div class="scroll"><table class="t">${r.join('')}</table></div>`;
+/* ---------- 1. a wall with two layers (Lecture 1) ---------- */
+const wallCalc=p=>{const Ri=1/p.hi,R1=p.L1/1e3/p.k1,R2=p.L2/1e3/p.k2,Ro=1/p.ho,R=Ri+R1+R2+Ro,q=(p.Ti-p.To)/R;return {Ri,R1,R2,Ro,R,q,Tsi:p.Ti-q*Ri,Tm:p.Ti-q*(Ri+R1)}};
+const wallOk=p=>num(p)&&p.Ti>p.To+15&&p.k1>p.k2*3&&p.L1/1e3/p.k1>1.5/p.hi;
+const wall={id:'wall',tab:'1. Wall',title:'A wall with two layers',from:'Lecture 1 · thermal resistances in series',
+ fresh:()=>draw(()=>({Ti:pick([19,21,23]),To:pick([-15,-10,-5]),hi:pick([7,8,9]),ho:pick([20,25,30]),L1:pick([120,150,200,250]),k1:pick([.6,.8,1.0]),L2:pick([60,90,120,150]),k2:pick([.035,.04,.045])}),wallOk),
+ ok:wallOk,calc:wallCalc,
+ lead:p=>`<p class="q">An outer wall has a layer of brick on the inside and a layer of insulation on the outside. Nothing changes with time. Calculate for 1 m².</p>`+tab([row('Room',`${p.Ti} °C, $h$ = ${p.hi} W/(m² K)`),row('Brick',`${p.L1} mm, $k$ = ${p.k1.toFixed(1)} W/(m K)`),row('Insulation',`${p.L2} mm, $k$ = ${p.k2.toFixed(3)} W/(m K)`),row('Outside',`${p.To} °C, $h$ = ${p.ho} W/(m² K)`)]),
+ parts:(p,c)=>[
+  {t:'The resistances',q:'Calculate the resistance of the brick and of the insulation, and the sum of all four resistances.',hint:'For 1 m²: a layer has $L/k$, and a surface has $1/h$. Use the thickness in metres.',
+   f:[{id:'R1',l:'Brick',u:'m² K/W',v:c.R1,d:[[p.k1/(p.L1/1e3),'This is upside down: the resistance of a layer is $L/k$.'],[c.R2,'This is the insulation.']]},
+      {id:'R2',l:'Insulation',u:'m² K/W',v:c.R2,d:[[p.k2/(p.L2/1e3),'This is upside down: the resistance of a layer is $L/k$.'],[c.R1,'This is the brick.']]},
+      {id:'R',l:'Sum of the four resistances (four digits)',u:'m² K/W',v:c.R,n:4,tol:.003,miss:'Not right. Add $1/h$ of the room side, the brick, the insulation and $1/h$ of the outside. Give four digits here.',d:[[c.R1+c.R2,'The two surface resistances, $1/h$ on each side, are missing.',.002],[c.R1+c.R2+p.hi+p.ho,'A surface has the resistance $1/h$, not $h$.'],[c.R-c.Ro,'The resistance to the outside air, $1/h$, is missing.',.002],[c.R-c.Ri,'The resistance to the room air, $1/h$, is missing.',.002]]}],
+   sol:()=>[`$R''_{\\t{brick}} = \\frac{${tex(p.L1/1e3,3)}}{${p.k1.toFixed(1)}} = ${tex(c.R1,3)}$, $R''_{\\t{ins}} = \\frac{${tex(p.L2/1e3,3)}}{${p.k2.toFixed(3)}} = ${tex(c.R2,3)}$ m² K/W`,`$\\sum R'' = \\frac{1}{${p.hi}} + ${tex(c.R1,3)} + ${tex(c.R2,3)} + \\frac{1}{${p.ho}} = ${tex(c.R,4)}$ m² K/W`],say:()=>`The insulation is ${Math.round(100*c.R2/c.R)} % of the sum.`},
+  {t:'The heat flux',q:'How much heat goes through 1 m² of the wall?',hint:'$q\'\' = \\frac{T_{\\t{room}} - T_{\\t{out}}}{\\sum R\'\'}$',
+   f:[{id:'q',l:'Heat flux',u:'W/m²',v:c.q,d:[[(p.Ti-p.To)*c.R,'You multiplied by the resistance. Divide by it.'],[(p.Ti+p.To)/c.R,'Take the difference of the two temperatures. Mind the sign of the outside temperature.',.01],[p.Ti/c.R,'Use the difference between the room and the outside.',.01]]}],
+   sol:()=>[`$q'' = \\frac{${p.Ti} - (${p.To})}{${tex(c.R,4)}} = ${tex(c.q,3)}$ W/m²`]},
+  {t:'Two temperatures',q:'Calculate the temperature of the inner surface of the wall, and the temperature between the brick and the insulation. The page accepts answers within 0.3 °C.',hint:'Start in the room and go outwards. Each resistance takes the temperature drop $q\'\' R\'\'$.',
+   f:[{id:'Tsi',l:'Inner surface',u:'°C',v:c.Tsi,tol:.3/Math.abs(c.Tsi),d:[[p.Ti-c.q*c.R1,'You used the resistance of the brick. Between the room air and the surface there is only $1/h$.',.3/Math.abs(c.Tsi)]],miss:'Not right. $T = T_{\\t{room}} - q\'\'/h$.'},
+      {id:'Tm',l:'Between brick and insulation',u:'°C',v:c.Tm,tol:.3/Math.max(1,Math.abs(c.Tm)),d:[[p.Ti-c.q*c.R1,'The resistance at the inner surface is missing. From the room to this place there are two resistances: $1/h$ and the brick.',.25/Math.max(1,Math.abs(c.Tm))]],miss:'Not right. Go from the room through $1/h$ and the brick.'}],
+   sol:()=>[`$T_{s,i} = ${p.Ti} - ${tex(c.q,3)} * \\frac{1}{${p.hi}} = ${tex(c.Tsi,3)}$ °C`,`$T = ${p.Ti} - ${tex(c.q,3)} * (\\frac{1}{${p.hi}} + ${tex(c.R1,3)}) = ${tex(c.Tm,3)}$ °C`],say:()=>'Almost the whole temperature drop lies in the insulation. The brick stays warm, because it is on the warm side.'}]};
+/* ---------- 2. a ball that cools (Lecture 2) ---------- */
+const ballCalc=p=>{const D=p.D/1e3,Lc=D/6,Bi=p.h*Lc/p.k,tau=p.rho*p.c*Lc/p.h,T=p.Ta+(p.Ti-p.Ta)*Math.exp(-p.t/tau),t2=tau*Math.log((p.Ti-p.Ta)/(p.T2-p.Ta));return {D,Lc,Bi,tau,T,t2}};
+const ballOk=p=>num(p)&&ballCalc(p).Bi<.08&&p.Ti>p.T2+100&&p.T2>p.Ta+30&&(c=>p.t>.3*c.tau&&p.t<2.5*c.tau&&Math.abs(Math.exp(-p.t/c.tau)-.5)>.05&&p.Ta*(1-Math.exp(-p.t/c.tau))>.03*c.T)(ballCalc(p));
+const ball={id:'ball',tab:'2. Ball',title:'A metal ball that cools in air',from:'Lecture 2 · one temperature for the whole body (lumped capacitance)',
+ fresh:()=>draw(()=>({D:pick([12,16,24,30]),k:pick([35,45,60]),rho:pick([7700,7850,8000]),c:pick([460,480,500]),Ti:pick([500,600,700]),Ta:pick([20,25,30]),h:pick([40,60,80,100]),t:pick([60,120,180,240,300]),T2:pick([100,150,200])}),ballOk),
+ ok:ballOk,calc:ballCalc,
+ lead:p=>`<p class="q">A hot steel ball is taken out of a furnace and cools in an air flow. Leave out the radiation.</p>`+tab([row('Ball',`diameter ${p.D} mm, $k$ = ${p.k} W/(m K), $\\rho$ = ${p.rho} kg/m³, $c$ = ${p.c} J/(kg K)`),row('Start',`${p.Ti} °C`),row('Air',`${p.Ta} °C, $h$ = ${p.h} W/(m² K)`)]),
+ parts:(p,c)=>[
+  {t:'One temperature?',q:'Calculate the Biot number with the length $V/A$. For a ball this is $D/6$.',hint:'$\\t{Bi} = \\frac{h (D/6)}{k}$, with $D$ in metres. Below 0.1, one temperature is enough for the whole ball.',
+   f:[{id:'Bi',l:'Biot number',u:'',v:c.Bi,d:[[p.h*c.D/p.k,'You used the whole diameter. The length is volume divided by surface, $D/6$ for a ball.'],[p.h*c.D/2/p.k,'You used the radius. The length is volume divided by surface, $D/6$ for a ball.'],[p.k/(p.h*c.Lc),'This is upside down: $h$ and the length are above the line.']]}],
+   sol:()=>[`$\\t{Bi} = \\frac{${p.h} * ${tex(c.Lc,3)}}{${p.k}} = ${tex(c.Bi,2)}$`],say:()=>'This is below 0.1, so the ball has almost one temperature at each time.'},
+  {t:'The time constant',q:'Calculate the time constant of the ball.',hint:'$\\tau = \\frac{\\rho V c}{h A} = \\frac{\\rho c (D/6)}{h}$',
+   f:[{id:'tau',l:'Time constant',u:'s',v:c.tau,d:[[p.rho*p.c*c.D/p.h,'You used the whole diameter. $V/A$ is $D/6$ for a ball.'],[p.rho*p.c*c.D/2/p.h,'You used the radius. $V/A$ is $D/6$ for a ball.'],[p.h/(p.rho*p.c*c.Lc),'This is upside down. The time constant has the unit s.']]}],
+   sol:()=>[`$\\tau = \\frac{${p.rho} * ${p.c} * ${tex(c.Lc,3)}}{${p.h}} = ${tex(c.tau,3)}$ s`]},
+  {t:'The temperature at a given time',q:`How hot is the ball after ${p.t} s? The page accepts answers within 1 %.`,hint:'$\\frac{T - T_\\infty}{T_i - T_\\infty} = e^{-t/\\tau}$',
+   f:[{id:'T',l:`Temperature after ${p.t} s`,u:'°C',v:c.T,tol:.01,d:[[(p.Ti-p.Ta)*Math.exp(-p.t/c.tau),'This is the difference to the air. Add the air temperature.',.01],[p.Ti*Math.exp(-p.t/c.tau),'The formula is for the difference to the air: $T - T_\\infty$ and $T_i - T_\\infty$.',.008],[p.Ta+(p.Ti-p.Ta)*(1-Math.exp(-p.t/c.tau)),'You used $1 - e^{-t/\\tau}$. This is the part of the difference that is gone.',.01]]}],
+   sol:()=>[`$T = ${p.Ta} + (${p.Ti} - ${p.Ta}) * e^{-${p.t}/${tex(c.tau,3)}} = ${tex(c.T,3)}$ °C`]},
+  {t:'The time to a given temperature',q:`After how long has the ball cooled to ${p.T2} °C?`,hint:'Solve the formula for the time: $t = \\tau \\ln\\frac{T_i - T_\\infty}{T - T_\\infty}$',
+   f:[{id:'t2',l:`Time to ${p.T2} °C`,u:'s',v:c.t2,d:[[c.tau*Math.log(p.Ti/p.T2),'Use the differences to the air: $T_i - T_\\infty$ and $T - T_\\infty$.',.01],[c.tau*Math.log10((p.Ti-p.Ta)/(p.T2-p.Ta)),'You used the logarithm with base 10. Use the natural logarithm, ln.'],[c.tau*(p.Ti-p.Ta)/(p.T2-p.Ta),'The logarithm is missing.']]}],
+   sol:()=>[`$t = ${tex(c.tau,3)} * \\ln\\frac{${p.Ti} - ${p.Ta}}{${p.T2} - ${p.Ta}} = ${tex(c.t2,3)}$ s`],say:()=>`This is ${sig(c.t2/c.tau,2)} time constants.`}]};
+/* ---------- 3. a plate that makes heat (Lecture 2) ---------- */
+const genCalc=p=>{const L=p.th/2e3,qg=p.qg*1e3,qs=qg*L,Ts=p.Ta+qs/p.h,T0=Ts+qg*L*L/(2*p.k);return {L,qg,qs,Ts,T0,dT:T0-Ts}};
+const genOk=p=>num(p)&&(c=>c.Ts<400&&c.dT>.5)(genCalc(p));
+const gen={id:'gen',tab:'3. Plate with heat',title:'A plate that makes heat',from:'Lecture 2 · conduction with heat made in the body',
+ fresh:()=>draw(()=>({th:pick([10,16,20,30,40]),k:pick([.8,2,5,15]),qg:pick([50,100,200,400]),Ta:pick([20,25,30]),h:pick([15,25,40,60])}),genOk),
+ ok:genOk,calc:genCalc,
+ lead:p=>`<p class="q">An electric current makes heat everywhere in a large flat plate. Air cools both sides in the same way. Nothing changes with time.</p>`+tab([row('Plate',`${p.th} mm thick, $k$ = ${p.k} W/(m K)`),row('Heat made',`${p.qg} kW/m³`),row('Air on both sides',`${p.Ta} °C, $h$ = ${p.h} W/(m² K)`)]),
+ parts:(p,c)=>[
+  {t:'The heat flux at the surface',q:'All heat that is made must leave through the two sides. Calculate the heat flux at one side.',hint:'The two sides are the same, so each side takes the heat of half the plate: $q\'\' = \\dot{q} L$, where $L$ is half the thickness. Use W/m³ and metres.',
+   f:[{id:'qs',l:'Heat flux at one side',u:'W/m²',v:c.qs,d:[[c.qg*2*c.L,'This is the heat of the whole thickness. It leaves through two sides, so each side takes half.'],[p.qg*c.L,'Use W/m³: 1 kW/m³ = 1000 W/m³.']]}],
+   sol:()=>[`$q'' = \\dot{q} L = ${tex(c.qg,3)} * ${tex(c.L,3)} = ${tex(c.qs,3)}$ W/m²`]},
+  {t:'The surface temperature',q:'Calculate the temperature of the surface. The page accepts answers within 0.5 °C.',hint:'The heat flux leaves by convection: $q\'\' = h (T_s - T_\\infty)$.',
+   f:[{id:'Ts',l:'Surface temperature',u:'°C',v:c.Ts,tol:.5/c.Ts,d:[[p.Ta+2*c.qs/p.h,'You used the heat of the whole thickness. Each side takes half.',.4/c.Ts],[c.qs/p.h,'This is the difference to the air. Add the air temperature.',.4/c.Ts]],miss:'Not right. $T_s = T_\\infty + q\'\'/h$.'}],
+   sol:()=>[`$T_s = ${p.Ta} + \\frac{${tex(c.qs,3)}}{${p.h}} = ${tex(c.Ts,3)}$ °C`]},
+  {t:'The highest temperature',q:'Where is the plate hottest? Calculate how much hotter this place is than the surface.',hint:'The middle is hottest, because the two sides are the same. $T_0 - T_s = \\frac{\\dot{q} L^2}{2k}$, with $L$ = half the thickness.',
+   f:[{id:'dT',l:'Middle minus surface',u:'K',v:c.dT,tol:.02,d:[[c.qg*(2*c.L)**2/(2*p.k),'You used the whole thickness. $L$ is half the thickness.'],[c.qg*c.L*c.L/p.k,'The 2 below the line is missing.'],[c.qg*c.L/(2*p.k),'The length must be squared: $L^2$.']]}],
+   sol:()=>[`$T_0 - T_s = \\frac{${tex(c.qg,3)} * ${tex(c.L,3)}^2}{2 * ${p.k}} = ${tex(c.dT,3)}$ K, so $T_0 = ${tex(c.T0,3)}$ °C`],say:()=>'The temperature in the plate is a parabola. A plate that is two times thicker has a four times larger difference between the middle and the surface.'}]};
+/* ---------- 4. air along a plate (Lecture 3) ---------- */
+const plCalc=p=>{const Re=p.V*p.L/p.nu,Nu=.664*Math.sqrt(Re)*Math.cbrt(p.Pr),h=Nu*p.k/p.L,q=h*p.L*p.W*(p.Ts-p.Ta);return {Re,Nu,h,q}};
+const plOk=p=>num(p)&&(c=>c.Re<4e5&&c.Re>2e4)(plCalc(p))&&p.Ts>p.Ta+20;
+const plate={id:'plate',tab:'4. Flat plate',title:'Air along a warm plate',from:'Lecture 3 · forced convection, external flow',
+ fresh:()=>draw(()=>({V:pick([2,3,4,5,6]),L:pick([.3,.4,.5,.6,.8]),W:pick([.7,1,1.5]),Ts:pick([60,70,80]),Ta:pick([20,25,30]),nu:1.8e-5,k:.028,Pr:.70}),plOk),
+ ok:plOk,calc:plCalc,
+ lead:p=>`<p class="q">Air flows along one side of a warm flat plate. The whole plate has the same temperature.</p>`+tab([row('Plate',`${p.L} m long in the flow direction, ${p.W} m wide, ${p.Ts} °C`),row('Air',`${p.V} m/s, ${p.Ta} °C`),row('Air at the film temperature',`$\\nu$ = 1.8·10⁻⁵ m²/s, $k$ = 0.028 W/(m K), Pr = 0.70`)]),
+ parts:(p,c)=>[
+  {t:'Laminar or turbulent?',q:'Calculate the Reynolds number at the end of the plate.',hint:'$\\t{Re}_L = V L / \\nu$. Below 5·10⁵ the whole boundary layer is laminar.',
+   f:[{id:'Re',l:'Reynolds number',u:'',v:c.Re,d:[[p.V*p.W/p.nu,'You used the width. The length is along the flow.'],[p.V*p.L/p.k,'You divided by $k$. The Reynolds number has $\\nu$.']]}],
+   sol:()=>[`$\\t{Re}_L = \\frac{${p.V} * ${p.L}}{1.8*10^{-5}} = ${tex(c.Re,3)}$`],say:()=>'This is below 5·10⁵, so the flow is laminar on the whole plate.'},
+  {t:'The average h',q:'Calculate the average Nusselt number and the average $h$ of the plate.',hint:'Laminar, average over the plate: $\\overline{\\t{Nu}} = 0.664 \\t{Re}_L^{1/2} \\t{Pr}^{1/3}$, and $h = \\t{Nu} k / L$.',
+   f:[{id:'Nu',l:'Average Nusselt number',u:'',v:c.Nu,d:[[.332*Math.sqrt(c.Re)*Math.cbrt(p.Pr),'0.332 gives the value at one place, the end of the plate. The average of the whole plate has 0.664.'],[.664*Math.sqrt(c.Re)*p.Pr,'Pr has the power 1/3.'],[.664*Math.sqrt(c.Re),'The Prandtl number is missing: $\\t{Pr}^{1/3}$.',.008]]},
+      {id:'h',l:'Average $h$',u:'W/(m² K)',v:c.h,d:[[c.Nu*p.k/p.W,'You used the width. The length in Nu is along the flow.'],[c.Nu*p.L/p.k,'This is upside down: $h = \\t{Nu} k / L$.'],[c.Nu*p.k,'Divide by the length.']]}],
+   sol:()=>[`$\\overline{\\t{Nu}} = 0.664 * (${tex(c.Re,3)})^{1/2} * 0.70^{1/3} = ${tex(c.Nu,3)}$`,`$h = \\frac{${tex(c.Nu,3)} * 0.028}{${p.L}} = ${tex(c.h,3)}$ W/(m² K)`]},
+  {t:'The heat',q:'How much heat does the air take from this side of the plate?',hint:'$q = h A (T_s - T_\\infty)$, with $A$ = length times width.',
+   f:[{id:'q',l:'Heat',u:'W',v:c.q,d:[[c.h*(p.Ts-p.Ta),'This is for 1 m². Multiply by the area of the plate.',.01],[2*c.q,'The air flows along one side only.'],[c.h*p.L*p.W*p.Ts,'Use the difference between the plate and the air.']]}],
+   sol:()=>[`$q = ${tex(c.h,3)} * ${p.L} * ${p.W} * (${p.Ts} - ${p.Ta}) = ${tex(c.q,3)}$ W`]}]};
+/* ---------- 5. water in a pipe (Lecture 3) ---------- */
+const piCalc=p=>{const D=p.D/1e3,m=p.m,mu=p.mu,Re=4*m/(Math.PI*D*mu),Nu=.023*Re**.8*p.Pr**.4,h=Nu*p.k/D,ex=Math.PI*D*p.L*h/(m*p.cp),To=p.Ts-(p.Ts-p.Ti)*Math.exp(-ex),q=m*p.cp*(To-p.Ti);return {D,Re,Nu,h,ex,To,q,V:m/(p.rho*Math.PI*D*D/4)}};
+const piOk=p=>num(p)&&(c=>c.Re>1.2e4&&c.Re<2e5&&p.L/c.D>20&&c.To<p.Ts-3&&Math.abs(Math.exp(-c.ex)-.5)>.04)(piCalc(p));
+const pipe={id:'pipe',tab:'5. Pipe',title:'Water that is heated in a pipe',from:'Lecture 3 · forced convection, internal flow',
+ fresh:()=>draw(()=>({D:pick([15,20,25,32]),L:pick([2,3,4,6]),m:pick([.2,.3,.4,.5,.6]),Ti:pick([15,20,25]),Ts:pick([70,80,90]),mu:6.5e-4,k:.63,Pr:4.3,cp:4180,rho:992}),piOk),
+ ok:piOk,calc:piCalc,
+ lead:p=>`<p class="q">Water flows through a pipe. Steam on the outside keeps the wall at the same temperature everywhere. The flow is fully developed.</p>`+tab([row('Pipe',`inner diameter ${p.D} mm, ${p.L} m long, wall ${p.Ts} °C`),row('Water',`${p.m.toFixed(1)} kg/s, enters with ${p.Ti} °C`),row('Water at the mean temperature',`$\\mu$ = 6.5·10⁻⁴ Pa s, $k$ = 0.63 W/(m K), Pr = 4.3, $c_p$ = 4180 J/(kg K)`)]),
+ parts:(p,c)=>[
+  {t:'Laminar or turbulent?',q:'Calculate the Reynolds number from the mass flow.',hint:'$\\t{Re} = \\frac{4 \\dot{m}}{\\pi D \\mu}$. Above about 2300 the flow in a pipe is turbulent.',
+   f:[{id:'Re',l:'Reynolds number',u:'',v:c.Re,d:[[p.m/(Math.PI*c.D*p.mu),'The 4 is missing: $\\t{Re} = \\frac{4 \\dot{m}}{\\pi D \\mu}$.'],[4*p.m/(c.D*p.mu),'$\\pi$ is missing below the line.'],[4*p.m/(Math.PI*c.D*c.D*p.mu),'The diameter stands once below the line, not squared.']]}],
+   sol:()=>[`$\\t{Re} = \\frac{4 * ${p.m.toFixed(1)}}{\\pi * ${tex(c.D,3)} * 6.5*10^{-4}} = ${tex(c.Re,3)}$`],say:()=>'This is far above 2300, so the flow is turbulent.'},
+  {t:'The coefficient h',q:'Calculate the Nusselt number and $h$. The water is heated.',hint:'Turbulent, fully developed: $\\t{Nu} = 0.023 \\t{Re}^{0.8} \\t{Pr}^{n}$, with $n$ = 0.4 when the fluid is heated and 0.3 when it is cooled.',
+   f:[{id:'Nu',l:'Nusselt number',u:'',v:c.Nu,d:[[.023*c.Re**.8*p.Pr**.3,'You used $n$ = 0.3. This is for a fluid that is cooled. The water is heated here: $n$ = 0.4.'],[.023*c.Re**.8,'The Prandtl number is missing.'],[3.66,'3.66 is for laminar flow. This flow is turbulent.']]},
+      {id:'h',l:'$h$',u:'W/(m² K)',v:c.h,d:[[c.Nu*p.k/p.L,'You used the length of the pipe. The length in Nu is the diameter.'],[c.Nu*p.k/(c.D/2),'You used the radius. The length in Nu is the diameter.']]}],
+   sol:()=>[`$\\t{Nu} = 0.023 * (${tex(c.Re,3)})^{0.8} * 4.3^{0.4} = ${tex(c.Nu,3)}$`,`$h = \\frac{${tex(c.Nu,3)} * 0.63}{${tex(c.D,3)}} = ${tex(c.h,3)}$ W/(m² K)`]},
+  {t:'The outlet temperature and the heat',q:'Calculate the temperature of the water at the outlet, and the heat that the water takes. The page accepts the temperature within 0.5 °C.',hint:'Constant wall temperature: $\\frac{T_s - T_{\\t{out}}}{T_s - T_{\\t{in}}} = \\exp\\left(-\\frac{\\pi D L h}{\\dot{m} c_p}\\right)$. Then $q = \\dot{m} c_p (T_{\\t{out}} - T_{\\t{in}})$.',
+   f:[{id:'To',l:'Outlet temperature',u:'°C',v:c.To,tol:.5/c.To,d:[[p.Ti+(p.Ts-p.Ti)*Math.exp(-c.ex),'The formula gives $T_s - T_{\\t{out}}$. So $T_{\\t{out}} = T_s - (T_s - T_{\\t{in}}) \\exp(...)$.',.4/c.To],[p.Ts-(p.Ts-p.Ti)*Math.exp(-Math.PI*c.D*c.D/4*p.L*c.h/(p.m*p.cp)),'You used the cross-section. The heat goes through the wall, $\\pi D L$.',.4/c.To]],miss:'Not right. Calculate the number in the bracket first, then the exponential.'},
+      {id:'q',l:'Heat',u:'kW',v:c.q/1e3,tol:.03,d:[[p.m*p.cp*(p.Ts-p.Ti)/1e3,'You used the wall temperature. The water does not get as warm as the wall. Use its own temperature rise.',.01],[c.h*Math.PI*c.D*p.L*(p.Ts-p.Ti)/1e3,'The difference to the wall gets smaller along the pipe. Use the energy balance of the water, or the log-mean difference.',.01]]}],
+   sol:()=>[`$\\frac{\\pi D L h}{\\dot{m} c_p} = \\frac{\\pi * ${tex(c.D,3)} * ${p.L} * ${tex(c.h,3)}}{${p.m.toFixed(1)} * 4180} = ${tex(c.ex,3)}$`,`$T_{\\t{out}} = ${p.Ts} - (${p.Ts} - ${p.Ti}) * \\exp(-${tex(c.ex,3)}) = ${tex(c.To,3)}$ °C`,`$q = ${p.m.toFixed(1)} * 4180 * (${tex(c.To,3)} - ${p.Ti}) = ${tex(c.q,3)}$ W`]}]};
+/* ---------- 6. a counterflow heat exchanger (Lecture 4) ---------- */
+const hxCalc=p=>{const Ch=p.mh*p.ch,Cc=p.mc*p.cc,q=Ch*(p.Thi-p.Tho),Tco=p.Tci+q/Cc,d1=p.Thi-Tco,d2=p.Tho-p.Tci,lm=Math.abs(d1-d2)<1e-9?d1:(d1-d2)/Math.log(d1/d2),A=q/(p.U*lm);return {Ch,Cc,q,Tco,d1,d2,lm,A}};
+const hxOk=p=>num(p)&&(c=>c.d1>8&&c.d2>8&&Math.abs(c.d1-c.d2)>5&&c.Tco<p.Thi-8&&Math.abs(c.lm-(c.d1+c.d2)/2)/c.lm>.012&&Math.abs(c.d1/c.d2-1)>.25&&Math.abs(c.A-1)>.12)(hxCalc(p));
+const hx={id:'hx',tab:'6. Heat exchanger',title:'A counterflow heat exchanger',from:'Lecture 4 · heat exchangers, log mean temperature difference',
+ fresh:()=>draw(()=>({mh:pick([.3,.4,.5,.6]),ch:pick([2000,2100,2200]),Thi:pick([90,100,110,120]),Tho:pick([50,55,60,65]),mc:pick([.3,.4,.5,.6,.8]),cc:4180,Tci:pick([10,15,20]),U:pick([250,300,400,500])}),hxOk),
+ ok:hxOk,calc:hxCalc,
+ lead:p=>`<p class="q">Hot oil is cooled with water in a counterflow heat exchanger: the two fluids flow in opposite directions.</p>`+tab([row('Oil',`${p.mh.toFixed(1)} kg/s, $c_p$ = ${p.ch} J/(kg K), from ${p.Thi} °C to ${p.Tho} °C`),row('Water',`${p.mc.toFixed(1)} kg/s, $c_p$ = 4180 J/(kg K), enters with ${p.Tci} °C`),row('Overall coefficient',`$U$ = ${p.U} W/(m² K)`)]),
+ parts:(p,c)=>[
+  {t:'The heat and the water outlet',q:'How much heat does the oil give? How warm is the water when it leaves?',hint:'$q = \\dot{m}_h c_{p,h} (T_{h,i} - T_{h,o})$. The water takes the same heat: $q = \\dot{m}_c c_{p,c} (T_{c,o} - T_{c,i})$.',
+   f:[{id:'q',l:'Heat',u:'kW',v:c.q/1e3,d:[[c.Cc*(p.Thi-p.Tho)/1e3,'You used the mass flow and $c_p$ of the water with the temperatures of the oil.'],[c.Ch*(p.Thi-p.Tci)/1e3,'Use the temperature change of the oil itself, from its inlet to its outlet.']]},
+      {id:'Tco',l:'Water outlet',u:'°C',v:c.Tco,tol:.012,d:[[p.Tci+c.q/c.Ch,'You divided by the heat capacity rate of the oil. Use the water: $\\dot{m}_c c_{p,c}$.',.01],[c.q/c.Cc,'This is the temperature rise of the water. Add its inlet temperature.',.01]]}],
+   sol:()=>[`$q = ${p.mh.toFixed(1)} * ${p.ch} * (${p.Thi} - ${p.Tho}) = ${tex(c.q,3)}$ W`,`$T_{c,o} = ${p.Tci} + \\frac{${tex(c.q,3)}}{${p.mc.toFixed(1)} * 4180} = ${tex(c.Tco,3)}$ °C`]},
+  {t:'The log mean temperature difference',q:'Calculate the temperature differences at the two ends, and the log mean temperature difference. The page accepts it within 0.6 %.',hint:'Counterflow: at one end the hot inlet meets the cold outlet, $\\Delta T_1 = T_{h,i} - T_{c,o}$. At the other end $\\Delta T_2 = T_{h,o} - T_{c,i}$. $\\Delta T_{lm} = \\frac{\\Delta T_1 - \\Delta T_2}{\\ln(\\Delta T_1/\\Delta T_2)}$',
+   f:[{id:'lm',l:'Log mean temperature difference',u:'K',v:c.lm,tol:.006,d:[[(c.d1+c.d2)/2,'This is the simple mean. Use the log mean.',.004],[((p.Thi-p.Tci)-(p.Tho-c.Tco))/Math.log((p.Thi-p.Tci)/(p.Tho-c.Tco)),'These are the two ends of a parallel-flow heat exchanger. In counterflow the hot inlet meets the cold outlet.',.004],[(c.d1-c.d2)/Math.log10(c.d1/c.d2),'You used the logarithm with base 10. Use the natural logarithm, ln.']].filter(x=>Number.isFinite(x[0])),miss:'Not right. First the two differences at the ends, then the formula with ln.'}],
+   sol:()=>[`$\\Delta T_1 = ${p.Thi} - ${tex(c.Tco,3)} = ${tex(c.d1,3)}$ K, $\\Delta T_2 = ${p.Tho} - ${p.Tci} = ${tex(c.d2,3)}$ K`,`$\\Delta T_{lm} = \\frac{${tex(c.d1,3)} - ${tex(c.d2,3)}}{\\ln(${tex(c.d1,3)}/${tex(c.d2,3)})} = ${tex(c.lm,3)}$ K`]},
+  {t:'The area',q:'Which area does the heat exchanger need?',hint:'$q = U A \\Delta T_{lm}$, with $q$ in W.',
+   f:[{id:'A',l:'Area',u:'m²',v:c.A,tol:.02,d:[[c.q/(p.U*(p.Thi-p.Tci)),'You used the difference between the two inlets. Use the log mean temperature difference.'],[c.q/1e3/(p.U*c.lm),'Use the heat in W, not in kW.'],[p.U*c.lm/c.q,'This is upside down: $A = q / (U \\Delta T_{lm})$.']]}],
+   sol:()=>[`$A = \\frac{${tex(c.q,3)}}{${p.U} * ${tex(c.lm,3)}} = ${tex(c.A,3)}$ m²`],say:()=>'With parallel flow the same heat exchanger would need a larger area, or it could not reach these temperatures at all.'}]};
+/* ---------- 7. free convection at a vertical plate (Lecture 4) ---------- */
+const fcCalc=p=>{const Tf=(p.Ts+p.Ta)/2+273,beta=1/Tf,dT=p.Ts-p.Ta,Ra=9.81*beta*dT*p.H**3/(p.nu*p.al),Nu=.59*Ra**.25,h=Nu*p.k/p.H,q=h*p.H*p.W*dT;return {Tf,beta,dT,Ra,Nu,h,q}};
+const fcOk=p=>num(p)&&(c=>c.Ra>1e5&&c.Ra<8e8)(fcCalc(p))&&p.Ts>p.Ta+15;
+const fc={id:'free',tab:'7. Free convection',title:'A warm vertical plate in still air',from:'Lecture 4 · free convection',
+ fresh:()=>draw(()=>({H:pick([.15,.2,.3,.4,.5]),W:pick([.6,.8,1]),Ts:pick([50,60,70,80]),Ta:pick([15,20,25]),nu:1.7e-5,al:2.4e-5,k:.027}),fcOk),
+ ok:fcOk,calc:fcCalc,
+ lead:p=>`<p class="q">A warm vertical plate stands in still air. Only one side gives heat to the air. Leave out the radiation.</p>`+tab([row('Plate',`${p.H} m high, ${p.W} m wide, ${p.Ts} °C`),row('Air',`${p.Ta} °C`),row('Air at the film temperature',`$\\nu$ = 1.7·10⁻⁵ m²/s, $\\alpha$ = 2.4·10⁻⁵ m²/s, $k$ = 0.027 W/(m K)`)])+`<p class="small soft" style="margin:0">Use $g$ = 9.81 m/s² and 0 °C = 273 K.</p>`,
+ parts:(p,c)=>[
+  {t:'The Rayleigh number',q:'Calculate $\\beta$ at the film temperature, and the Rayleigh number with the height of the plate.',hint:'For air $\\beta = 1/T_f$, with $T_f$ in K. $\\t{Ra} = \\frac{g \\beta (T_s - T_\\infty) H^3}{\\nu \\alpha}$',
+   f:[{id:'beta',l:'$\\beta$',u:'1/K',v:c.beta,tol:.01,d:[[1/(c.Tf-273),'You used °C. In $\\beta = 1/T$ the temperature must be in K.',.01],[1/(p.Ta+273),'You used the air temperature. Use the film temperature, the mean of the plate and the air.',.006],[1/(p.Ts+273),'You used the plate temperature. Use the film temperature, the mean of the plate and the air.',.006]]},
+      {id:'Ra',l:'Rayleigh number',u:'',v:c.Ra,tol:.02,d:[[9.81*c.beta*c.dT*p.W**3/(p.nu*p.al),'You used the width. For a vertical plate the length is the height.',.02],[9.81*c.beta*c.dT*p.H**3/(p.nu*p.nu),'You have $\\nu^2$ below the line. This is the Grashof number. The Rayleigh number has $\\nu\\alpha$.',.02],[9.81*c.beta*c.dT*p.H**2/(p.nu*p.al),'The height must be to the power of three.',.02]]}],
+   sol:()=>[`$T_f = \\frac{${p.Ts} + ${p.Ta}}{2} + 273 = ${tex(c.Tf,4)}$ K, $\\beta = ${tex(c.beta,3)}$ 1/K`,`$\\t{Ra} = \\frac{9.81 * ${tex(c.beta,3)} * ${c.dT} * ${p.H}^3}{1.7*10^{-5} * 2.4*10^{-5}} = ${tex(c.Ra,3)}$`],say:()=>'This is below 10⁹, so the layer of air at the plate is laminar.'},
+  {t:'The average h',q:'Calculate the average Nusselt number and the average $h$.',hint:'Laminar, vertical plate, Ra from 10⁴ to 10⁹: $\\overline{\\t{Nu}} = 0.59 \\t{Ra}^{1/4}$, and $h = \\t{Nu} k / H$.',
+   f:[{id:'Nu',l:'Average Nusselt number',u:'',v:c.Nu,d:[[.1*Math.cbrt(c.Ra),'$0.10 \\t{Ra}^{1/3}$ is for turbulent flow, above Ra = 10⁹. Here the flow is laminar.',.008],[.59*Math.sqrt(c.Ra),'The power is 1/4, not 1/2.'],[.59*c.Ra/4,'$\\t{Ra}^{1/4}$ is the fourth root, not Ra divided by 4.']]},
+      {id:'h',l:'Average $h$',u:'W/(m² K)',v:c.h,d:[[c.Nu*p.k/p.W,'You used the width. The length in Nu is the height.'],[c.Nu*p.H/p.k,'This is upside down: $h = \\t{Nu} k / H$.']]}],
+   sol:()=>[`$\\overline{\\t{Nu}} = 0.59 * (${tex(c.Ra,3)})^{1/4} = ${tex(c.Nu,3)}$`,`$h = \\frac{${tex(c.Nu,3)} * 0.027}{${p.H}} = ${tex(c.h,3)}$ W/(m² K)`]},
+  {t:'The heat',q:'How much heat does the plate give to the air by free convection?',hint:'$q = h A (T_s - T_\\infty)$, with $A$ = height times width.',
+   f:[{id:'q',l:'Heat',u:'W',v:c.q,d:[[c.h*c.dT,'This is for 1 m². Multiply by the area of the plate.',.01],[2*c.q,'Only one side gives heat to the air.']]}],
+   sol:()=>[`$q = ${tex(c.h,3)} * ${p.H} * ${p.W} * ${c.dT} = ${tex(c.q,3)}$ W`],say:()=>`$h$ is only ${sig(c.h,2)} W/(m² K). With such a low value, radiation is often as large as the free convection, and you cannot leave it out in a real case.`}]};
+const PROBLEMS=[wall,ball,gen,plate,pipe,hx,fc];
+runProb({name:'probs',problems:PROBLEMS});
+offline();
+</script>
+</body>
+</html>

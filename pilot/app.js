@@ -65,6 +65,9 @@ const NEW={
   prob1:{all:5,get(){const o=store.get('prob1',{});return Math.min(5,(o.sets||0)>0?5:(o.parts||[]).filter(Boolean).length)},sets:()=>store.get('prob1',{}).sets||0,said:n=>'Solved '+times(n)},
   hc5:{all:3,get(){const o=store.get('hc5',{}).P;return o&&typeof o==='object'?Object.values(o).filter(x=>x&&x.sets>0).length:0},
        started(){const o=store.get('hc5',{}).P;return !!o&&typeof o==='object'&&Object.values(o).some(x=>x&&cnt(x.got)>0)}},
+  derive:{all:7,get(){const o=store.get('derive',{}).at;return o&&typeof o==='object'?[['cond',5],['fin',6],['cool',5],['lmtd',5],['free',5],['repr',5],['pipe',5]].filter(([k,n])=>o[k]>=n).length:0},started:()=>cnt(store.get('derive',{}).at)>0},
+  probs:{all:7,get(){const o=store.get('probs',{}).P;return o&&typeof o==='object'?Object.values(o).filter(x=>x&&x.sets>0).length:0},
+       started(){const o=store.get('probs',{}).P;return !!o&&typeof o==='object'&&Object.values(o).some(x=>x&&cnt(x.got)>0)}},
   ready:{all:1,get:()=>0,sets:()=>store.get('ready',{}).runs||0,said:n=>n===1?'One test done':n+' tests done',started:()=>!!store.get('ready',{}).set}
 };
 for(const n of [2,3,4,5])NEW['learn'+n]={all:HLN[n],get:()=>cnt(store.get('learn'+n,{}).read)};
@@ -96,6 +99,7 @@ function M(s){
       if(n==='t'){i++;const j=s.indexOf('}',i),r=esc(s.slice(i,j));i=j+1;return r}
       if(n==='dot'){const g=group();return g.replace(/(<i>)(.)/,'$1$2\u0307')}
       if(n==='b'){return `<b>${group()}</b>`}
+      if(n==='overline')return `<span style="text-decoration:overline">${group()}</span>`;
       if(FN.includes(n))return n;
       return GR[n]??n;
     }

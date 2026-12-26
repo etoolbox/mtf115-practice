@@ -40,6 +40,9 @@ function start(){
   if(!Array.isArray(S.i))S.i=[0,0];
   const save=()=>store.set(NAME,S);
   let TAB=location.hash==='#problems'||L===1?1:0;
+  /* train.html?l=3&q=3.21 opens this question */
+  const want=new URLSearchParams(location.search).get('q');
+  if(want)SETS.forEach((A,t)=>{const j=A.findIndex(x=>x.n===want);if(j>=0){TAB=t;S.i[t]=j}});
   document.title=`MTF115: Exam training, Lecture ${L}`;
   $('#h1').textContent=`Exam training: Lecture ${L}`;
   $('#warn').innerHTML=noSave();

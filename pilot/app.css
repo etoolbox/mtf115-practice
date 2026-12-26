@@ -193,3 +193,11 @@ table.t th{color:var(--soft);font-weight:600;font-size:14.5px}
 .bar{display:grid;grid-template-columns:minmax(0,9em) 1fr auto;gap:8px 10px;align-items:center;margin:4px 0;max-width:520px}
 .bar .meter{margin:0;max-width:none}
 @media(max-width:420px){.answer{padding:12px 12px}.rate{padding:12px 12px}.lib ol,.lib ul{padding-inline-start:22px}}
+
+/* ---------- derivations ---------- */
+.steps{margin:0;padding-inline-start:24px}.steps li{margin:0 0 8px}.steps li p{margin:0 0 2px;max-width:70ch}
+.steps li::marker{font-weight:700;color:var(--pen)}
+.opts button.o .tex[data-d="1"]{margin:2px 0;font-weight:400;width:100%}
+.opts button.w .katex{color:var(--red)}
+.tabs.many button{flex-direction:row;align-items:center;min-height:44px;padding:4px 11px;font-size:15px;border-radius:8px}
+.tabs.many{padding-bottom:10px;gap:6px}

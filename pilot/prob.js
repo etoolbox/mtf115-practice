@@ -10,7 +10,8 @@ function runProb({name,problems}){
   if(!(S.cur>=0&&S.cur<problems.length))S.cur=0;
   const h=location.hash.slice(1),hi=problems.findIndex(x=>x.id===h);if(hi>=0)S.cur=hi;
   const save=()=>store.set(name,S);
-  function tabs(){$('#tabs').innerHTML=problems.map((x,i)=>{const n=st(x).sets||0;return `<button role="tab" data-tab="${i}" aria-selected="${i===S.cur}">${esc(x.tab)}<span>${n?`solved ${n===1?'once':n+' times'}`:'new numbers each time'}</span></button>`}).join('')}
+  const many=problems.length>4;
+  function tabs(){$('#tabs').classList.toggle('many',many);$('#tabs').innerHTML=problems.map((x,i)=>{const n=st(x).sets||0;return `<button role="tab" data-tab="${i}" aria-selected="${i===S.cur}">${n&&many?CHECK+' ':''}${esc(x.tab)}${many?'':`<span>${n?`solved ${n===1?'once':n+' times'}`:'new numbers each time'}</span>`}</button>`}).join('')}
   function view(){
     const x=problems[S.cur],s=st(x),p=s.p,c=x.calc(p),Z=x.parts(p,c),all=Z.flatMap(z=>z.f),nOwn=all.filter(f=>s.got[f.id]==='own').length,nGot=all.filter(f=>s.got[f.id]).length;
     tabs();

@@ -81,7 +81,7 @@ function start(){
     const msg=t>=4&&p>=2.5?'This looks good. Take one more test another day, with other questions.':t>=2.5&&p>=1.5?'You are on the way. Train the questions below, then take a new test.':'There is work left. Start with the lectures below, one at a time.';
     const bar=(l,v,m)=>`<div class="bar"><span>${l}</span><span class="meter" role="img" aria-label="${v} of ${m}"><i style="width:${100*v/m}%"></i></span><b>${v} of ${m}</b></div>`;
     return `<div class="sum"><h2>Your result</h2>${bar('Part I: Theory',t,NT)}${bar('Part II: Problems',p,NP)}<p class="small soft">“I had a part of it” counts as a half.</p><p><b>${msg}</b></p>
-      ${weak.length?`<p>Train these again:</p><ul>${weak.map(n=>{const x=find(n),l=+n.split('.')[0],pr=S.set.p.includes(n);return `<li><a href="${l===1&&!pr?'train1.html':`train.html?l=${l}${pr?'#problems':''}`}">${x.n} ${x.t}</a> (Lecture ${l}, ${pr?'problem':'theory'})</li>`}).join('')}</ul>`:''}
+      ${weak.length?`<p>Train these again:</p><ul>${weak.map(n=>{const x=find(n),l=+n.split('.')[0],pr=S.set.p.includes(n);return `<li><a href="${l===1&&!pr?'train1.html':`train.html?l=${l}&q=${n}${pr?'#problems':''}`}">${x.n} ${x.t}</a> (Lecture ${l}, ${pr?'problem':'theory'})</li>`}).join('')}</ul>`:''}
       <div class="row"><button class="go" id="again">A new test</button><a class="btn" href="./">All parts of the course</a></div></div>`;
   }
   const view=()=>S.set?test():intro();

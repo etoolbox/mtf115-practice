@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MTF115: Derivations, step by step</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="darkreader-lock">
+<meta name="theme-color" content="#f9d46c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="katex.min.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header><div class="in">
+  <a class="back" href="./">← All parts of the course</a>
+  <h1>Derivations, step by step</h1>
+  <p>Almost every exam asks for a derivation. Here you build seven of them: the page asks for the next step, and you choose it. A wrong choice tells you what is wrong with it. <span class="free">Voluntary, no points</span></p>
+  <p class="small">About 5 minutes for each. Then write the same derivation on paper, without looking. <span id="cnt"></span></p>
+</div></header>
+<main><div class="in">
+  <div id="warn"></div>
+  <div id="qs" class="wide" role="group" aria-label="Derivations"></div>
+  <div id="card"></div>
+</div></main>
+<script src="app.js"></script>
+<script src="katex.min.js"></script>
+<script src="tex.js"></script>
+<script>
+/* Seven derivations of the question library (Part I), as steps. s: what you do in this step, f: the formula (LaTeX).
+   w: one wrong version of the step, [formula or text, why it is wrong]. The page also offers a later step as a wrong answer. */
+const D=[
+ {id:'cond',lib:'2.11',t:'The conduction equation',task:'Heat goes through a solid body. In the body, heat is also made and stored. Derive the equation for the temperature. The steps show the $x$ direction. The $y$ and $z$ directions go the same way.',
+  st:[
+   {s:'Take a very small volume $dx\\,dy\\,dz$. The heat $q_x$ comes in on the left side. Write the heat that goes out on the right side with a Taylor series.',f:'q_{x+\\dd x} = q_x + \\frac{\\partial q_x}{\\partial x}\\,\\dd x',w:['q_{x+\\dd x} = q_x','Then the heat that goes out is always the same as the heat that comes in. Nothing could be stored or made in the volume.']},
+   {s:'Write the energy balance of the volume: heat in − heat out + heat made = heat stored.',f:'-\\frac{\\partial q_x}{\\partial x}\\,\\dd x - \\dots + \\dot{q}\\,\\dd x\\,\\dd y\\,\\dd z = \\rho c\\,\\frac{\\partial T}{\\partial t}\\,\\dd x\\,\\dd y\\,\\dd z',w:['-\\frac{\\partial q_x}{\\partial x}\\,\\dd x - \\dots + \\dot{q}\\,\\dd x\\,\\dd y\\,\\dd z = 0','This is right only when nothing changes with time. In general the heat that is left over is stored, and the temperature rises.']},
+   {s:'Use Fourier\'s law for the heat through the side $dy\\,dz$.',f:'q_x = -k\\,\\dd y\\,\\dd z\\,\\frac{\\partial T}{\\partial x}',w:['q_x = k\\,\\dd y\\,\\dd z\\,\\frac{\\partial T}{\\partial x}','The minus sign is missing. Heat goes towards the lower temperature, where the slope is negative.']},
+   {s:'Put Fourier\'s law into the balance, and divide by the volume $dx\\,dy\\,dz$.',f:'\\frac{\\partial}{\\partial x}\\left(k\\,\\frac{\\partial T}{\\partial x}\\right) + \\frac{\\partial}{\\partial y}\\left(k\\,\\frac{\\partial T}{\\partial y}\\right) + \\frac{\\partial}{\\partial z}\\left(k\\,\\frac{\\partial T}{\\partial z}\\right) + \\dot{q} = \\rho c\\,\\frac{\\partial T}{\\partial t}',w:['k\\,\\frac{\\partial T}{\\partial x} + k\\,\\frac{\\partial T}{\\partial y} + k\\,\\frac{\\partial T}{\\partial z} + \\dot{q} = \\rho c\\,\\frac{\\partial T}{\\partial t}','The balance has the change of the heat, $\\partial q_x/\\partial x$. With Fourier\'s law this gives a second derivative of the temperature.']},
+   {s:'Make it simpler for a constant $k$: divide by $k$, and use $\\alpha = k/(\\rho c)$.',f:'\\frac{\\partial^2 T}{\\partial x^2} + \\frac{\\partial^2 T}{\\partial y^2} + \\frac{\\partial^2 T}{\\partial z^2} + \\frac{\\dot{q}}{k} = \\frac{1}{\\alpha}\\,\\frac{\\partial T}{\\partial t}',w:['\\frac{\\partial^2 T}{\\partial x^2} + \\frac{\\partial^2 T}{\\partial y^2} + \\frac{\\partial^2 T}{\\partial z^2} + \\dot{q} = \\alpha\\,\\frac{\\partial T}{\\partial t}','Every term must be divided by $k$: the heat made becomes $\\dot{q}/k$, and $\\rho c/k$ is $1/\\alpha$.']}],
+  end:'You have supposed: a body that does not move, and the same $k$ in all directions. Each term has the unit W/m³ before you divide by $k$. Steady state: the right side is zero. No heat made: $\\dot{q} = 0$.'},
+ {id:'fin',lib:'1.16',t:'The fin equation',task:'A long, thin fin sits on a warm wall. Its cross-section has the area $A_c$ and the perimeter $P$ everywhere. The air has the temperature $T_\\infty$. Derive the equation for the temperature $T(x)$ in the fin.',
+  st:[
+   {s:'Take a thin slice $dx$ of the fin. Nothing is stored and no heat is made. Write heat in = heat out.',f:'q_x = q_{x+\\dd x} + h\\,P\\,\\dd x\\,(T - T_\\infty)',w:['q_x = q_{x+\\dd x}','The convection from the outer surface $P\\,dx$ of the slice is missing. Without it the fin would not cool.']},
+   {s:'Write $q_{x+dx}$ with a Taylor series. Then $q_x$ disappears. Divide by $dx$.',f:'0 = \\frac{\\dd q_x}{\\dd x} + h\\,P\\,(T - T_\\infty)',w:['0 = q_x + h\\,P\\,(T - T_\\infty)','$q_x$ itself disappears. What is left is its change along the fin, $dq_x/dx$.']},
+   {s:'Use Fourier\'s law for the conduction along the fin.',f:'q_x = -k\\,A_c\\,\\frac{\\dd T}{\\dd x}',w:['q_x = -k\\,P\\,\\frac{\\dd T}{\\dd x}','The conduction goes through the cross-section $A_c$. The perimeter $P$ belongs to the convection.']},
+   {s:'Put Fourier\'s law into the balance. $k$ and $A_c$ are constant.',f:'\\frac{\\dd^2 T}{\\dd x^2} = \\frac{h\\,P}{k\\,A_c}\\,(T - T_\\infty)',w:['\\frac{\\dd^2 T}{\\dd x^2} = -\\frac{h\\,P}{k\\,A_c}\\,(T - T_\\infty)','The two minus signs give a plus. With a minus sign the solution would be a wave, and not a temperature that falls along the fin.']},
+   {s:'Write it shorter with $\\theta = T - T_\\infty$ and $m^2 = hP/(kA_c)$.',f:'\\frac{\\dd^2 \\theta}{\\dd x^2} = m^2\\,\\theta',w:['\\frac{\\dd \\theta}{\\dd x} = m^2\\,\\theta','It is the second derivative. The first derivative is the heat flux, and the balance has the change of the heat flux.']},
+   {s:'Write the two boundary conditions: the wall has the temperature $T_b$, and the free end is insulated.',f:'\\theta(0) = \\theta_b, \\qquad \\frac{\\dd \\theta}{\\dd x} = 0 \\text{ at } x = L',w:['\\theta(0) = \\theta_b, \\qquad \\theta(L) = 0','$\\theta(L) = 0$ says that the end has the temperature of the air. This is right only for a very long fin. Insulated means: no heat goes out, so the slope is zero.']}],
+  end:'You have supposed: nothing changes with time, the temperature is the same in the whole cross-section (1D, small Biot number), and $h$, $k$ and the cross-section are constant. The number $mL$ tells how the fin works: if it is small, the whole fin is almost as warm as the wall. If it is above about 3, the outer part has the temperature of the air and does not help.'},
+ {id:'cool',lib:'2.20',t:'How a body cools',task:'A small, hot metal ball with the temperature $T_i$ is taken out of a furnace. It cools in air with $T_\\infty$ and $h$. The Biot number is small, so the ball has one temperature. Derive $T(t)$.',
+  st:[
+   {s:'Write the energy balance of the ball. No heat comes in. The heat that leaves is taken from the stored heat.',f:'-h\\,A\\,(T - T_\\infty) = \\rho V c\\,\\frac{\\dd T}{\\dd t}',w:['h\\,A\\,(T - T_\\infty) = \\rho V c\\,\\frac{\\dd T}{\\dd t}','The ball loses heat, so its temperature falls: $dT/dt$ must be negative when the ball is warmer than the air.']},
+   {s:'Put the temperature on the left side and the time on the right side.',f:'\\frac{\\dd T}{T - T_\\infty} = -\\frac{h\\,A}{\\rho V c}\\,\\dd t',w:['\\frac{\\dd T}{T} = -\\frac{h\\,A}{\\rho V c}\\,\\dd t','The difference $T - T_\\infty$ drives the heat, not the temperature alone.']},
+   {s:'Integrate from the start ($t = 0$, $T = T_i$).',f:'\\ln\\frac{T - T_\\infty}{T_i - T_\\infty} = -\\frac{h\\,A}{\\rho V c}\\,t',w:['(T - T_\\infty) - (T_i - T_\\infty) = -\\frac{h\\,A}{\\rho V c}\\,t','The integral of $1/x$ is $\\ln x$. A straight line would be right only if the heat loss stayed the same all the time.']},
+   {s:'Solve for the temperature, and name the time constant.',f:'\\frac{T - T_\\infty}{T_i - T_\\infty} = \\mathrm{e}^{-t/\\tau}, \\qquad \\tau = \\frac{\\rho V c}{h\\,A}',w:['\\frac{T - T_\\infty}{T_i - T_\\infty} = \\mathrm{e}^{-t/\\tau}, \\qquad \\tau = \\frac{h\\,A}{\\rho V c}','This is upside down. The time constant has the unit s, and a body that stores more heat cools more slowly.']},
+   {s:'How much of the temperature difference is left after one time constant?',f:'\\mathrm{e}^{-1} = 0.37, \\text{ so 37 \\% is left}',w:['1 - \\mathrm{e}^{-1} = 0.63, \\text{ so 63 \\% is left}','63 % is the part that is gone. 37 % is left.']}],
+  end:'You have supposed: one temperature in the whole body (Bi below 0.1), a constant $h$, constant properties, and no radiation. The time constant is the resistance at the surface, $1/(hA)$, times the heat that the body stores for each kelvin, $\\rho V c$. After three time constants, 5 % of the difference is left.'},
+ {id:'lmtd',lib:'4.17',t:'The log mean temperature difference',task:'A heat exchanger has parallel flow. $C_h$ and $C_c$ are the heat capacity rates of the hot and the cold flow, in W/K. $\\Delta T = T_h - T_c$ is the difference at one place. Derive $q = UA\\,\\Delta T_{lm}$.',
+  st:[
+   {s:'A small area $dA$ takes the heat $dq$ from the hot to the cold fluid. Write $dq$ in three ways.',f:'\\dd q = U\\,\\Delta T\\,\\dd A, \\qquad \\dd q = -C_h\\,\\dd T_h, \\qquad \\dd q = C_c\\,\\dd T_c',w:['\\dd q = U\\,\\Delta T\\,\\dd A, \\qquad \\dd q = C_h\\,\\dd T_h, \\qquad \\dd q = C_c\\,\\dd T_c','The hot fluid gets colder, so its $dT_h$ is negative. With a minus sign, $dq$ is positive.']},
+   {s:'Find the change of the difference $\\Delta T$ from the last two formulas.',f:'\\dd(\\Delta T) = \\dd T_h - \\dd T_c = -\\dd q\\left(\\frac{1}{C_h} + \\frac{1}{C_c}\\right)',w:['\\dd(\\Delta T) = \\dd T_h - \\dd T_c = -\\dd q\\left(\\frac{1}{C_h} - \\frac{1}{C_c}\\right)','In parallel flow the hot fluid gets colder and the cold fluid gets warmer. Both make the difference smaller, so the two terms have the same sign.']},
+   {s:'Put in $dq = U\\,\\Delta T\\,dA$, divide by $\\Delta T$, and integrate from end 1 to end 2.',f:'\\ln\\frac{\\Delta T_2}{\\Delta T_1} = -U A\\left(\\frac{1}{C_h} + \\frac{1}{C_c}\\right)',w:['\\Delta T_2 - \\Delta T_1 = -U A\\left(\\frac{1}{C_h} + \\frac{1}{C_c}\\right)','$\\Delta T$ stands on both sides. After you divide by it, the integral of $d(\\Delta T)/\\Delta T$ is a logarithm.']},
+   {s:'Use the balance of each whole fluid, $q = C_h (T_{h,i} - T_{h,o}) = C_c (T_{c,o} - T_{c,i})$, to write the bracket with the temperatures.',f:'\\frac{1}{C_h} + \\frac{1}{C_c} = \\frac{\\Delta T_1 - \\Delta T_2}{q}',w:['\\frac{1}{C_h} + \\frac{1}{C_c} = \\frac{\\Delta T_1 + \\Delta T_2}{q}','Add the two temperature changes and sort them: $(T_{h,i} - T_{c,i}) - (T_{h,o} - T_{c,o})$. It is the difference of the two ends, not their sum.']},
+   {s:'Put it in and solve for $q$.',f:'q = U A\\,\\frac{\\Delta T_1 - \\Delta T_2}{\\ln(\\Delta T_1/\\Delta T_2)} = U A\\,\\Delta T_{lm}',w:['q = U A\\,\\frac{\\Delta T_1 + \\Delta T_2}{2}','This is the simple mean. It would be right if $\\Delta T$ changed along a straight line. But it follows an exponential curve.']}],
+  end:'You have supposed: nothing changes with time, no heat is lost to the surroundings, $U$ and both $c_p$ are the same along the whole heat exchanger, and no conduction along the pipes. For counterflow the formula is the same. Only the two ends change: $\\Delta T_1 = T_{h,i} - T_{c,o}$ and $\\Delta T_2 = T_{h,o} - T_{c,i}$.'},
+ {id:'free',lib:'4.12',t:'The equation for free convection',task:'A warm vertical plate stands in still air, and $x$ goes upwards along the plate. In the thin layer of air at the plate: $u\\frac{\\partial u}{\\partial x} + v\\frac{\\partial u}{\\partial y} = -\\frac{1}{\\rho}\\frac{dp}{dx} - g + \\nu\\frac{\\partial^2 u}{\\partial y^2}$. Find the term that makes the air move.',
+  st:[
+   {s:'Find the pressure gradient from the still air outside the layer. There $u = 0$, and only the pressure and the gravity are left.',f:'0 = -\\frac{1}{\\rho_\\infty}\\,\\frac{\\dd p}{\\dd x} - g \\quad\\Rightarrow\\quad \\frac{\\dd p}{\\dd x} = -\\rho_\\infty\\,g',w:['\\frac{\\dd p}{\\dd x} = 0','In still air the pressure is not the same at all heights. It grows downwards, because it carries the weight of the air above.']},
+   {s:'Put this pressure gradient into the equation. The layer is thin, so the pressure in it is the same as outside.',f:'-\\frac{1}{\\rho}\\,(-\\rho_\\infty\\,g) - g = \\frac{g\\,(\\rho_\\infty - \\rho)}{\\rho}',w:['-\\frac{1}{\\rho}\\,(-\\rho_\\infty\\,g) - g = \\frac{g\\,(\\rho - \\rho_\\infty)}{\\rho}','Check the sign. The warm air is lighter than the air outside, $\\rho < \\rho_\\infty$, and the force must point upwards.']},
+   {s:'Write the difference in density with $\\beta$ and the temperature. This is good for small temperature differences.',f:'\\frac{\\rho_\\infty - \\rho}{\\rho} = \\beta\\,(T - T_\\infty)',w:['\\frac{\\rho_\\infty - \\rho}{\\rho} = \\beta\\,(T_\\infty - T)','Warmer air is lighter. Where $T$ is above $T_\\infty$, the density $\\rho$ is below $\\rho_\\infty$, so both sides must be positive.']},
+   {s:'Write the whole equation for the speed.',f:'u\\,\\frac{\\partial u}{\\partial x} + v\\,\\frac{\\partial u}{\\partial y} = g\\,\\beta\\,(T - T_\\infty) + \\nu\\,\\frac{\\partial^2 u}{\\partial y^2}',w:['u\\,\\frac{\\partial u}{\\partial x} + v\\,\\frac{\\partial u}{\\partial y} = g\\,\\beta\\,(T - T_\\infty)','The friction term is still there. At the plate the air stands still, and friction holds the layer back.']},
+   {s:'Write the equation without units. Which number comes from the buoyancy term?',f:'\\mathit{Gr} = \\frac{g\\,\\beta\\,(T_s - T_\\infty)\\,L^3}{\\nu^2}',w:['\\mathit{Gr} = \\frac{g\\,\\beta\\,(T_s - T_\\infty)\\,L}{\\nu^2}','Check the units: the number has no unit only with $L^3$. The length counts very much in free convection.']}],
+  end:'The first term on the right side is the buoyancy. You have supposed: nothing changes with time, a two-dimensional laminar flow, a thin layer, and constant properties except the density in the gravity term (the Boussinesq approximation). The temperature stands in the equation for the speed, and the speed stands in the equation for the temperature. So the two must be solved together. $\\mathit{Ra} = \\mathit{Gr}\\,\\mathit{Pr}$.'},
+ {id:'repr',lib:'3.12',t:'Reynolds and Prandtl numbers from the equations',task:'In a laminar boundary layer over a flat plate: $u\\frac{\\partial u}{\\partial x} + v\\frac{\\partial u}{\\partial y} = \\nu\\frac{\\partial^2 u}{\\partial y^2}$ and $u\\frac{\\partial T}{\\partial x} + v\\frac{\\partial T}{\\partial y} = \\alpha\\frac{\\partial^2 T}{\\partial y^2}$. Write both without units, and find the numbers that decide the solution.',
+  st:[
+   {s:'Put $u = V u^*$, $v = V v^*$, $x = L x^*$ and $y = L y^*$ into the first equation.',f:'\\frac{V^2}{L}\\left(u^*\\,\\frac{\\partial u^*}{\\partial x^*} + v^*\\,\\frac{\\partial u^*}{\\partial y^*}\\right) = \\frac{\\nu V}{L^2}\\,\\frac{\\partial^2 u^*}{\\partial y^{*2}}',w:['\\frac{V^2}{L}\\left(u^*\\,\\frac{\\partial u^*}{\\partial x^*} + v^*\\,\\frac{\\partial u^*}{\\partial y^*}\\right) = \\frac{\\nu}{L^2}\\,\\frac{\\partial^2 u^*}{\\partial y^{*2}}','On the right side $u$ stands once, so one $V$ comes out: $\\nu V/L^2$.']},
+   {s:'Divide by $V^2/L$.',f:'u^*\\,\\frac{\\partial u^*}{\\partial x^*} + v^*\\,\\frac{\\partial u^*}{\\partial y^*} = \\frac{1}{\\mathit{Re}}\\,\\frac{\\partial^2 u^*}{\\partial y^{*2}}, \\qquad \\mathit{Re} = \\frac{V L}{\\nu}',w:['u^*\\,\\frac{\\partial u^*}{\\partial x^*} + v^*\\,\\frac{\\partial u^*}{\\partial y^*} = \\mathit{Re}\\,\\frac{\\partial^2 u^*}{\\partial y^{*2}}, \\qquad \\mathit{Re} = \\frac{V L}{\\nu}','On the right side $\\nu/(VL)$ is left. This is one divided by the Reynolds number.']},
+   {s:'Do the same with the second equation, with $T = T_s + (T_\\infty - T_s)\\,T^*$. The temperature difference disappears. Which factor is left on the right side?',f:'\\frac{\\alpha}{V L}',w:['\\frac{\\nu}{V L}','The temperature equation has $\\alpha$ on its right side, not $\\nu$.']},
+   {s:'Write this factor with the Reynolds number.',f:'\\frac{\\alpha}{V L} = \\frac{\\nu}{V L}\\cdot\\frac{\\alpha}{\\nu} = \\frac{1}{\\mathit{Re}\\,\\mathit{Pr}}, \\qquad \\mathit{Pr} = \\frac{\\nu}{\\alpha}',w:['\\frac{\\alpha}{V L} = \\frac{\\nu}{V L}\\cdot\\frac{\\alpha}{\\nu} = \\frac{\\mathit{Pr}}{\\mathit{Re}}, \\qquad \\mathit{Pr} = \\frac{\\alpha}{\\nu}','The Prandtl number is $\\nu/\\alpha$: how fast friction spreads, compared with heat.']},
+   {s:'What does the solution depend on? Write it for the Nusselt number.',f:'\\mathit{Nu}_x = f(x^*, \\mathit{Re}, \\mathit{Pr}), \\qquad \\overline{\\mathit{Nu}} = f(\\mathit{Re}, \\mathit{Pr})',w:['\\mathit{Nu}_x = f(x^*, \\mathit{Re}), \\qquad \\overline{\\mathit{Nu}} = f(\\mathit{Re})','The Prandtl number stands in the temperature equation, so the temperature and the Nusselt number depend on it too.']}],
+  end:'This is why all correlations for forced convection have the form $\\mathit{Nu} = f(\\mathit{Re}, \\mathit{Pr})$. For Pr = 1 the two equations are the same, and the two boundary layers are equally thick. You have supposed: nothing changes with time, a two-dimensional laminar flow, constant properties, a thin layer, the same pressure along the plate, no buoyancy, and no heat from friction.'},
+ {id:'pipe',lib:'3.21',t:'The temperature along a pipe',task:'A fluid flows through a pipe with the diameter $D$. The mass flow is $\\dot{m}$, and the fluid enters with the mean temperature $T_i$. The wall has the same temperature $T_s$ everywhere, and $h$ is constant. Derive the mean temperature $T_m(x)$ of the fluid.',
+  st:[
+   {s:'Write the energy balance for the fluid in a short piece $dx$ of the pipe.',f:"q''\\,\\pi D\\,\\dd x = \\dot{m}\\,c_p\\,\\dd T_m",w:["q''\\,\\frac{\\pi D^2}{4}\\,\\dd x = \\dot{m}\\,c_p\\,\\dd T_m",'The heat comes through the wall of the piece, $\\pi D\\,dx$. The cross-section $\\pi D^2/4$ is where the fluid flows.']},
+   {s:'Use Newton\'s law for the heat flux, and put all temperatures on one side.',f:'\\frac{\\dd T_m}{T_s - T_m} = \\frac{\\pi D\\,h}{\\dot{m}\\,c_p}\\,\\dd x',w:['\\dd T_m = \\frac{\\pi D\\,h}{\\dot{m}\\,c_p}\\,(T_s - T_i)\\,\\dd x','The fluid gets warmer on its way, so the difference to the wall gets smaller. Use the mean temperature at this place, $T_m$, and not the inlet temperature.']},
+   {s:'Integrate from the inlet ($x = 0$, $T_m = T_i$) to $x$.',f:'-\\ln\\frac{T_s - T_m}{T_s - T_i} = \\frac{\\pi D\\,h}{\\dot{m}\\,c_p}\\,x',w:['\\ln\\frac{T_s - T_m}{T_s - T_i} = \\frac{\\pi D\\,h}{\\dot{m}\\,c_p}\\,x','The minus sign is missing. $T_m$ stands with a minus in $T_s - T_m$, and the difference to the wall must get smaller along the pipe.']},
+   {s:'Solve for $T_m(x)$.',f:'T_m(x) = T_s - (T_s - T_i)\\,\\exp\\left(-\\frac{\\pi D\\,h\\,x}{\\dot{m}\\,c_p}\\right)',w:['T_m(x) = T_i + (T_s - T_i)\\,\\exp\\left(-\\frac{\\pi D\\,h\\,x}{\\dot{m}\\,c_p}\\right)','Test it at the inlet: with $x = 0$ this gives $T_s$. But the fluid enters with $T_i$.']},
+   {s:'What is the temperature of the fluid after a very long way?',f:'T_m \\rightarrow T_s',w:['T_m \\text{ grows without limit}','The fluid cannot get warmer than the wall. The exponential becomes zero, and then no more heat goes in.']}],
+  end:'With a constant wall temperature the fluid comes closer and closer to $T_s$, and more length gives less and less heat. With a constant heat flux it is different: $T_m$ rises along a straight line, $T_m(x) = T_i + q\'\'\\pi D x/(\\dot{m} c_p)$, and the wall is always $q\'\'/h$ warmer than the fluid.'}
+];
+const NAME='derive';
+let S={cur:0,at:{},bad:{},...store.get(NAME,{})};for(const k of ['at','bad'])if(!S[k]||typeof S[k]!=='object')S[k]={};
+if(!(S.cur>=0&&S.cur<D.length))S.cur=0;
+const save=()=>store.set(NAME,S),at=d=>Math.min(d.st.length,S.at[d.id]||0),fin=d=>at(d)>=d.st.length;
+/* text with formulas in $...$ -> KaTeX */
+const X=t=>esc(t).replace(/\$([^$]+)\$/g,(_,f)=>`<span class="tex" data-d="0">${f}</span>`);
+const F=f=>`<span class="tex" data-d="1">${esc(f)}</span>`;
+let last=null;
+function render(){
+  const d=D[S.cur],n=at(d);
+  $('#cnt').textContent=`Done: ${D.filter(fin).length} of ${D.length}.`;
+  $('#qs').innerHTML=D.map((y,j)=>`<button data-q="${j}" class="${fin(y)?'d':at(y)?'h':''}" aria-current="${j===S.cur}" aria-label="${esc(y.t)}${fin(y)?', done':''}">${fin(y)?CHECK:''}${j+1}</button>`).join('');
+  let o=`<section class="ask"><p class="n">Derivation ${S.cur+1} of ${D.length} · question ${d.lib} of the question library</p><h2>${esc(d.t)}</h2><p>${X(d.task)}</p></section>`;
+  if(n)o+=`<section class="answer"><h3>Your derivation</h3><ol class="steps">${d.st.slice(0,n).map(s=>`<li><p>${X(s.s)}</p>${F(s.f)}</li>`).join('')}</ol></section>`;
+  if(n<d.st.length){
+    const s=d.st[n],opts=[{k:'r',f:s.f},{k:'w',f:s.w[0]}];if(n+1<d.st.length)opts.push({k:'l',f:d.st[n+1].f});
+    const ord=order(opts.length,hash(d.id+n)+2),bad=(S.bad[d.id+n])||[];
+    o+=`<section class="ask"><p class="n">Step ${n+1} of ${d.st.length}</p><p class="q">${X(s.s)}</p></section><div class="opts">${ord.map(i=>{const p=opts[i];return `<button class="o${bad.includes(p.k)?' w':''}" data-k="${p.k}" ${bad.includes(p.k)?'aria-disabled="true"':''}>${F(p.f)}</button>`}).join('')}</div>`;
+    if(last&&bad.includes(last))o+=`<p class="no" role="status">${last==='w'?X(s.w[1]):'This is a later step. It needs the step that you are looking for now.'} Try again.</p>`;
+  }else o+=`<p class="yes" role="status">The derivation is complete.</p><div class="ex"><p>${X(d.end)}</p></div><div class="sum"><h2>Now on paper</h2><p>Close the page and write this derivation on paper, with a sketch and with what you have supposed. Then compare with the answer in the question library.</p><div class="row">${D.some(y=>!fin(y))?'<button class="go" id="next">Next derivation</button>':''}<a class="btn" href="${d.lib.startsWith('1.')?'train1.html':`train.html?l=${d.lib.split('.')[0]}&q=${d.lib}`}">Question ${d.lib} with its full answer</a><button id="again">Do this derivation again</button><a class="btn" href="./">All parts of the course</a></div></div>`;
+  $('#card').innerHTML=o;texify($('#card'));
+}
+$('#card').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const d=D[S.cur],n=at(d);
+  if(b.id==='next'){const j=D.findIndex((y,i)=>i>S.cur&&!fin(y));S.cur=j>=0?j:D.findIndex(y=>!fin(y));if(S.cur<0)S.cur=0;last=null;save();render();scrollTo({top:0});return}
+  if(b.id==='again'){S.at[d.id]=0;for(let i=0;i<d.st.length;i++)delete S.bad[d.id+i];last=null;save();render();scrollTo({top:0});return}
+  if(b.dataset.k===undefined||b.getAttribute('aria-disabled'))return;
+  const k=b.dataset.k;last=k;
+  if(k==='r'){S.at[d.id]=n+1;last=null}else (S.bad[d.id+n]||(S.bad[d.id+n]=[])).push(k);
+  save();const y=scrollY;render();if(k==='r')scrollTo({top:Math.max(0,y)});
+};
+$('#qs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.cur=+b.dataset.q;last=null;save();render()};
+$('#warn').innerHTML=noSave();
+render();
+offline();
+</script>
+</body>
+</html>
