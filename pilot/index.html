@@ -40,6 +40,8 @@
 const R='This is your ', C=' Hand in the PDF on Canvas by ', V=' Voluntary, no points.';
 const learn=(n,w)=>({k:'Learn',t:`Lecture ${n} in ${w} short texts`,page:'learn'+n,href:n===1?'learn1.html':'learn.html?l='+n,note:'Read before or after the lecture.'+V});
 const theory=(n,w)=>({k:'Exam training',t:`Theory questions, Lecture ${n}`,page:n===1?'train1':'theory'+n,href:n===1?'train1.html':'train.html?l='+n,note:`${w} questions of Part I of the question library. Answer on paper, then compare with the answer.`+V});
+/* a manual of a computer exercise: a tool. It shows its ticks, but it is not counted as a part of the course */
+const manual=(n,p,w)=>({k:'Manual',t:`CE${n} in STAR-CCM+, ${w}`,page:'man'+n+p,href:`manual.html?m=${n}#${p}`,tool:1,note:'The manual step by step, with a tick for each step. The same text as the manual in Canvas.'});
 const probs=(n,w,more)=>({k:'Exam training',t:`${more?'More problems':'Problems'}, Lecture ${n}`,page:'probs'+n,href:`train.html?l=${n}#problems`,note:`${w} problems of Part II of the question library, with solutions. Solve on paper, then compare.`+V});
 const COURSE=[
  {id:'s0',t:'Start: course introduction',when:'Before or just after the first lecture',
@@ -51,6 +53,7 @@ const COURSE=[
    {k:'Quiz and report',t:'Lecture 1: Heat transfer modes and fins',page:'lec1',href:'../lec1/',note:R+'lecture report 1 (4 points).'+C+'Friday 22 January, 13:30.'},
    {k:'Practise',t:'HC1: Cooling fin, step by step',page:'hc1',href:'../hc1/',note:'The steps of HC1 with other numbers. Your group hands in HC1 on Canvas by Tuesday 26 January, 23:30 (5 points).'},
    {k:'Before you simulate',t:'CE1, part A: the cooling fin',page:'ce1a',href:'ce1a.html',note:'Ten questions before the session on Wednesday 20 January.'+V},
+   manual(1,'a','part A: the cooling fin'),
    theory(1,'Eleven'),
    {k:'Exam training',t:'A problem with new numbers: hot water pipe',page:'prob1',href:'train1.html#problem',note:'New numbers each time. The page checks every answer.'+V},
    probs(1,'Eight',1)]},
@@ -61,6 +64,7 @@ const COURSE=[
    {k:'Quiz and report',t:'Lecture 2: Conduction in general, and change with time',page:'lec2',href:'../lec2/',note:R+'lecture report 2 (4 points).'+C+'Friday 29 January, 13:30.'},
    {k:'Practise',t:'HC2: Electronics, battery cell and plate, step by step',page:'hc2',href:'../hc2/',note:'The steps of HC2 with other numbers. Your group hands in HC2 on Canvas by Tuesday 2 February, 23:30 (5 points).'},
    {k:'Before you simulate',t:'CE1, part B: the steel shaft',page:'ce1b',href:'ce1b.html',note:'Ten questions before the session on Wednesday 27 January.'+V},
+   manual(1,'b','part B: the steel shaft'),
    theory(2,'Fourteen'),probs(2,'Nine')],
   later:'CE1 (both parts, one report, 6 points) is due on Wednesday 3 February, 23:30.'},
  {id:'s3',t:'Section 3: Flow over plates and cylinders, and in pipes',when:'1 to 5 February',
@@ -98,15 +102,15 @@ const COURSE=[
    {k:'Exam training',t:'Am I ready for the exam?',page:'ready',href:'ready.html',note:'A small test from the whole question library: five theory questions and three problems. You check yourself.'+V}],
   later:'The exam uses questions from the question library with new numbers. Part I is theory without aids, and Part II is problems with the course book, the formula sheet and a calculator.'}
 ];
-const items=COURSE.flatMap(s=>s.items);
+const every=COURSE.flatMap(s=>s.items),items=every.filter(x=>!x.tool);
 function render(){
-  const st=new Map(items.map(x=>[x,progress(x.page)])),done=items.filter(x=>st.get(x).state===2).length,next=items.find(x=>st.get(x).state<2);
+  const st=new Map(every.map(x=>[x,progress(x.page)])),done=items.filter(x=>st.get(x).state===2).length,next=items.find(x=>st.get(x).state<2);
   $('#now').innerHTML=next?`<p><b>${done} of ${items.length} parts done.</b> ${st.get(next).state?'Go on with':'Next'}: ${esc(next.t)}.<span class="meter" role="img" aria-label="${done} of ${items.length} parts done"><i style="width:${100*done/items.length}%"></i></span></p><a class="btn go" href="${next.href}">${st.get(next).state?'Go on':'Start'}</a>`
     :`<p><b>All ${items.length} parts are done.</b> Good work. Take one more test under “Am I ready for the exam?”.</p>`;
   const open=new Set($$('details.sec[open]').map(d=>d.id)),first=!$('details.sec');
   $('#map').innerHTML=COURSE.map(s=>{
-    const n=s.items.filter(x=>st.get(x).state===2).length,isOpen=first?(next?s.items.includes(next):s.id==='s1'):open.has(s.id);
-    return `<details class="sec" id="${s.id}"${isOpen?' open':''}><summary><h2>${esc(s.t)}</h2><span class="when">${esc(s.when)}</span><span class="cnt">${s.items.length?`${n} of ${s.items.length}`:''}</span></summary>
+    const its=s.items.filter(x=>!x.tool),n=its.filter(x=>st.get(x).state===2).length,isOpen=first?(next?s.items.includes(next):s.id==='s1'):open.has(s.id);
+    return `<details class="sec" id="${s.id}"${isOpen?' open':''}><summary><h2>${esc(s.t)}</h2><span class="when">${esc(s.when)}</span><span class="cnt">${its.length?`${n} of ${its.length}`:''}</span></summary>
     ${s.days?`<p class="days">${esc(s.days)}</p>`:''}<ul class="items">${s.items.map(x=>{const p=st.get(x);return `<li><a class="row" href="${x.href}"><span class="kind">${esc(x.k)}</span><span class="ttl">${esc(x.t)}</span><span class="note">${esc(x.note)}</span><span class="st ${p.state===2?'done':p.state?'part':''}">${p.state===2?CHECK+' ':''}${esc(p.label)}</span></a></li>`}).join('')}${s.later?`<li class="none">${esc(s.later)}</li>`:''}</ul></details>`}).join('');
 }
 $('#warn').innerHTML=noSave();

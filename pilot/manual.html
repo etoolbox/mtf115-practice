@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MTF115: Manual</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="darkreader-lock">
+<meta name="theme-color" content="#f9d46c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header><div class="in">
+  <a class="back" href="./">← All parts of the course</a>
+  <h1 id="h1">Manual</h1>
+  <div id="lead"></div>
+  <p class="small" id="same"></p>
+</div></header>
+<main><div class="in">
+  <div id="warn"></div>
+  <div class="now" id="now" hidden></div>
+  <div class="mnav" id="nav"></div>
+  <div id="man"></div>
+  <div class="foot" id="foot"></div>
+</div></main>
+<script src="app.js"></script>
+<script>
+/* A manual of a computer exercise, step by step. The text comes from man1.js (man2.js, man3.js), which the script
+   make_manuals.py makes from the Word manual. It is the same text as the PDF in Canvas: never write manual text in this file.
+   Saved in this browser: mtf115-app-man1 (man2, man3) = {done:{step number:1}}. */
+const N=+new URLSearchParams(location.search).get('m');
+const CANVAS={1:148623,2:148625,3:148626};                     /* the assignments CE1, CE2 and CE3 in Canvas */
+const NAME='man'+N;
+let S;
+if(!MANS[N])location.replace('./');
+else{const s=document.createElement('script');s.src=NAME+'.js';s.onload=start;
+  s.onerror=()=>{$('#man').innerHTML='<p class="box">The manual could not be loaded. Check your network and open the page again.</p>'};document.head.append(s)}
+
+const steps=()=>MAN.parts.flatMap(p=>p.secs.flatMap(s=>s.items.filter(x=>x.k==='step')));
+const isDone=n=>!!(S.done&&S.done[n]);
+function block(list){
+  /* the texts that belong to a step or stand alone in a section: bullets, tables, notes, lines to type */
+  let h='',i=0;
+  while(i<list.length){
+    const b=list[i];
+    if(b.k==='li'){let u='';while(i<list.length&&list[i].k==='li')u+=`<li>${list[i++].x}</li>`;h+=`<ul class="msub">${u}</ul>`;continue}
+    if(b.k==='table')h+=`<div class="scroll"><table class="t"><thead><tr>${b.rows[0].map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${b.rows.slice(1).map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    else if(b.k==='note')h+=`<p class="mnote">${b.x}</p>`;
+    else if(b.k==='code')h+=`<pre class="mcode">${b.x}</pre>`;
+    else h+=`<p>${b.x}</p>`;
+    i++;
+  }
+  return h;
+}
+function start(){
+  S=store.get(NAME,{});if(!S.done||typeof S.done!=='object')S.done={};
+  const ce='CE'+MAN.n,link=`<a href="https://chalmers.instructure.com/courses/42364/assignments/${CANVAS[N]}" target="_blank" rel="noopener">page ${ce} in Canvas</a>`;
+  document.title='MTF115: '+MAN.title;
+  $('#h1').textContent=MAN.title;
+  $('#lead').innerHTML=MAN.intro.map(x=>`<p>${x}</p>`).join('');
+  $('#same').innerHTML=`This page has the same text as the manual (PDF) on the ${link}. Tick a step when you have done it. The ticks are saved only in this browser, and nobody else sees them.`;
+  $('#warn').innerHTML=noSave();
+  const many=MAN.parts.length>1;
+  $('#nav').innerHTML=many?MAN.parts.map(p=>`<a class="btn" href="#${p.id}" data-p="${p.id}"></a>`).join(''):'';
+  $('#man').innerHTML=MAN.parts.map(p=>`<section class="mpart" id="${p.id||'all'}">${p.t?`<h2>${esc(p.t)}</h2>`:''}${p.secs.map((s,j)=>{
+    const st=s.items.filter(x=>x.k==='step');
+    return `<details class="msec" data-lo="${st.length?st[0].n:0}" data-hi="${st.length?st[st.length-1].n:-1}"><summary><h3>${esc(s.t||'Steps')}</h3><span class="cnt"></span></summary><div class="mbody">${s.items.map(x=>x.k==='step'
+      ?`<div class="mstep" id="s${x.n}"><label class="mtick"><input type="checkbox" data-n="${x.n}" aria-label="Step ${x.n} is done"></label><div class="mtxt"><p><span class="mno">${x.n}.</span> ${x.x}</p>${block(x.more)}</div></div>`
+      :`<div class="mfree">${block([x])}</div>`).join('')}</div></details>`}).join('')}</section>`).join('');
+  $('#foot').innerHTML=`<p>The questions are in the report form. The form, the files and the place to hand in are on the ${link}.</p><p><button class="link" id="clr">Clear all ticks of this manual</button></p>`;
+  $('#man').addEventListener('change',e=>{const n=e.target.dataset.n;if(!n)return;if(e.target.checked)S.done[n]=1;else delete S.done[n];store.set(NAME,S);show()});
+  $('#now').addEventListener('click',e=>{if(e.target.closest('#go'))go(+e.target.closest('#go').dataset.n)});
+  let sure=0;
+  $('#clr').addEventListener('click',e=>{if(!sure){sure=1;e.target.textContent='Click once more to clear all ticks';setTimeout(()=>{sure=0;e.target.textContent='Clear all ticks of this manual'},5000);return}
+    sure=0;S.done={};store.set(NAME,S);e.target.textContent='Clear all ticks of this manual';show()});
+  show();
+  /* open the place where the student goes on: the part in the address (#a, #b), or the first step without a tick */
+  const part=MAN.parts.find(p=>p.id&&'#'+p.id===location.hash),next=steps().find(x=>!isDone(x.n)&&(!part||x.n>=part.lo&&x.n<=part.hi))||(part?steps().find(x=>x.n===part.lo):steps()[0]);
+  if(next)secOf(next.n).open=true;
+  if(part)$('#'+part.id).scrollIntoView();
+  offline();
+}
+const secOf=n=>$$('details.msec').find(d=>n>=+d.dataset.lo&&n<=+d.dataset.hi);
+function go(n){const d=secOf(n);if(d)d.open=true;const el=$('#s'+n);el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});$('input',el).focus({preventScroll:true})}
+function show(){
+  const all=steps(),done=all.filter(x=>isDone(x.n)).length,next=all.find(x=>!isDone(x.n));
+  for(const x of all){const el=$('#s'+x.n);el.classList.toggle('done',isDone(x.n));$('input',el).checked=isDone(x.n)}
+  for(const d of $$('details.msec')){const lo=+d.dataset.lo,hi=+d.dataset.hi,c=$('.cnt',d);if(hi<lo){c.textContent='';continue}
+    let k=0;for(let i=lo;i<=hi;i++)if(isDone(i))k++;c.classList.toggle('all',k===hi-lo+1);c.innerHTML=(k===hi-lo+1?CHECK+' ':'')+`${k} of ${hi-lo+1}`}
+  for(const a of $$('#nav a')){const p=MAN.parts.find(q=>q.id===a.dataset.p);let k=0;for(let i=p.lo;i<=p.hi;i++)if(isDone(i))k++;a.textContent=`${p.t.split('.')[0]}: ${k} of ${p.hi-p.lo+1} steps`}
+  const sec=next&&MAN.parts.flatMap(p=>p.secs).find(s=>s.items.includes(next));
+  $('#now').hidden=false;
+  $('#now').innerHTML=next?`<p><b>${done} of ${all.length} steps ticked.</b> ${done?'Next':'Start'}: step ${next.n}${sec&&sec.t?', in “'+esc(sec.t)+'”':''}.<span class="meter" role="img" aria-label="${done} of ${all.length} steps ticked"><i style="width:${100*done/all.length}%"></i></span></p><button class="go" id="go" data-n="${next.n}">Go to step ${next.n}</button>`
+    :`<p><b>All ${all.length} steps are ticked.</b> Fill in the report form and hand it in on Canvas.</p>`;
+}
+</script>
+</body>
+</html>

@@ -71,6 +71,9 @@ const NEW={
   ready:{all:1,get:()=>0,sets:()=>store.get('ready',{}).runs||0,said:n=>n===1?'One test done':n+' tests done',started:()=>!!store.get('ready',{}).set}
 };
 for(const n of [2,3,4,5])NEW['learn'+n]={all:HLN[n],get:()=>cnt(store.get('learn'+n,{}).read)};
+/* the manuals of the computer exercises: the steps of each part. Made by make_manuals.py from the Word manuals. */
+const MANS={"1":{"a":[1,25],"b":[26,46]}};
+for(const n in MANS)for(const p in MANS[n]){const [lo,hi]=MANS[n][p];NEW['man'+n+p]={all:hi-lo+1,get(){const d=store.get('man'+n,{}).done;let c=0;if(d&&typeof d==='object')for(let i=lo;i<=hi;i++)if(d[i])c++;return c}}}
 /* a question of the library counts when the student has looked at the solution and said how it went */
 const libDone=(n,k)=>{const r=store.get('lib'+n,{}).rate;return r&&typeof r==='object'?LIBQ[n][k].filter(q=>r[q]!==undefined).length:0};
 for(const n of [1,2,3,4,5]){if(n>1)NEW['theory'+n]={all:LIBQ[n].t.length,get:()=>libDone(n,'t')};NEW['probs'+n]={all:LIBQ[n].p.length,get:()=>libDone(n,'p')}}
