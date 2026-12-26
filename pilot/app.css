@@ -201,3 +201,6 @@ table.t th{color:var(--soft);font-weight:600;font-size:14.5px}
 .opts button.w .katex{color:var(--red)}
 .tabs.many button{flex-direction:row;align-items:center;min-height:44px;padding:4px 11px;font-size:15px;border-radius:8px}
 .tabs.many{padding-bottom:10px;gap:6px}
+.about{margin-top:22px;padding-top:12px;border-top:2px solid var(--grid);color:var(--soft);font-size:14px;max-width:74ch}
+.about p{margin:0 0 4px}
+.about b{color:var(--ink)}
