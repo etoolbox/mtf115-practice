@@ -29,6 +29,7 @@ sub,sup{font-size:.68em;line-height:0}
 
 <style>
 header{background:var(--sun);color:var(--navy);padding-top:24px}
+.home{display:inline-flex;align-items:center;min-height:44px;margin:-16px 0 2px;font-weight:600;color:var(--navy);text-decoration:none}.home:hover{text-decoration:underline}
 h1{font-size:clamp(28px,4.6vw,42px);line-height:1.08;margin:0 0 8px;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
 header p{margin:0 0 16px;max-width:68ch}
 nav{display:flex;gap:6px}
@@ -131,6 +132,7 @@ textarea{min-height:128px;resize:vertical}input.tx{height:48px;max-width:420px}
 </style>
 
 <header><div class="in">
+<a class="home" href="../">← All quizzes</a>
 <h1>Course introduction</h1>
 <p>This quiz shows you how the course MTF115 works. Read each short text and answer the question. All 24 questions together are your introduction report (5 points). The quiz has the key points, and the details are on the pages in Canvas. It does not matter if you were at the first lecture or not. Your answers stay in this browser, and you make the report at the end.</p>
 <nav role="tablist" aria-label="Parts of the page"><button role="tab" id="t0" aria-controls="main">The course<span></span></button><button role="tab" id="t1" aria-controls="main">Points and rules<span></span></button><button role="tab" id="t2" aria-controls="main">Hand calculations<span></span></button><button role="tab" id="t3" aria-controls="main">Computer exercises<span></span></button><button role="tab" id="t4" aria-controls="main">Report<span></span></button></nav>
@@ -535,7 +537,12 @@ function reportView(){
 }
 const canShare=()=>{try{return !!navigator.canShare?.({files:[new File(['a'],'a.pdf',{type:'application/pdf'})]})&&matchMedia('(pointer:coarse)').matches}catch{return false}};
 const fileName=()=>`MTF115_Introduction report_${S.name.trim().replace(/[^\p{L}\p{M}\p{N} ._-]/gu,'').replace(/\s+/g,' ')||'no name'}.pdf`;
-async function makePdf(){const d=reportData();return new File([await toPdf(await drawReport(d),`intro=1; done=${d.done}; all=${d.all}; first=${NEED.filter(x=>S.how[x.id]==='first').length}`)],fileName(),{type:'application/pdf'})}
+/* More in the hidden line (since 26 December 2026). q: each question that counts, with f = right at the first try, l = right later,
+   s = answer shown, d = question for the class done, x = not done. n: a code of the name. a: a code of all answers and of the time
+   when the report was complete. v: the version of this line. */
+const code=t=>{let h=2166136261;for(const c of new TextEncoder().encode(t))h=Math.imul(h^c,16777619)>>>0;return h.toString(16).padStart(8,'0')};
+const more=()=>`q=${NEED.map(x=>x.id+'.'+({first:'f',later:'l',shown:'s',done:'d'}[S.how[x.id]]||'x')).join(' ')}; n=${code(S.name.trim().toLowerCase().replace(/\s+/g,' '))}; a=${code(JSON.stringify([S.how,S.pick,S.c,S.when]))}; v=2`;
+async function makePdf(){const d=reportData();return new File([await toPdf(await drawReport(d),`intro=1; done=${d.done}; all=${d.all}; first=${NEED.filter(x=>S.how[x.id]==='first').length}; ${more()}`)],fileName(),{type:'application/pdf'})}
 async function give(how){
   if(!S.name.trim()){$('#rm').textContent='Write your name first.';$('#nm').focus();return}
   $('#rm').textContent='';const f=await makePdf();
