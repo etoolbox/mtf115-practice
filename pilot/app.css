@@ -233,3 +233,4 @@ table.t th{color:var(--soft);font-weight:600;font-size:14.5px}
 .mcode{font:15px/1.45 ui-monospace,Consolas,"Courier New",monospace;background:var(--field);border:1.5px solid var(--grid);border-radius:6px;padding:8px 10px;margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
 .mtxt code,.mfree code{font:.92em ui-monospace,Consolas,"Courier New",monospace}
 .mtxt table.t,.mfree table.t{margin-top:0}
+.items li.cv a{color:var(--ink);font-weight:600;display:inline-block;padding:6px 0}

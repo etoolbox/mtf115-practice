@@ -40,15 +40,19 @@
 const R='This is your ', C=' Hand in the PDF on Canvas by ', V=' Voluntary, no points.';
 const learn=(n,w)=>({k:'Learn',t:`Lecture ${n} in ${w} short texts`,page:'learn'+n,href:n===1?'learn1.html':'learn.html?l='+n,note:'Read before or after the lecture.'+V});
 const theory=(n,w)=>({k:'Exam training',t:`Theory questions, Lecture ${n}`,page:n===1?'train1':'theory'+n,href:n===1?'train1.html':'train.html?l='+n,note:`${w} questions of Part I of the question library. Answer on paper, then compare with the answer.`+V});
+/* links to Canvas (course 42364). They open in a new tab and need the Canvas login. Canvas is the master: the slides are only there. */
+const CV='https://chalmers.instructure.com/courses/42364/', LEC={1:148611,2:148612,3:148613,4:148614,5:148615};
+const slides=(n,w)=>({k:'Slides',t:`Lecture ${n}: the slides${w||' of both parts'}`,ext:1,tool:1,href:CV+'assignments/'+LEC[n],note:`On the page Lecture ${n} in Canvas, always the newest version, with the reading. Canvas asks for your login.`});
 /* a manual of a computer exercise: a tool. It shows its ticks, but it is not counted as a part of the course */
 const manual=(n,p,w)=>({k:'Manual',t:`CE${n} in STAR-CCM+, ${w}`,page:'man'+n+p,href:`manual.html?m=${n}#${p}`,tool:1,note:'The manual step by step, with a tick for each step. The same text as the manual in Canvas.'});
 const probs=(n,w,more)=>({k:'Exam training',t:`${more?'More problems':'Problems'}, Lecture ${n}`,page:'probs'+n,href:`train.html?l=${n}#problems`,note:`${w} problems of Part II of the question library, with solutions. Solve on paper, then compare.`+V});
 const COURSE=[
- {id:'s0',t:'Start: course introduction',when:'Before or just after the first lecture',
+ {id:'s0',cv:[['Start here: course overview', 'pages/start-here-course-overview'], ['Course introduction (hand in)', 'assignments/151264']],t:'Start: course introduction',when:'Before or just after the first lecture',
   items:[{k:'Quiz and report',t:'Course introduction',page:'intro',href:'../intro/',note:R+'introduction report (5 points).'+C+'Friday 29 January, 13:30.'}]},
- {id:'s1',t:'Section 1: Heat transfer modes, fins and thermal resistance',when:'18 to 22 January',
+ {id:'s1',cv:[['HC1', 'assignments/148616'], ['CE1', 'assignments/148623']],t:'Section 1: Heat transfer modes, fins and thermal resistance',when:'18 to 22 January',
   days:'Mon 18 Jan: Lecture 1, part 1 (08:00) and HC1 (10:00). Wed 20 Jan: Lecture 1, part 2 (10:00) and CE1, part A (13:15).',
   items:[
+   slides(1),
    learn(1,'eight'),
    {k:'Quiz and report',t:'Lecture 1: Heat transfer modes and fins',page:'lec1',href:'../lec1/',note:R+'lecture report 1 (4 points).'+C+'Friday 22 January, 13:30.'},
    {k:'Practise',t:'HC1: Cooling fin, step by step',page:'hc1',href:'../hc1/',note:'The steps of HC1 with other numbers. Your group hands in HC1 on Canvas by Tuesday 26 January, 23:30 (5 points).'},
@@ -57,9 +61,10 @@ const COURSE=[
    theory(1,'Eleven'),
    {k:'Exam training',t:'A problem with new numbers: hot water pipe',page:'prob1',href:'train1.html#problem',note:'New numbers each time. The page checks every answer.'+V},
    probs(1,'Eight',1)]},
- {id:'s2',t:'Section 2: Conduction in general, and change with time',when:'25 to 29 January',
+ {id:'s2',cv:[['HC2', 'assignments/148617'], ['CE1', 'assignments/148623']],t:'Section 2: Conduction in general, and change with time',when:'25 to 29 January',
   days:'Mon 25 Jan: Lecture 2, part 1 (08:00) and HC2 (10:00). Wed 27 Jan: Lecture 2, part 2 (10:00) and CE1, part B (13:15).',
   items:[
+   slides(2),
    learn(2,'ten'),
    {k:'Quiz and report',t:'Lecture 2: Conduction in general, and change with time',page:'lec2',href:'../lec2/',note:R+'lecture report 2 (4 points).'+C+'Friday 29 January, 13:30.'},
    {k:'Practise',t:'HC2: Electronics, battery cell and plate, step by step',page:'hc2',href:'../hc2/',note:'The steps of HC2 with other numbers. Your group hands in HC2 on Canvas by Tuesday 2 February, 23:30 (5 points).'},
@@ -67,36 +72,41 @@ const COURSE=[
    manual(1,'b','part B: the steel shaft'),
    theory(2,'Fourteen'),probs(2,'Nine')],
   later:'CE1 (both parts, one report, 6 points) is due on Wednesday 3 February, 23:30.'},
- {id:'s3',t:'Section 3: Flow over plates and cylinders, and in pipes',when:'1 to 5 February',
+ {id:'s3',cv:[['HC3', 'assignments/148618'], ['CE2', 'assignments/148625']],t:'Section 3: Flow over plates and cylinders, and in pipes',when:'1 to 5 February',
   days:'Mon 1 Feb: Lecture 3, part 1 (08:00) and HC3 (10:00). Wed 3 Feb: Lecture 3, part 2 (10:00) and CE2 (13:15).',
   items:[
+   slides(3),
    learn(3,'eleven'),
    {k:'Quiz and report',t:'Lecture 3: Flow over plates and cylinders, and in pipes',page:'lec3',href:'../lec3/',note:R+'lecture report 3 (4 points).'+C+'Friday 5 February, 13:30.'},
    {k:'Practise',t:'HC3: Ball, battery pack and cylinder, step by step',page:'hc3',href:'../hc3/',note:'The steps of HC3 with other numbers. Your group hands in HC3 on Canvas by Tuesday 9 February, 23:30 (5 points).'},
    {k:'Before you simulate',t:'CE2: a warm rod in an air flow',page:'ce2',href:'ce2.html',note:'Ten questions before the session on Wednesday 3 February.'+V},
+   manual(2,'a','the cylinder in a flow'),
    theory(3,'Fourteen'),probs(3,'Eleven')],
   later:'CE2 (7 points) is due on Wednesday 10 February, 23:30.'},
- {id:'s4',t:'Section 4: Heat exchangers, radiation between surfaces, free convection',when:'8 to 19 February',
+ {id:'s4',cv:[['HC4', 'assignments/148619'], ['CE3', 'assignments/148626']],t:'Section 4: Heat exchangers, radiation between surfaces, free convection',when:'8 to 19 February',
   days:'Mon 8 Feb: Lecture 4, part 1 (08:00) and HC4 (10:00). Wed 17 Feb: Lecture 4, part 2 (10:00) and CE3 (13:15).',
   items:[
+   slides(4),
    learn(4,'nine'),
    {k:'Quiz and report',t:'Lecture 4, part 1: Heat exchangers and radiation between surfaces',page:'lec4-1',href:'../lec4-1/',note:'The first of the two PDFs of lecture report 4 (4 points for both). Hand in both on Canvas by Friday 19 February, 13:30.'},
    {k:'Quiz and report',t:'Lecture 4, part 2: Free convection',page:'lec4-2',href:'../lec4-2/',note:'The second PDF of lecture report 4.'},
    {k:'Practise',t:'HC4: Tube bank, oil cooler and window, step by step',page:'hc4',href:'../hc4/',note:'The steps of HC4 with other numbers. Your group hands in HC4 on Canvas by Tuesday 16 February, 23:30 (5 points).'},
    {k:'Before you simulate',t:'CE3: air in a closed box',page:'ce3',href:'ce3.html',note:'Ten questions before the session on Wednesday 17 February.'+V},
+   manual(3,'a','free convection in an enclosure'),
    theory(4,'Twelve'),probs(4,'Twelve')],
   later:'CE3 (7 points) is due on Wednesday 24 February, 23:30.'},
- {id:'s5',t:'Section 5: Radiation',when:'1 to 5 March',
+ {id:'s5',cv:[['HC5', 'pages/hc5-radiation-part-of-lecture-report-5']],t:'Section 5: Radiation',when:'1 to 5 March',
   days:'Mon 1 Mar: Lecture 5 (08:00) and HC5 (10:00). Wed 3 Mar: course summary (10:00), then the final project.',
   items:[
+   slides(5,', and the course summary'),
    learn(5,'eight'),
    {k:'Quiz and report',t:'Lecture 5: Radiation',page:'lec5',href:'../lec5/',note:R+'lecture report 5 (4 points), with questions 1 and 2 of HC5.'+C+'Friday 5 March, 13:30.'},
    {k:'Practise',t:'HC5: Solar collector, radiation shield and oven',page:'hc5',href:'hc5.html',note:'Three problems like HC5, with new numbers each time. The page checks every answer.'+V},
    theory(5,'Eight'),probs(5,'Nine')]},
- {id:'s6',t:'Final project: two tube banks',when:'Lab on 22, 23 or 24 February. Report by Friday 12 March, 23:30',
+ {id:'s6',cv:[['Overview', 'pages/final-project-overview'], ['Laboratory work', 'pages/final-project-laboratory-work'], ['Computer work', 'pages/final-project-computer-work'], ['Hand calculation', 'pages/final-project-hand-calculation'], ['Written report (hand in)', 'assignments/148628']],t:'Final project: two tube banks',when:'Lab on 22, 23 or 24 February. Report by Friday 12 March, 23:30',
   items:[{k:'Before the project',t:'Lab, simulation and hand calculation',page:'project',href:'project.html',note:'Twelve questions with another rod and another tube bank. Do the first four before your lab.'+V}],
   later:'Lab, simulation and hand calculation (20 points). The texts are in Canvas. You must take part in the lab in person.'},
- {id:'s7',t:'Written examination',when:'Monday 15 March, afternoon',
+ {id:'s7',cv:[['Exam introduction', 'pages/exam-introduction'], ['Question library', 'pages/question-library']],t:'Written examination',when:'Monday 15 March, afternoon',
   items:[{k:'Exam training',t:'Derivations, step by step',page:'derive',href:'derive.html',note:'Seven derivations that the exams ask for: you choose the next step, and a wrong choice tells you why.'+V},
    {k:'Exam training',t:'Problems with new numbers, Lectures 1 to 4',page:'probs',href:'probs.html',note:'Seven problems of the kinds that the exam uses. New numbers each time, and the page checks every answer.'+V},
    {k:'Exam training',t:'Am I ready for the exam?',page:'ready',href:'ready.html',note:'A small test from the whole question library: five theory questions and three problems. You check yourself.'+V}],
@@ -104,14 +114,14 @@ const COURSE=[
 ];
 const every=COURSE.flatMap(s=>s.items),items=every.filter(x=>!x.tool);
 function render(){
-  const st=new Map(every.map(x=>[x,progress(x.page)])),done=items.filter(x=>st.get(x).state===2).length,next=items.find(x=>st.get(x).state<2);
+  const st=new Map(every.map(x=>[x,x.ext?{state:0,label:'In Canvas'}:progress(x.page)])),done=items.filter(x=>st.get(x).state===2).length,next=items.find(x=>st.get(x).state<2);
   $('#now').innerHTML=next?`<p><b>${done} of ${items.length} parts done.</b> ${st.get(next).state?'Go on with':'Next'}: ${esc(next.t)}.<span class="meter" role="img" aria-label="${done} of ${items.length} parts done"><i style="width:${100*done/items.length}%"></i></span></p><a class="btn go" href="${next.href}">${st.get(next).state?'Go on':'Start'}</a>`
     :`<p><b>All ${items.length} parts are done.</b> Good work. Take one more test under “Am I ready for the exam?”.</p>`;
   const open=new Set($$('details.sec[open]').map(d=>d.id)),first=!$('details.sec');
   $('#map').innerHTML=COURSE.map(s=>{
     const its=s.items.filter(x=>!x.tool),n=its.filter(x=>st.get(x).state===2).length,isOpen=first?(next?s.items.includes(next):s.id==='s1'):open.has(s.id);
     return `<details class="sec" id="${s.id}"${isOpen?' open':''}><summary><h2>${esc(s.t)}</h2><span class="when">${esc(s.when)}</span><span class="cnt">${its.length?`${n} of ${its.length}`:''}</span></summary>
-    ${s.days?`<p class="days">${esc(s.days)}</p>`:''}<ul class="items">${s.items.map(x=>{const p=st.get(x);return `<li><a class="row" href="${x.href}"><span class="kind">${esc(x.k)}</span><span class="ttl">${esc(x.t)}</span><span class="note">${esc(x.note)}</span><span class="st ${p.state===2?'done':p.state?'part':''}">${p.state===2?CHECK+' ':''}${esc(p.label)}</span></a></li>`}).join('')}${s.later?`<li class="none">${esc(s.later)}</li>`:''}</ul></details>`}).join('');
+    ${s.days?`<p class="days">${esc(s.days)}</p>`:''}<ul class="items">${s.items.map(x=>{const p=st.get(x);return `<li><a class="row" href="${x.href}"${x.ext?' target="_blank" rel="noopener"':''}><span class="kind">${esc(x.k)}</span><span class="ttl">${esc(x.t)}</span><span class="note">${esc(x.note)}</span><span class="st ${p.state===2?'done':p.state?'part':''}">${p.state===2?CHECK+' ':''}${esc(p.label)}</span></a></li>`}).join('')}${s.later?`<li class="none">${esc(s.later)}</li>`:''}${s.cv?`<li class="none cv">${s.id==='s0'||s.id==='s7'?'In Canvas':'The tasks in Canvas'}: ${s.cv.map(([a,b])=>`<a href="${CV+b}" target="_blank" rel="noopener">${esc(a)}</a>`).join(' · ')}</li>`:''}</ul></details>`}).join('');
 }
 $('#warn').innerHTML=noSave();
 render();
