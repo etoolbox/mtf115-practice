@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MTF115 Learn: Lecture 1 (pilot)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="darkreader-lock">
+<meta name="theme-color" content="#f9d46c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header><div class="in">
+  <a class="back" href="./">← All parts of the course</a>
+  <h1>Learn: Lecture 1 <span class="pilot">PILOT</span></h1>
+  <p>Heat transfer modes, fins and thermal resistance, in eight short texts. They answer the same questions as “Theory highlights (Lect 1)” in Canvas. <span class="free">Voluntary, no points</span></p>
+  <p class="small">Read more in the course book: Sections 1.2, 1.3, 3.1, 3.6 and 5.2. <span id="cnt"></span></p>
+</div></header>
+<main><div class="in">
+  <div id="warn"></div>
+  <div class="short"><h2>In short</h2><ul>
+    <li>Heat goes from warm to cold in three ways: conduction, convection and radiation.</li>
+    <li>If the temperature of a body does not change, then heat in = heat out.</li>
+    <li>Heat flow is like electric current. The largest resistance decides how much heat goes through.</li>
+    <li>A fin makes the cooled area larger. It works well if it conducts heat easily.</li>
+    <li>The Biot number tells if a 1D calculation is good enough.</li>
+  </ul></div>
+  <div id="topics"></div>
+  <div class="sum" id="end"></div>
+</div></main>
+<script src="app.js"></script>
+<script>
+const NAME='learn1';
+let S=store.get(NAME,{read:{}});if(!S.read||typeof S.read!=='object')S={read:{}};
+const save=()=>store.set(NAME,S);
+const SIG=5.67e-8;
+/* ---------- the pictures (own drawings) ---------- */
+const res=(x1,x2,y)=>{const a=x1+(x2-x1)*.28,b=x2-(x2-x1)*.28,n=6,s=(b-a)/n;let d=`M${x1},${y}L${f1(a)},${y}`;for(let i=0;i<n;i++)d+=`L${f1(a+s*(i+.5))},${y+(i%2?6:-6)}`;return `<path d="${d}L${f1(b)},${y}L${x2},${y}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`};
+const FIG={
+  modes:()=>svg(380,150,`<defs><linearGradient id="gm"><stop offset="0" stop-color="var(--red)"/><stop offset="1" stop-color="var(--cold)"/></linearGradient></defs>
+    <rect x="12" y="44" width="100" height="40" rx="4" fill="url(#gm)" stroke="var(--ink)" stroke-width="2"/>${arr(30,64,96,64,'var(--ink)')}
+    <text x="14" y="36" class="s">warm</text><text x="110" y="36" text-anchor="end" class="s">cold</text>
+    <text x="62" y="112" text-anchor="middle">Conduction</text><text x="62" y="130" text-anchor="middle" class="s">inside a body</text>
+    <rect x="140" y="80" width="100" height="12" rx="3" fill="var(--warm)" stroke="var(--red)" stroke-width="2"/>
+    ${arr(142,58,238,58,'var(--pen)')}${arr(142,36,238,36,'var(--pen)')}${arr(165,76,165,66,'var(--red)',2)}${arr(190,76,190,66,'var(--red)',2)}${arr(215,76,215,66,'var(--red)',2)}
+    <text x="190" y="26" text-anchor="middle" class="s">moving fluid</text>
+    <text x="190" y="112" text-anchor="middle">Convection</text><text x="190" y="130" text-anchor="middle" class="s">surface to fluid</text>
+    <rect x="268" y="80" width="100" height="12" rx="3" fill="var(--warm)" stroke="var(--red)" stroke-width="2"/><rect x="268" y="14" width="100" height="8" rx="3" fill="var(--cold)" stroke="var(--soft)" stroke-width="1.5"/>
+    ${wavy(292,76,292,28)}${wavy(318,76,318,28)}${wavy(344,76,344,28)}
+    <text x="318" y="112" text-anchor="middle">Radiation</text><text x="318" y="130" text-anchor="middle" class="s">also through vacuum</text>`,
+    'Three small drawings: conduction inside a body from warm to cold, convection from a surface to a moving fluid, and radiation from a warm surface to a colder one.'),
+  balance:()=>svg(380,170,`<rect x="16" y="14" width="150" height="142" fill="var(--metal)"/><path d="M166,14V156" stroke="var(--ink)" stroke-width="3.5"/>
+    <text x="24" y="34" class="s">warm wall</text><text x="372" y="34" text-anchor="end" class="s">colder air and surroundings</text>
+    ${arr(52,90,160,90,'var(--ink)',3)}<text x="100" y="80" text-anchor="middle">conduction</text>
+    ${arr(172,70,270,50,'var(--pen)',3)}<text x="278" y="52">convection</text>
+    ${wavy(172,112,270,128)}<text x="278" y="134" class="r">radiation</text>
+    <text x="166" y="170" text-anchor="middle" class="t">the surface: heat in = heat out</text>`,
+    'The surface of a warm wall. One arrow comes to the surface by conduction through the wall. Two arrows leave it: convection to the air and radiation to the surroundings.'),
+  hr:(Ts=350)=>{const hr=e=>e*SIG*(Ts+300)*(Ts*Ts+300*300),X=h=>150+h*3.6,a=hr(.9),b=hr(.05);
+    return svg(380,150,`<path d="M${X(5)},20V118" stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="4 4"/><path d="M${X(50)},20V118" stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="${X(5)}" y="14" text-anchor="middle" class="s">calm air, h ≈ 5</text><text x="${X(50)}" y="14" text-anchor="middle" class="s">fan, h ≈ 50</text>
+    <text x="8" y="50">Painted</text><text x="8" y="67" class="s">ε = 0.9</text><rect x="150" y="38" width="${f1(a*3.6)}" height="26" rx="3" fill="var(--red)"/><text x="${f1(X(a)+8)}" y="57">${a.toFixed(1)}</text>
+    <text x="8" y="96">Polished metal</text><text x="8" y="113" class="s">ε = 0.05</text><rect x="150" y="84" width="${f1(Math.max(1.5,b*3.6))}" height="26" rx="3" fill="var(--red)"/><text x="${f1(X(5)+8)}" y="103">${b.toFixed(1)}</text>
+    <path d="M150,20V118" stroke="var(--ink)" stroke-width="2"/><text x="150" y="140" class="s">h and hᵣ in W/(m² K)</text>`,
+    `Bars for the radiation coefficient at a surface temperature of ${Ts} kelvin: ${a.toFixed(1)} for a painted surface and ${b.toFixed(1)} for polished metal, compared with 5 for calm air and 50 for a fan.`)},
+  resist:()=>svg(380,200,`<rect x="14" y="14" width="106" height="96" fill="var(--warm)" opacity=".55"/><rect x="260" y="14" width="106" height="96" fill="var(--cold)"/>
+    <rect x="120" y="14" width="70" height="96" fill="var(--metal)" stroke="var(--ink)" stroke-width="2"/><rect x="190" y="14" width="70" height="96" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
+    <text x="155" y="104" text-anchor="middle" class="s">A</text><text x="225" y="104" text-anchor="middle" class="s">B</text><text x="20" y="104" class="s">warm air</text><text x="360" y="104" text-anchor="end" class="s">cold air</text>
+    <path d="M18,28H84Q112,28 120,38L190,46L260,88Q268,96 296,96H362" fill="none" stroke="var(--red)" stroke-width="3" stroke-linejoin="round"/>
+    <text x="22" y="44" class="r">T</text>
+    ${res(40,120,160)}${res(120,190,160)}${res(190,260,160)}${res(260,340,160)}
+    ${[40,120,190,260,340].map(x=>`<circle cx="${x}" cy="160" r="4" fill="var(--ink)"/>`).join('')}
+    <path d="M120,110V152M190,110V152M260,110V152" stroke="var(--soft)" stroke-width="1.2" stroke-dasharray="3 4"/>
+    <text x="80" y="188" text-anchor="middle">1/(h₁A)</text><text x="155" y="188" text-anchor="middle">L/(kA)</text><text x="225" y="188" text-anchor="middle">L/(kA)</text><text x="300" y="188" text-anchor="middle">1/(h₂A)</text>
+    <text x="40" y="146" text-anchor="middle" class="s">T, inside</text><text x="340" y="146" text-anchor="middle" class="s">T, outside</text>`,
+    'A wall with two layers between warm and cold air. The temperature falls a little in the air on each side and in layer A, and most in layer B. Below the wall, four resistances in a row: convection inside, layer A, layer B, convection outside.'),
+  fin:(mL=1)=>{const x0=46,x1=350,yT=104,yB=186,th=u=>Math.cosh(mL*(1-u))/Math.cosh(mL),n=24;let d='';
+    for(let i=0;i<=60;i++){const u=i/60;d+=`${i?'L':'M'}${f1(x0+u*(x1-x0))},${f1(yB-th(u)*(yB-yT))}`}
+    return svg(380,214,`<rect x="14" y="10" width="32" height="64" fill="var(--red)"/><text x="30" y="90" text-anchor="middle" class="s">wall</text>
+    <rect x="${x0}" y="30" width="${x1-x0}" height="24" fill="var(--cold)"/>${[...Array(n)].map((_,i)=>`<rect x="${f1(x0+i*(x1-x0)/n)}" y="30" width="${f1((x1-x0)/n+.6)}" height="24" fill="var(--red)" opacity="${(th((i+.5)/n)).toFixed(2)}"/>`).join('')}
+    <rect x="${x0}" y="30" width="${x1-x0}" height="24" fill="none" stroke="var(--ink)" stroke-width="2"/>
+    ${[0,1,2,3,4].map(i=>arr(80+i*60,26,80+i*60,10,'var(--pen)',2)).join('')}<text x="372" y="22" text-anchor="end" class="s">air</text>
+    <path d="M${x0},${yT-8}V${yB}H${x1+8}" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M${x0},${yT}H${x1}" stroke="var(--soft)" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <path d="${d}" fill="none" stroke="var(--red)" stroke-width="3"/><circle cx="${x1}" cy="${f1(yB-th(1)*(yB-yT))}" r="4.5" fill="var(--red)"/>
+    <text x="${x0-6}" y="${yT+5}" text-anchor="end">T<tspan dy="4" font-size="11">b</tspan></text><text x="${x0-6}" y="${yB+4}" text-anchor="end">T<tspan dy="4" font-size="11">∞</tspan></text>
+    <text x="${x0}" y="${yB+18}" class="s">at the wall</text><text x="${x1}" y="${yB+18}" text-anchor="end" class="s">end of the fin</text>`,
+    `A fin on a warm wall, and the temperature along it for mL = ${mL.toFixed(1)}. At the end of the fin, ${Math.round(100*th(1))} per cent of the temperature difference at the wall is left.`)},
+  eta:()=>{const X=m=>50+m*75,Y=e=>150-e*120;let d='';for(let i=1;i<=80;i++){const m=i/20;d+=`${i>1?'L':'M'}${f1(X(m))},${f1(Y(Math.tanh(m)/m))}`}
+    const m0=Math.sqrt(2*FIN.h/(FIN.k*FIN.H))*FIN.L,e0=Math.tanh(m0)/m0;
+    return svg(380,190,`<path d="M50,22V150H356" fill="none" stroke="var(--ink)" stroke-width="2"/>${[1,2,3,4].map(m=>`<path d="M${X(m)},150v5" stroke="var(--ink)" stroke-width="2"/><text x="${X(m)}" y="170" text-anchor="middle" class="s">${m}</text>`).join('')}
+    ${[.5,1].map(e=>`<path d="M45,${Y(e)}h5" stroke="var(--ink)" stroke-width="2"/><text x="40" y="${Y(e)+5}" text-anchor="end" class="s">${e}</text>`).join('')}<text x="40" y="155" text-anchor="end" class="s">0</text>
+    <path d="M50,${Y(1)}H356" stroke="var(--soft)" stroke-width="1.2" stroke-dasharray="4 4"/><path d="M50,${Y(1)}L${f1(X(.05))},${f1(Y(1))}${d.replace('M','L')}" fill="none" stroke="var(--red)" stroke-width="3"/>
+    <circle cx="${f1(X(m0))}" cy="${f1(Y(e0))}" r="5" fill="var(--ok)"/><text x="${f1(X(m0)+10)}" y="${f1(Y(e0)-8)}" class="t">a steel fin with mL = ${m0.toFixed(1)}: ${e0.toFixed(2)}</text>
+    <text x="356" y="186" text-anchor="end" class="s">mL</text><text x="56" y="18">efficiency η</text>`,
+    `The efficiency of a fin with an insulated end falls from 1 at mL = 0 to about 0.25 at mL = 4. A steel fin with mL = ${m0.toFixed(1)} has ${e0.toFixed(2)}.`)},
+  biot:()=>{const fin=(x,bulge,lab,sub)=>`<rect x="${x-16}" y="30" width="16" height="70" fill="var(--red)"/><rect x="${x}" y="44" width="150" height="42" fill="var(--warm)" opacity=".7"/><rect x="${x}" y="44" width="150" height="42" fill="none" stroke="var(--ink)" stroke-width="2"/>
+      ${[1,2,3,4,5].map(i=>{const xx=x+i*24;return `<path d="M${xx},44Q${xx+bulge*2},65 ${xx},86" fill="none" stroke="var(--red)" stroke-width="2"/>`}).join('')}
+      <text x="${x+75}" y="24" text-anchor="middle">${lab}</text><text x="${x+75}" y="108" text-anchor="middle" class="s">${sub}</text>`;
+    return svg(380,138,fin(26,0,'Bi much smaller than 0.1','one temperature across: 1D')+fin(220,13,'Bi larger than 0.1','warmer in the middle: 2D')+`<text x="190" y="132" text-anchor="middle" class="s">The red lines join points with the same temperature.</text>`,
+    'Two fins with lines of equal temperature. With a small Biot number the lines are straight across the fin. With a large Biot number they are curved, and the middle is warmer than the surface.')},
+  pieces:(N=2)=>{const F={...FIN,L:.24},x0=46,x1=352,yT=26,yB=176,X=x=>x0+x/F.L*(x1-x0),Y=T=>yB-(T-F.Ta)/(F.Tb-F.Ta)*(yB-yT),Tn=finPieces(F,N);let e='',p='';
+    for(let i=0;i<=80;i++){const x=F.L*i/80;e+=`${i?'L':'M'}${f1(X(x))},${f1(Y(finExact(F,x)))}`}
+    Tn.forEach((t,i)=>p+=`${i?'L':'M'}${f1(X(F.L*i/N))},${f1(Y(t))}`);
+    return svg(380,206,`<path d="M${x0},${yT-10}V${yB}H${x1+8}" fill="none" stroke="var(--ink)" stroke-width="2"/>
+    <path d="${e}" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="6 5"/><path d="${p}" fill="none" stroke="var(--pen)" stroke-width="2.5" stroke-linejoin="round"/>
+    ${Tn.map((t,i)=>N<=16?`<circle cx="${f1(X(F.L*i/N))}" cy="${f1(Y(t))}" r="${N>8?3:4.5}" fill="var(--pen)"/>`:'').join('')}
+    <text x="${x0-6}" y="${yT+5}" text-anchor="end">T<tspan dy="4" font-size="11">b</tspan></text><text x="${x0-6}" y="${yB+4}" text-anchor="end">T<tspan dy="4" font-size="11">∞</tspan></text>
+    <text x="${x0}" y="${yB+18}" class="s">at the wall</text><text x="${x1}" y="${yB+18}" text-anchor="end" class="s">end of the fin</text>
+    <path d="M190,36h26" stroke="var(--pen)" stroke-width="2.5"/><circle cx="203" cy="36" r="4" fill="var(--pen)"/><text x="222" y="41">${N} pieces</text>
+    <path d="M190,58h26" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="6 5"/><text x="222" y="63">exact solution</text>`,
+    `The temperature along a long fin, calculated with ${N} pieces and with the exact solution.`)}
+};
+const CAP={
+  hr:Ts=>{const hr=e=>e*SIG*(Ts+300)*(Ts*Ts+300*300);return `Surface at ${Ts} K, surroundings at 300 K. Painted: h<sub>r</sub> = ${hr(.9).toFixed(1)} W/(m² K). Polished: ${hr(.05).toFixed(1)} W/(m² K).`},
+  fin:mL=>`mL = ${mL.toFixed(1)}: at the end of the fin, ${Math.round(100/Math.cosh(mL))} % of the temperature difference at the wall is left. Efficiency η<sub>f</sub> = ${(Math.tanh(mL)/mL).toFixed(2)}.`,
+  pieces:N=>{const F={...FIN,L:.24},a=finPieces(F,N)[N],b=finExact(F,F.L);return `${N} pieces give ${a.toFixed(1)} K at the end of the fin. The exact value is ${b.toFixed(1)} K. Difference: ${Math.abs(+a.toFixed(1)-b.toFixed(1)).toFixed(1)} K.`}
+};
+/* ---------- the eight texts (the same questions as in "Theory highlights", Lecture 1) ---------- */
+const TOPICS=[
+ {q:'What are the three modes of heat transfer, and how do you calculate them?',quiz:'the satellite',fig:'modes',
+  h:`<div class="scroll"><table class="t stack"><tr><th>Mode</th><th>How the heat moves</th><th>Heat flux in W/m²</th></tr>
+   <tr><td>Conduction</td><td>Particles pass energy on to their neighbours</td><td>$q'' = -k \\frac{\\t{d}T}{\\t{d}x}$</td></tr>
+   <tr><td>Convection</td><td>A moving fluid takes heat from a surface</td><td>$q'' = h (T_s - T_\\infty)$</td></tr>
+   <tr><td>Radiation</td><td>Electromagnetic waves, also through vacuum</td><td>$q'' = \\eps\\sigma (T_s^4 - T_{\\t{sur}}^4)$</td></tr></table></div>
+   <p>$k$ is a property of the material. $h$ is not a property. It depends on the flow, the shape and the fluid. In the radiation law the temperatures must be in kelvin. The heat is $q = q'' A$, in W.</p>`,
+  used:'HC1 question 1. Question library: theory 1.1 and 1.3.'},
+ {q:'How do you write an energy balance?',quiz:'the window in winter',fig:'balance',
+  h:`<p>Choose a body or a surface, and draw one arrow for each heat flow:</p><p class="words">heat in + heat made − heat out = heat stored</p>
+   <p>If the temperature does not change with time, nothing is stored. A surface has no volume, so it can never store heat. Example, the outside of a warm wall:</p>$$q''_{\\t{conduction}} = q''_{\\t{convection}} + q''_{\\t{radiation}}$$`,
+  used:'HC1 question 3, HC2 question 1. Question library: theory 1.13, problems 1.7 and 1.8.'},
+ {q:'How can you compare radiation with convection?',quiz:'the radiator',fig:'hr',sl:{l:'Surface temperature',min:300,max:700,step:10,v:350,u:' K'},
+  h:`<p>Write the radiation in the same way as Newton's law:</p>$$q'' = h_r (T_s - T_{\\t{sur}})$$$$h_r = \\eps\\sigma (T_s + T_{\\t{sur}})(T_s^2 + T_{\\t{sur}}^2)$$
+   <p>If $h_r$ is much smaller than $h$, leave out the radiation. This is often right for polished metal. For a painted surface in calm air they are about the same size. If the air and the surroundings have the same temperature, add them: $q'' = (h + h_r)(T_s - T_\\infty)$.</p>`,
+  used:'HC1 question 1, HC2 question 1. Question library: theory 1.14, problems 1.7 and 1.8.'},
+ {q:'What is a thermal resistance?',quiz:'the thicker glass',fig:'resist',
+  h:`<p>The temperature difference is like a voltage and the heat is like a current, so $q = \\Delta T / R$.</p>
+   <div class="scroll"><table class="t"><tr><th>A layer</th><th>Convection</th><th>Radiation</th></tr><tr><td>$R = \\frac{L}{kA}$</td><td>$R = \\frac{1}{hA}$</td><td>$R = \\frac{1}{h_r A}$</td></tr></table></div>
+   <p>In series (one after the other), add the resistances. In parallel (side by side), add $1/R$. For a wall between two fluids, $q = UA \\Delta T$, and $1/(UA)$ is the sum of all resistances.</p>
+   <p>The largest resistance has the largest temperature difference. Change this one first.</p>`,
+  used:'HC4 questions 2 and 3. Question library: theory 1.2 and 1.15, problems 1.6, 1.12, 1.18 and 1.19.'},
+ {q:'How do you find the equation for a fin?',quiz:'the curve becomes flatter',fig:'fin',sl:{l:'mL',min:.2,max:4,step:.1,v:1,u:''},
+  h:`<p>Take a thin slice $\\t{d}x$ of the fin. Heat comes in by conduction, and it goes out by conduction and by convection from the sides:</p>$$q_x = q_{x+\\t{d}x} + hP \\t{d}x (T - T_\\infty)$$
+   <p>Put in $q_x = -kA_c \\t{d}T/\\t{d}x$ and $q_{x+\\t{d}x} = q_x + (\\t{d}q_x/\\t{d}x) \\t{d}x$. With $\\theta = T - T_\\infty$:</p>$$\\frac{\\t{d}^2\\theta}{\\t{d}x^2} = m^2 \\theta, \\quad m = \\sqrt{\\frac{hP}{kA_c}}$$
+   <p>$P$ is the perimeter of the cross-section and $A_c$ its area. For a fin with an insulated end:</p>$$\\frac{\\theta(x)}{\\theta_b} = \\frac{\\cosh[m(L-x)]}{\\cosh(mL)}$$$$q_f = \\sqrt{hPkA_c} \\theta_b \\tanh(mL)$$
+   <p>$\\theta_b$ is the value at the wall. Small $mL$: the whole fin is almost as warm as the wall. Large $mL$: the outer part has the temperature of the air and does not help. Move the slider and look.</p>`,
+  used:'HC1 question 3, CE1 part A. Question library: theory 1.16, problem 1.9.'},
+ {q:'When is a fin good?',quiz:'a longer fin',fig:'eta',
+  h:`<p>Two numbers tell this:</p>$$\\t{effectiveness: } \\eps_f = \\frac{q_f}{hA_c\\theta_b}$$$$\\t{efficiency: } \\eta_f = \\frac{q_f}{hA_f\\theta_b}$$
+   <p>$\\eps_f$ compares the heat with and without the fin. It should be larger than about 2. $\\eta_f$ compares the real fin with a fin that has the wall temperature everywhere ($A_f$ is the whole cooled area). It is always below 1.</p>
+   <p>Fins help most when $h$ is low, and they should be thin and have a high $k$.</p>`,
+  used:'HC1 questions 1 and 3. Question library: theory 1.4 and 1.17, problem 3.23.'},
+ {q:'When is a 1D calculation good enough for a fin?',quiz:'look across the fin',fig:'biot',
+  h:`<p>When the temperature is almost the same across the fin. The Biot number compares the resistance inside the fin with the resistance to the air:</p>$$\\t{Bi} = \\frac{h (H/2)}{k}$$
+   <p>$H$ is the height of the fin. If Bi is smaller than 0.1, 1D is good enough. If not, the middle is clearly warmer than the surface, and you need 2D.</p>`,
+  used:'HC1 question 2, CE1 questions A1 and A5. Question library: theory 1.5.'},
+ {q:'What is the difference between a hand calculation and a computer program?',quiz:'more pieces',fig:'pieces',sl:{l:'Pieces',list:[2,4,8,16,32],v:2,u:''},
+  h:`<p>Both use the same energy balance for each piece. By hand you use a few pieces, and a program uses many. With more and smaller pieces the result comes closer to the exact solution.</p>
+   <p>STAR-CCM+ also divides the fin across its height. So it does not need the idea that the temperature is the same across the fin.</p>
+   <p class="small soft">The picture shows a long steel fin (240 mm), so that you can see the difference.</p>`,
+  used:'HC1 question 3, CE1 questions A2 to A5. Question library: theory 1.11, problem 1.10.'}
+];
+const val=t=>t.sl?(t.sl.list?t.sl.list[t.cur??t.sl.list.indexOf(t.sl.v)]:t.cur??t.sl.v):undefined;
+function figHtml(t,i){
+  const v=val(t),cap=CAP[t.fig]?.(v)||'';
+  const sl=t.sl?`<div class="sl"><label for="sl${i}">${t.sl.l}${t.sl.list?'':` = <span id="sv${i}">${(+v).toFixed(t.sl.step<1?1:0)}</span>${t.sl.u}`}</label><input type="range" id="sl${i}" ${t.sl.list?`min="0" max="${t.sl.list.length-1}" step="1" value="${t.sl.list.indexOf(v)}" aria-valuetext="${v} pieces"`:`min="${t.sl.min}" max="${t.sl.max}" step="${t.sl.step}" value="${v}"`}></div>`:'';
+  return `<figure><div id="fg${i}">${FIG[t.fig](v)}</div>${sl}${cap?`<figcaption id="fc${i}" aria-live="polite">${cap}</figcaption>`:''}</figure>`;
+}
+function count(){const n=TOPICS.filter((_,i)=>S.read[i+1]).length;$('#cnt').textContent=`Read: ${n} of ${TOPICS.length}.`;
+  $('#end').innerHTML=n===TOPICS.length?`<h2>You have read all eight texts</h2><p>Now test yourself: the quiz for Lecture 1 has one question for each text, and it makes your lecture report.</p><div class="row"><a class="btn go" href="../lec1/">Open the Lecture 1 quiz</a><a class="btn" href="./">All parts of the course</a></div>`
+   :`<h2>${TOPICS.length-n} ${TOPICS.length-n===1?'text is':'texts are'} left</h2><p>Tick “I understand this” under each text. When you are ready, the quiz for Lecture 1 has one question for each text.</p><div class="row"><a class="btn" href="../lec1/">Open the Lecture 1 quiz</a><a class="btn" href="./">All parts of the course</a></div>`}
+$('#warn').innerHTML=noSave();
+$('#topics').innerHTML=TOPICS.map((t,i)=>`<section class="topic${S.read[i+1]?' read':''}" id="t${i+1}"><p class="n">Text ${i+1} of ${TOPICS.length}</p><h2>${esc(t.q)}</h2>
+  <div class="two"><div class="txt">${T(t.h)}</div><div>${figHtml(t,i)}</div></div>
+  <p class="used">Used in: ${esc(t.used)}</p>
+  <div class="act"><button class="tick" data-i="${i+1}" aria-pressed="${S.read[i+1]?'true':'false'}">${S.read[i+1]?CHECK+' ':''}I understand this</button><a class="btn" href="../lec1/">Quiz: “Theory”, question ${i+1} (${esc(t.quiz)})</a></div></section>`).join('');
+TOPICS.forEach((t,i)=>{const s=$('#sl'+i);if(!s)return;s.oninput=()=>{t.cur=t.sl.list?+s.value:+s.value;const v=val(t);if(t.sl.list)s.setAttribute('aria-valuetext',v+' pieces');else $('#sv'+i).textContent=v.toFixed(t.sl.step<1?1:0);$('#fg'+i).innerHTML=FIG[t.fig](v);const c=$('#fc'+i);if(c)c.innerHTML=CAP[t.fig](v)}});
+$('#topics').onclick=e=>{const b=e.target.closest('.tick');if(!b)return;const i=b.dataset.i,on=!S.read[i];if(on)S.read[i]=1;else delete S.read[i];save();
+  b.setAttribute('aria-pressed',on);b.innerHTML=(on?CHECK+' ':'')+'I understand this';b.closest('.topic').classList.toggle('read',on);count()};
+count();fit();
+offline();
+</script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MTF115 Exam training: Lecture 1 (pilot)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="darkreader-lock">
+<meta name="theme-color" content="#f9d46c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="tabbed"><div class="in">
+  <a class="back" href="./">← All parts of the course</a>
+  <h1>Exam training: Lecture 1 <span class="pilot">PILOT</span></h1>
+  <p>The exam has two parts, and so has this page. The questions come from the question library in Canvas. <span class="free">Voluntary, no points</span></p>
+  <div class="tabs" role="tablist"><button role="tab" id="tab0" aria-selected="true">Part I: Theory<span id="c0"></span></button><button role="tab" id="tab1" aria-selected="false">Part II: A problem<span id="c1"></span></button></div>
+</div></header>
+<main><div class="in">
+  <div id="warn"></div>
+  <div id="view"></div>
+</div></main>
+<script src="app.js"></script>
+<script>
+/* ================= Part I: theory questions of Lecture 1 (question library, Part I) =================
+   k: the key points. A text that starts with "#" is the heading of a part of the question. */
+const TQ=[
+ {n:'1.1',t:'Coffee cup',q:'A cup of hot coffee stands on a table in a cool room. Which heat transfer modes do you find',p:['between the coffee and the inside of the cup,','through the wall of the cup,','between the outside of the cup and the room?'],after:'Write the law for each mode. Explain all symbols and give their units.',
+  k:['#Part 1','Convection: the coffee is a fluid that touches a wall.','Newton\'s law of cooling, $q\'\' = h (T_{\\t{coffee}} - T_{\\t{wall}})$, with $q\'\'$ in W/m² and $h$ in W/(m² K).',
+     '#Part 2','Conduction: the wall of the cup is a solid.','Fourier\'s law, $q\'\' = -k \\frac{\\t{d}T}{\\t{d}x}$, with $k$ in W/(m K) and $x$ in m.',
+     '#Part 3','Convection and radiation at the same time: the outside touches the air, and it also sees the walls of the room.','$q\'\'_{\\t{rad}} = \\eps\\sigma (T_s^4 - T_{\\t{sur}}^4)$, with $\\sigma$ = 5.67·10⁻⁸ W/(m² K⁴). The emissivity $\\eps$ has no unit.','In the radiation law the temperatures must be in K.']},
+ {n:'1.2',t:'Wall with two layers',q:'',p:['Write Fourier\'s law in one dimension. Why does it have a minus sign?','A wall has one layer of wood, $k$ = 0.15 W/(m K), and one layer of concrete, $k$ = 1.4 W/(m K). The layers are equally thick. It is warm on the wood side and cold on the concrete side, and nothing changes with time. Draw the temperature through the wall.','In which layer is the slope steeper, and how many times? Explain with Fourier\'s law.'],fig:'layers',
+  k:['#Part 1','$q\'\' = -k \\frac{\\t{d}T}{\\t{d}x}$','Heat goes towards the lower temperature. There $\\t{d}T/\\t{d}x$ is negative, so the minus sign makes $q\'\'$ positive.',
+     '#Part 2','No heat is made or stored in the wall, so $q\'\'$ is the same everywhere.','Two straight lines that meet at the border between the layers (see the picture).',
+     '#Part 3','The slope is steeper in the wood, the layer with the low $k$.','The same heat flux goes through both layers, so the slopes are as $k_{\\t{concrete}} / k_{\\t{wood}}$ = 1.4 / 0.15: about 9 times.']},
+ {n:'1.3',t:'Two benches in winter',q:'A metal bench and a wooden bench have been outside for a whole night at −5 °C.',p:['Which bench has the lower temperature?','Why does the metal bench feel colder when you sit down?'],
+  k:['#Part 1','None. After a whole night, both have the temperature of the air, −5 °C.',
+     '#Part 2','We do not feel the temperature of the bench. We feel the temperature of our skin.','Metal conducts the heat away from the skin much faster (it has a much larger $k\\rho c$). So the skin gets a temperature close to the metal.','Wood has a small $k\\rho c$. The surface where skin and wood meet stays closer to the temperature of the skin.']},
+ {n:'1.4',t:'How to improve a fin',q:'Write what fin effectiveness and fin efficiency mean. How does each of them change if you increase',p:['the thermal conductivity $k$,','the heat transfer coefficient $h$,','the length $L$,','the thickness $H$?'],after:'Explain your answers with formulas.',
+  k:['#What the two numbers mean','Effectiveness $\\eps_f$: the heat with the fin, divided by the heat from the same wall without the fin.','Efficiency $\\eta_f$: the heat from the real fin, divided by the heat from a fin that has the wall temperature everywhere.','Formulas for a wide fin with an insulated end: $m = \\sqrt{\\frac{2h}{kH}}$, $\\eps_f = \\sqrt{\\frac{2k}{hH}} \\tanh(mL)$ and $\\eta_f = \\frac{\\tanh(mL)}{mL}$.',
+     '#Parts 1 to 4','Higher $k$: both numbers rise. The heat goes further out into the fin.','Higher $h$: both numbers fall. The outer part of the fin gets cold, and the wall without a fin also gives off more heat.','Longer $L$: the effectiveness rises up to a limit ($mL$ about 2 to 3), and the efficiency falls.','Thicker $H$: the efficiency rises, but the effectiveness falls. Many thin fins are better than a few thick ones.']},
+ {n:'1.5',t:'1D or 2D',q:'',p:['Which number tells you if a 1D calculation of a fin is good enough? Write the formula and explain what it compares.','Draw a fin with lines of equal temperature, first for a very small value and then for a large value of this number.','A fin has $h$ = 50 W/(m² K), $H$ = 20 mm and $k$ = 0.5 W/(m K). Is 1D good enough?'],fig:'biot',
+  k:['#Part 1','The Biot number, $\\t{Bi} = \\frac{h (H/2)}{k}$.','It compares the resistance inside the fin (from the middle to the surface) with the resistance from the surface to the air.','If Bi is small (below 0.1), the temperature is almost the same across the fin.',
+     '#Part 2','Small Bi: straight lines across the fin. Large Bi: curved lines, and the middle is hotter than the surface (see the picture).',
+     '#Part 3','Bi = 50 · 0.010 / 0.5 = 1. This is much more than 0.1, so 1D is not good enough.']},
+ {n:'1.11',t:'By hand or with a program',q:'In question 1.9 of the library you calculate the temperature in the handle of a frying pan by hand. You can also do this with a program, such as STAR-CCM+.',p:['What does the program do with the handle, and which laws does it use?','What information must you give to the program?','What do you suppose in the calculation by hand, but not in the program?','You simulate with 2, 4, 8 and 16 cells along the handle. The temperature at the free end is 48.0, 45.8, 45.2 and 45.1 °C. What do you learn from this?','Why do we do both, a calculation by hand and a simulation?'],
+  k:['#Part 1','It divides the handle into many small cells. Each cell has one temperature.','It writes the energy balance for each cell (heat in = heat out), with Fourier\'s law between two cells and Newton\'s law at the surface, and solves all equations together.',
+     '#Part 2','The shape and the size, the material ($k$, and also $\\rho$ and $c$ if the temperature changes with time), the mesh, and the conditions at all surfaces.',
+     '#Part 3','By hand: the temperature is the same in the whole cross-section (1D).','$h$ is a number that we give in both cases. If $h$ is wrong, both results are wrong.',
+     '#Part 4','The changes become smaller and smaller (2.2, 0.6 and 0.1 K), so the result comes closer to one value.','2 cells are too coarse. 8 or 16 cells are enough here.',
+     '#Part 5','By hand: fast, shows what is important, and tells if the result of the program is reasonable.','With a program: the temperature everywhere, for all shapes and with fewer assumptions. But a mistake in the data still gives a nice picture, so the result must be checked.']},
+ {n:'1.13',t:'Energy balance',q:'',p:['Write the energy balance for a body, first in words and then with symbols. Give the unit of the terms.','Which term is zero when the temperature of the body does not change with time?','Write the energy balance for a surface. Why can a surface not store heat?','The sun shines on the outside of a warm house wall. The air and the surroundings outdoors are colder than the wall. Draw the surface with one arrow for each heat flux.','Write the energy balance for this surface with the law for each heat flux.'],fig:'sun',
+  k:['#Part 1','Heat in + heat made − heat out = heat stored.','With symbols: $\\dot{E}_{\\t{in}} + \\dot{E}_{\\t{made}} - \\dot{E}_{\\t{out}} = \\dot{E}_{\\t{stored}}$, all terms in W, and $\\dot{E}_{\\t{stored}} = \\rho V c \\frac{\\t{d}T}{\\t{d}t}$.',
+     '#Part 2','The stored heat, because $\\t{d}T/\\t{d}t$ = 0.',
+     '#Part 3','Heat in = heat out, at every moment.','A surface has no volume and no mass.',
+     '#Part 4','To the surface: conduction from the inside of the wall, and absorbed sunlight. From the surface: convection to the air, and radiation to the surroundings (see the picture).',
+     '#Part 5','$k \\frac{T_i - T_s}{L} + \\alpha G_{\\t{sun}} = h (T_s - T_\\infty) + \\eps\\sigma (T_s^4 - T_{\\t{sur}}^4)$','In the last term the temperatures are in K.']},
+ {n:'1.14',t:'Radiation with a heat transfer coefficient',q:'',p:['Write the law for the radiation from a surface to large surroundings. Explain all symbols and give their units.','Write it in the same form as Newton\'s law, $q\'\' = h_r (T_s - T_{\\t{sur}})$, and derive the formula for $h_r$.','What does $h_r$ depend on? Is it a constant?','About how large is $h_r$ for a painted surface ($\\eps$ = 0.9) near room temperature? Use $\\sigma$ = 5.7·10⁻⁸ W/(m² K⁴) and 300 K for both temperatures. No calculator is needed.','When can you add $h$ and $h_r$? When can you leave out the radiation?'],
+  k:['#Part 1','$q\'\' = \\eps\\sigma (T_s^4 - T_{\\t{sur}}^4)$, with $q\'\'$ in W/m², $\\sigma$ in W/(m² K⁴), and the temperatures in K. $\\eps$ has no unit.',
+     '#Part 2','Use $a^2 - b^2 = (a - b)(a + b)$ two times.','$h_r = \\eps\\sigma (T_s + T_{\\t{sur}})(T_s^2 + T_{\\t{sur}}^2)$',
+     '#Part 3','On $\\eps$ and on both temperatures. It is not a constant: a hotter surface has a higher $h_r$.',
+     '#Part 4','With the same temperature in all brackets, $h_r = 4 \\eps\\sigma T^3$.','About 5.5 W/(m² K). This is about the same as $h$ in free convection.',
+     '#Part 5','Add them if the air and the surroundings have the same temperature.','Leave out the radiation if $h_r$ is much smaller than $h$: in a strong forced flow, or for polished metal.']},
+ {n:'1.15',t:'Heat flow and electric current',q:'A house wall has two layers, A and B. It is warm inside and cold outside.',p:['What takes the place of the voltage, the current and the electric resistance in heat flow?','Write the thermal resistance of a layer, and of convection at a surface. Show how they come from the laws of Fourier and Newton.','Draw all resistances between the air inside and the air outside. Write the formula for the heat, and for $U$.','On the outside there is also radiation. The surroundings are as cold as the air. How does your drawing change? What is the resistance of the outside now?','You want to lose less heat. Which resistance do you change first, and why?'],fig:'chain',
+  k:['#Part 1','Voltage: the temperature difference $\\Delta T$ in K. Current: the heat $q$ in W. Resistance: $R = \\Delta T / q$ in K/W.',
+     '#Part 2','$q = kA \\frac{\\Delta T}{L}$ gives $R = \\frac{L}{kA}$.','$q = hA \\Delta T$ gives $R = \\frac{1}{hA}$.',
+     '#Part 3','Four resistances in series: convection inside, layer A, layer B, convection outside (see the picture).','$q = \\frac{T_{\\t{in}} - T_{\\t{out}}}{\\sum R} = UA (T_{\\t{in}} - T_{\\t{out}})$, with $\\frac{1}{U} = \\frac{1}{h_1} + \\frac{L_A}{k_A} + \\frac{L_B}{k_B} + \\frac{1}{h_2}$.',
+     '#Part 4','Convection and radiation on the outside are in parallel.','$R_{\\t{outside}} = \\frac{1}{(h_2 + h_r) A}$. It becomes smaller, so more heat is lost.',
+     '#Part 5','The largest one, because it decides the sum. In a house wall this is the insulation.']},
+ {n:'1.16',t:'Derive the fin equation',q:'A long, thin fin sits on a warm wall. It has the same cross-section everywhere, with the area $A_c$ and the perimeter $P$. The air has the temperature $T_\\infty$.',p:['Draw a thin slice of the fin with the thickness $\\t{d}x$, and all heat that goes in and out.','Write the energy balance for the slice, and derive the equation for $T(x)$.','What have you supposed?','Write the two boundary conditions, if the wall has the temperature $T_b$ and the free end is insulated.','The solution has the number $mL$. What does the temperature look like along the fin if $mL$ is small, and if it is large?'],fig:'slice',
+  k:['#Part 1','Conduction in on one side. Conduction out on the other side, and convection from the outer surface $P \\t{d}x$ of the slice (see the picture).',
+     '#Part 2','Energy balance: $q_x = q_{x+\\t{d}x} + hP \\t{d}x (T - T_\\infty)$','Taylor series: $q_{x+\\t{d}x} = q_x + \\frac{\\t{d}q_x}{\\t{d}x} \\t{d}x$','Fourier\'s law: $q_x = -kA_c \\frac{\\t{d}T}{\\t{d}x}$','Result: $\\frac{\\t{d}^2T}{\\t{d}x^2} = \\frac{hP}{kA_c} (T - T_\\infty)$, or $\\frac{\\t{d}^2\\theta}{\\t{d}x^2} = m^2 \\theta$ with $m = \\sqrt{\\frac{hP}{kA_c}}$.',
+     '#Part 3','Nothing changes with time, and no heat is made in the fin.','The temperature is the same in the whole cross-section (1D, Bi below 0.1).','$k$ and $h$ are constant. Radiation is left out, or it is a part of $h$.',
+     '#Part 4','$T(0) = T_b$ at the wall, and $\\frac{\\t{d}T}{\\t{d}x} = 0$ at $x = L$.',
+     '#Part 5','Small $mL$: the whole fin is almost as warm as the wall.','Large $mL$ (above about 3): the temperature falls fast near the wall. The outer part has the temperature of the air and does not help.']},
+ {n:'1.17',t:'The thermal resistance of a fin',q:'',p:['What is the thermal resistance of a fin?','Write the formula for a fin with an insulated end.','How does it change if you increase the thermal conductivity $k$, the heat transfer coefficient $h$, the length $L$, or the thickness $H$? The fin is wide, with the width $w$.','How is the resistance connected with the effectiveness and the efficiency of the fin?'],
+  k:['#Part 1','$R_f = \\theta_b / q_f$ in K/W: the temperature difference between the wall and the air, divided by the heat through the fin.','A good fin has a low resistance.',
+     '#Part 2','$R_f = \\frac{1}{\\sqrt{hPkA_c} \\tanh(mL)}$, with $m = \\sqrt{\\frac{hP}{kA_c}}$.',
+     '#Part 3','It becomes smaller in all four cases.','A longer fin changes almost nothing when $mL$ is above about 3.','$k$ and $H$ always stand together in the formula, so they have the same effect.',
+     '#Part 4','$\\eps_f = R_b / R_f$, where $R_b = \\frac{1}{hA_c}$ is the wall without the fin.','$R_f = \\frac{1}{\\eta_f h A_f}$: convection from the area $\\eta_f A_f$.']}
+];
+const res=(x1,x2,y)=>{const a=x1+(x2-x1)*.28,b=x2-(x2-x1)*.28,n=6,s=(b-a)/n;let d=`M${x1},${y}L${f1(a)},${y}`;for(let i=0;i<n;i++)d+=`L${f1(a+s*(i+.5))},${y+(i%2?6:-6)}`;return `<path d="${d}L${f1(b)},${y}L${x2},${y}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`};
+const TFIG={
+  layers:()=>svg(380,150,`<rect x="110" y="16" width="80" height="104" fill="var(--warm)" opacity=".6"/><rect x="190" y="16" width="80" height="104" fill="var(--metal)"/><rect x="110" y="16" width="160" height="104" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M190,16V120" stroke="var(--ink)" stroke-width="2"/>
+   <text x="150" y="138" text-anchor="middle">wood</text><text x="230" y="138" text-anchor="middle">concrete</text><text x="100" y="34" text-anchor="end" class="s">warm</text><text x="280" y="116" class="s">cold</text>
+   <path d="M110,26L190,100L270,108" fill="none" stroke="var(--red)" stroke-width="3" stroke-linejoin="round"/><circle cx="190" cy="100" r="4" fill="var(--red)"/>`,
+   'The temperature through a wall of wood and concrete: a steep straight line in the wood and an almost flat straight line in the concrete.'),
+  biot:()=>{const fin=(x,b,lab)=>`<rect x="${x-14}" y="10" width="14" height="62" fill="var(--red)"/><rect x="${x}" y="22" width="150" height="38" fill="var(--warm)" opacity=".7"/><rect x="${x}" y="22" width="150" height="38" fill="none" stroke="var(--ink)" stroke-width="2"/>${[1,2,3,4,5].map(i=>`<path d="M${x+i*24},22Q${x+i*24+b*2},41 ${x+i*24},60" fill="none" stroke="var(--red)" stroke-width="2"/>`).join('')}<text x="${x+75}" y="84" text-anchor="middle">${lab}</text>`;
+   return svg(380,92,fin(24,0,'small Bi')+fin(218,12,'large Bi'),'Two fins with lines of equal temperature: straight lines across the fin for a small Biot number, curved lines for a large one.')},
+  sun:()=>svg(380,170,`<rect x="16" y="14" width="140" height="142" fill="var(--metal)"/><path d="M156,14V156" stroke="var(--ink)" stroke-width="3.5"/><text x="24" y="34" class="s">warm wall</text>
+   ${arr(48,100,150,100,'var(--ink)',3)}<text x="96" y="90" text-anchor="middle">conduction</text>
+   ${wavy(262,24,164,54,'var(--ok)')}<text x="270" y="26" class="t">sunlight</text>
+   ${arr(162,90,262,84,'var(--pen)',3)}<text x="270" y="88">convection</text>
+   ${wavy(162,124,262,138)}<text x="270" y="144" class="r">radiation</text>`,
+   'The outside of a warm wall. Two arrows point to the surface: conduction from the inside and sunlight. Two arrows point away: convection and radiation.'),
+  chain:()=>svg(380,130,`${res(30,110,30)}${res(110,190,30)}${res(190,270,30)}${res(270,350,30)}${[30,110,190,270,350].map(x=>`<circle cx="${x}" cy="30" r="4" fill="var(--ink)"/>`).join('')}
+   <text x="70" y="56" text-anchor="middle">1/(h₁A)</text><text x="150" y="56" text-anchor="middle">A</text><text x="230" y="56" text-anchor="middle">B</text><text x="310" y="56" text-anchor="middle">1/(h₂A)</text><text x="30" y="14" text-anchor="middle" class="s">inside</text><text x="350" y="14" text-anchor="middle" class="s">outside</text>
+   <text x="14" y="100" class="s">Part 4:</text>${res(110,190,100)}<path d="M190,100L206,84H254L270,100M190,100L206,116H254L270,100" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/><text x="230" y="78" text-anchor="middle">h₂</text><text x="230" y="130" text-anchor="middle">hᵣ</text><circle cx="110" cy="100" r="4" fill="var(--ink)"/><circle cx="190" cy="100" r="4" fill="var(--ink)"/><circle cx="270" cy="100" r="4" fill="var(--ink)"/><text x="150" y="124" text-anchor="middle">B</text><text x="280" y="105" class="s">outside</text>`,
+   'Four resistances in series between inside and outside. In part 4, the last resistance is two resistances in parallel, for convection and radiation.'),
+  slice:()=>svg(380,150,`<rect x="40" y="52" width="300" height="44" fill="var(--warm)" opacity=".5"/><path d="M40,52H340M40,96H340" stroke="var(--ink)" stroke-width="2"/><rect x="160" y="52" width="56" height="44" fill="var(--warm)" stroke="var(--ink)" stroke-width="2.5"/>
+   ${arr(112,74,156,74,'var(--ink)',3)}<text x="108" y="79" text-anchor="end">q, x</text>${arr(220,74,264,74,'var(--ink)',3)}<text x="270" y="79">q, x + dx</text>
+   ${arr(188,48,188,18,'var(--pen)',3)}${arr(188,100,188,130,'var(--pen)',3)}<text x="198" y="24">convection, h P dx (T − T∞)</text>
+   <path d="M160,104v8M216,104v8M160,108H180M196,108H216" stroke="var(--ink)" stroke-width="1.5" fill="none"/><text x="150" y="113" text-anchor="end" class="s">dx</text><text x="24" y="79" class="s">wall</text>`,
+   'A thin slice of a fin. Heat comes in by conduction from the left, and leaves by conduction to the right and by convection from the top and the bottom.')
+};
+const NT='train1';
+let ST={i:0,q:{},...store.get(NT,{})};if(!ST.q||typeof ST.q!=='object')ST.q={};if(!(ST.i>=0&&ST.i<TQ.length))ST.i=0;
+const tq=x=>ST.q[x.n]||(ST.q[x.n]={seen:0,tick:{}});
+const keys=x=>x.k.map((t,j)=>[t,j]).filter(([t])=>t[0]!=='#');
+function theory(){
+  const x=TQ[ST.i],s=tq(x),K=keys(x),had=K.filter(([,j])=>s.tick[j]).length;
+  let o=`<div id="qs" role="group" aria-label="Questions">${TQ.map((y,j)=>`<button data-q="${j}" class="${tq(y).seen?'d':''}" aria-current="${j===ST.i}" aria-label="Question ${y.n}${tq(y).seen?', done':''}">${tq(y).seen?CHECK:''}${y.n}</button>`).join('')}</div>`;
+  o+=`<section class="ask"><p class="n">Question ${x.n} of the question library · theory, no aids</p><h2>${esc(x.t)}</h2>${x.q?`<p class="q">${T(x.q)}</p>`:''}<ol>${x.p.map(t=>`<li>${T(t)}</li>`).join('')}</ol>${x.after?`<p class="q" style="margin-top:8px">${T(x.after)}</p>`:''}</section>`;
+  if(!s.seen)o+=`<div class="paper"><p><b>Write your answer on paper first.</b> Use no book, no notes and no formula sheet, as in Part I of the exam. Take about 5 to 10 minutes.</p><div class="row"><button class="go" id="show">I have written my answer. Show the key points</button></div></div>`;
+  else{
+    o+=`<div class="keys"><p class="soft small" style="margin:0 0 6px">Compare with your answer on paper. Tick the key points that you had.</p>`;
+    for(const [t,j] of x.k.map((t,j)=>[t,j])){
+      if(t[0]==='#')o+=`<h3>${esc(t.slice(1))}</h3>`;
+      else o+=`<label><input type="checkbox" data-j="${j}" ${s.tick[j]?'checked':''}><span>${T(t)}</span></label>`;
+    }
+    if(x.fig)o+=`<figure style="margin-top:12px">${TFIG[x.fig]()}</figure>`;
+    o+=`<p class="score" id="sc" role="status" style="margin:12px 0 4px">You had ${had} of ${K.length} key points.</p><p class="small soft">The full answer, with the theory and the place in the course book: “Question library_solutions.pdf” in Canvas, question ${x.n}.</p></div>
+    <div class="row"><button class="go" id="next">Next question</button><button id="redo">Hide the key points and answer again</button></div>`;
+  }
+  $('#view').innerHTML=o;counts();fit();
+}
+/* ================= Part II: a problem with new numbers (library question 1.12, other numbers) ================= */
+const NP='prob1',pick=a=>a[Math.floor(Math.random()*a.length)];
+const fresh=()=>({Tw:pick([60,65,70,75,80,85,90]),Ta:pick([5,10,15,20]),d1:pick([20,25,32,40,50]),s:pick([2,2.5,3]),ks:pick([15,50,380]),hw:pick([1500,2000,2500,3000]),ha:pick([8,10,12]),ki:pick([.035,.04,.045]),t:pick([15,20,25,30]),len:pick([5,10,15,20,25])});
+const okP=p=>p&&[p.Tw,p.Ta,p.d1,p.s,p.ks,p.hw,p.ha,p.ki,p.t,p.len].every(v=>Number.isFinite(v)&&v>0)&&p.Tw>p.Ta+20;
+const MAT={15:'stainless steel',50:'steel',380:'copper'};
+function calc(p){
+  const r1=p.d1/2e3,r2=r1+p.s/1e3,t=p.t/1e3,r3=r2+t,r4=r2+2*t,P2=2*Math.PI,dT=p.Tw-p.Ta;
+  const Rw=1/(p.hw*P2*r1),Rs=Math.log(r2/r1)/(P2*p.ks),Ra=1/(p.ha*P2*r2),S0=Rw+Rs+Ra,q0=dT/S0;
+  const Ri=Math.log(r3/r2)/(P2*p.ki),Ra3=1/(p.ha*P2*r3),S1=Rw+Rs+Ri+Ra3,q1=dT/S1,Ts=p.Ta+q1*Ra3;
+  const E=(q0-q1)*p.len*8760/1e3;
+  const Ri4=Math.log(r4/r2)/(P2*p.ki),Ra4=1/(p.ha*P2*r4),S2=Rw+Rs+Ri4+Ra4,q2=dT/S2;
+  return {r1,r2,r3,r4,t,dT,Rw,Rs,Ra,S0,q0,Ri,Ra3,S1,q1,Ts,E,Ri4,Ra4,S2,q2};
+}
+const U1='m K/W';
+/* the parts, with the numbers to check and the typical mistakes */
+function parts(p){
+  const c=calc(p),P2=2*Math.PI,L10=Math.log10,r3h=c.r2+c.t/2;
+  const twoPi='The area of 1 m of pipe is $2\\pi r$ · 1 m. Here $2\\pi$ is missing.';
+  return [
+   {t:'The bare pipe: three resistances',q:'Calculate the three thermal resistances for 1 m of the pipe without insulation: from the water to the wall, through the wall, and from the outside to the air.',
+    hint:'For 1 m of pipe: convection $R\' = \\frac{1}{h 2\\pi r}$, and the wall $R\' = \\frac{\\ln(r_2/r_1)}{2\\pi k}$. Use the radius in metres.',
+    f:[{id:'Rw',l:'Water to the wall, $R\'_{\\t{water}}$',u:U1,v:c.Rw,d:[[1/(p.hw*P2*2*c.r1),'You used the diameter in place of the radius. The area for 1 m is $2\\pi r$, or $\\pi d$.'],[1/(p.hw*P2*c.r2),'You used the outer radius. The water touches the inside of the pipe.'],[1/(p.hw*c.r1),twoPi],[1/(p.hw*Math.PI*c.r1),'You used $\\pi r$. The area for 1 m is $2\\pi r$.'],[1/p.hw,'This is $1/h$, for 1 m² of a flat wall. For 1 m of pipe, divide also by the area $2\\pi r_1$.']]},
+       {id:'Rs',l:'Through the wall, $R\'_{\\t{wall}}$',u:U1,v:c.Rs,d:[[L10(c.r2/c.r1)/(P2*p.ks),'You used the logarithm with base 10. Use the natural logarithm, ln.'],[(c.r2-c.r1)/p.ks,'This is $L/k$, the formula for a flat wall. For a pipe: $\\frac{\\ln(r_2/r_1)}{2\\pi k}$.'],[(c.r2-c.r1)/(p.ks*P2*c.r1),'You used the formula for a flat wall with the inner area. For a pipe: $\\frac{\\ln(r_2/r_1)}{2\\pi k}$.'],[Math.log(c.r2/c.r1)/p.ks,'$2\\pi$ is missing below the line: $\\frac{\\ln(r_2/r_1)}{2\\pi k}$.'],[Math.log(c.r2/c.r1)/(Math.PI*p.ks),'It is $2\\pi k$ below the line, not $\\pi k$.'],[Math.log(c.r2/c.r1)/(P2*p.ki),'You used $k$ of the insulation. The wall of the pipe has its own $k$.']]},
+       {id:'Ra',l:'Outside to the air, $R\'_{\\t{air}}$',u:U1,v:c.Ra,d:[[1/(p.ha*P2*c.r1),'You used the inner radius. The air touches the outside of the pipe.'],[1/(p.ha*P2*2*c.r2),'You used the diameter in place of the radius. The area for 1 m is $2\\pi r$, or $\\pi d$.'],[1/(p.ha*c.r2),twoPi],[1/(p.ha*Math.PI*c.r2),'You used $\\pi r$. The area for 1 m is $2\\pi r$.'],[1/p.ha,'This is $1/h$, for 1 m² of a flat wall. For 1 m of pipe, divide also by the area $2\\pi r_2$.']]}],
+    sol:()=>[`$R'_{\\t{water}} = \\frac{1}{${p.hw} * 2\\pi * ${tex(c.r1,3)}} = ${tex(c.Rw,3)}$`,`$R'_{\\t{wall}} = \\frac{\\ln(${tex(c.r2*1e3,3)}/${tex(c.r1*1e3,3)})}{2\\pi * ${p.ks}} = ${tex(c.Rs,3)}$`,`$R'_{\\t{air}} = \\frac{1}{${p.ha} * 2\\pi * ${tex(c.r2,3)}} = ${tex(c.Ra,3)}$ m K/W`],
+    say:()=>`The resistance to the air is ${Math.floor(100*c.Ra/c.S0)} % of the sum. It decides the heat loss. A better pipe material would change almost nothing.`},
+   {t:'The bare pipe: heat loss',q:'How much heat does 1 m of the bare pipe lose?',hint:'The three resistances are in series. $q\' = \\frac{T_{\\t{water}} - T_\\infty}{\\sum R\'}$',
+    f:[{id:'q0',l:'Heat loss for 1 m, $q\'$',u:'W/m',v:c.q0,d:[[c.dT*c.S0,'You multiplied by the resistance. Divide the temperature difference by the sum of the resistances.'],[(p.Tw+273-p.Ta)/c.S0,'You changed only one of the temperatures to kelvin. A temperature difference is the same in K and in °C.'],[p.Tw/c.S0,'Use the temperature difference between the water and the air, not the water temperature alone.'],[c.dT/(c.Rw+c.Rs),'The resistance to the air is missing. It is the largest one.']]}],
+    sol:()=>[`$\\sum R' = ${tex(c.Rw,3)} + ${tex(c.Rs,3)} + ${tex(c.Ra,3)} = ${tex(c.S0,4)}$ m K/W`,`$q' = \\frac{${p.Tw} - ${p.Ta}}{${tex(c.S0,4)}} = ${tex(c.q0,3)}$ W/m`],say:()=>''},
+   {t:'The pipe with insulation',q:`The pipe gets ${p.t} mm of insulation. Calculate the two new resistances, the heat loss, and the temperature on the outside of the insulation. Use the same $h$ to the air.`,
+    hint:'The outer radius is now $r_3 = r_2 + t$. The insulation is one more layer, $\\frac{\\ln(r_3/r_2)}{2\\pi k}$, and the surface to the air is larger. For the surface temperature: the same heat goes from the surface to the air.',
+    f:[{id:'Ri',l:'Insulation, $R\'_{\\t{ins}}$',u:U1,v:c.Ri,d:[[Math.log(r3h/c.r2)/(P2*p.ki),'You added the thickness to the diameter. The radius grows by the whole thickness: $r_3 = r_2 + t$.'],[L10(c.r3/c.r2)/(P2*p.ki),'You used the logarithm with base 10. Use the natural logarithm, ln.'],[c.t/p.ki,'This is $L/k$, the formula for a flat wall. For a layer around a pipe: $\\frac{\\ln(r_3/r_2)}{2\\pi k}$.'],[c.t/(p.ki*P2*c.r2),'You used the formula for a flat wall with the inner area. For a layer around a pipe: $\\frac{\\ln(r_3/r_2)}{2\\pi k}$.'],[Math.log(c.r3/c.r1)/(P2*p.ki),'The insulation starts at the outside of the pipe, $r_2$, and not at $r_1$.'],[Math.log(c.r3/c.r2)/p.ki,'$2\\pi$ is missing below the line.'],[Math.log(c.r3/c.r2)/(P2*p.ks),'You used $k$ of the pipe. Use $k$ of the insulation.']]},
+       {id:'Ra3',l:'Outside of the insulation to the air, $R\'_{\\t{air}}$',u:U1,v:c.Ra3,d:[[c.Ra,'This is the value of the bare pipe. The surface to the air is now the outside of the insulation, with the radius $r_3$.'],[1/(p.ha*P2*r3h),'You added the thickness to the diameter. The radius grows by the whole thickness: $r_3 = r_2 + t$.'],[1/(p.ha*P2*2*c.r3),'You used the diameter in place of the radius.'],[1/(p.ha*c.r3),twoPi]]},
+       {id:'q1',l:'Heat loss for 1 m, $q\'$',u:'W/m',v:c.q1,d:[[c.dT/(c.Rw+c.Rs+c.Ri+c.Ra),'You used the old resistance to the air. With the insulation the outer surface is larger, so this resistance is smaller.'],[c.dT/(c.Rw+c.Rs+c.Ri),'The resistance from the insulation to the air is missing.'],[c.dT/c.Ri,'Add all four resistances, not only the insulation.'],[c.dT/(c.S0+c.Ri+c.Ra3),'You have the resistance to the air two times, the old and the new one. Only the new one counts.',.008]]},
+       {id:'Ts',l:'Temperature on the outside of the insulation',u:'°C',v:c.Ts,tol:.02,d:[[p.Tw-c.q1*c.Ra3,'You started from the water. From the surface to the air there is only $R\'_{\\t{air}}$, so start from the air temperature.'],[p.Ta+c.q1*c.Ri,'You used the resistance of the insulation. Between the surface and the air there is only $R\'_{\\t{air}}$.'],[c.q1*c.Ra3,'This is the temperature difference between the surface and the air. Add the air temperature.'],[p.Ta+c.q1*c.Ra,'You used the resistance to the air of the bare pipe. Use the new one, with $r_3$.'],[p.Ta+c.q0*c.Ra3,'You used the heat loss of the bare pipe. Use the heat loss with insulation.']]}],
+    sol:()=>[`$r_3 = ${tex(c.r2*1e3,3)} + ${p.t} = ${tex(c.r3*1e3,3)}$ mm`,`$R'_{\\t{ins}} = \\frac{\\ln(${tex(c.r3*1e3,3)}/${tex(c.r2*1e3,3)})}{2\\pi * ${p.ki}} = ${tex(c.Ri,4)}$`,`$R'_{\\t{air}} = \\frac{1}{${p.ha} * 2\\pi * ${tex(c.r3,3)}} = ${tex(c.Ra3,3)}$ m K/W`,`$q' = \\frac{${p.Tw} - ${p.Ta}}{${tex(c.S1,4)}} = ${tex(c.q1,3)}$ W/m`,`$T_s = ${p.Ta} + ${tex(c.q1,3)} * ${tex(c.Ra3,3)} = ${tex(c.Ts,3)}$ °C`],
+    say:()=>`The insulation is now the largest resistance, ${Math.round(100*c.Ri/c.S1)} % of the sum.`},
+   {t:'Energy in one year',q:`How much energy do you save in one year with ${p.len} m of insulated pipe? The water is hot all year.`,hint:'The saving for 1 m is the difference between the two heat losses, in W. One year has 8760 hours. 1 kWh = 1000 Wh.',
+    f:[{id:'E',l:'Energy saved in one year',u:'kWh',v:c.E,d:[[c.E*1e3,'This is in Wh. Divide by 1000 to get kWh.'],[c.E/p.len,`This is for 1 m. The pipe is ${p.len} m long.`],[(c.q0-c.q1)*p.len*365/1e3,'A year has 8760 hours. 365 is the number of days.'],[(c.q0-c.q1)*p.len*365*24*3600/1e3,'You calculated with seconds. For kWh, use hours: 8760 h in a year.'],[c.q1*p.len*8.76,'This is the heat that the insulated pipe still loses. The saving is the difference between the bare pipe and the insulated pipe.'],[c.q0*p.len*8.76,'This is the heat that the bare pipe loses. The saving is the difference between the bare pipe and the insulated pipe.'],[(c.q0-c.q1)*p.len*8760*3.6,'This is in kJ. The question asks for kWh.']]}],
+    sol:()=>[`$(${tex(c.q0,3)} - ${tex(c.q1,3)}) * ${p.len} * 8760 = ${tex(c.E*1e3,3)}$ Wh $= ${tex(c.E,3)}$ kWh`],say:()=>''},
+   {t:'Insulation that is twice as thick',q:`Now the insulation is twice as thick, ${2*p.t} mm. Calculate the heat loss for 1 m.`,hint:`The outer radius is now $r_2$ + ${2*p.t} mm. Calculate the resistance of the insulation and the resistance to the air again.`,
+    f:[{id:'q2',l:'Heat loss for 1 m, $q\'$',u:'W/m',v:c.q2,d:[[c.q1/2,'Twice the thickness does not give half the heat loss. Calculate the two resistances again with the new outer radius.'],[c.dT/(c.Rw+c.Rs+2*c.Ri+c.Ra3),'You doubled the resistance of the insulation. It is not twice as large, because of the logarithm. And the resistance to the air changes too.'],[c.dT/(c.Rw+c.Rs+c.Ri4+c.Ra3),'You used the resistance to the air for the thinner insulation. The outer surface is larger now.'],[c.dT/(c.Rw+c.Rs+c.Ri4+c.Ra),'You used the resistance to the air of the bare pipe. The outer surface is much larger now.'],[c.dT/(c.Rw+c.Rs+c.Ri4),'The resistance from the insulation to the air is missing.'],[c.dT/(c.Rw+c.Rs+Math.log((c.r2+c.t)/c.r2)/(P2*p.ki)+1/(p.ha*P2*(c.r2+c.t))),'This is the value for the first thickness. Use twice the thickness now.']]}],
+    sol:()=>[`$r_3 = ${tex(c.r2*1e3,3)} + ${2*p.t} = ${tex(c.r4*1e3,3)}$ mm`,`$R'_{\\t{ins}} = ${tex(c.Ri4,4)}$, $R'_{\\t{air}} = ${tex(c.Ra4,3)}$, $\\sum R' = ${tex(c.S2,4)}$ m K/W`,`$q' = \\frac{${p.Tw} - ${p.Ta}}{${tex(c.S2,4)}} = ${tex(c.q2,3)}$ W/m`],
+    say:()=>`This is only ${Math.round(100*(1-c.q2/c.q1))} % less than with ${p.t} mm. The new insulation lies further out, where the area $2\\pi r$ is larger, so its resistance is smaller. That is why the formula has a logarithm. The resistance to the air also becomes smaller when the surface grows.`}
+  ];
+}
+let SP={p:null,got:{},tries:{},hint:{},sets:0,parts:[],...store.get(NP,{})};
+for(const k of ['got','tries','hint'])if(!SP[k]||typeof SP[k]!=='object')SP[k]={};
+if(!okP(SP.p)){SP.p=fresh();SP.got={};SP.tries={};SP.hint={}}
+const saveP=()=>{const Z=parts(SP.p);SP.parts=Z.map(z=>z.f.every(f=>SP.got[f.id]));store.set(NP,SP)};
+const pipeFig=(p,c)=>{const cx=110,cy=92,R=74,k=R/(c.r3*1e3),a=c.r1*1e3*k,b=c.r2*1e3*k;
+  return svg(380,184,`<circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--sun)" opacity=".55"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="5 4"/>
+   <circle cx="${cx}" cy="${cy}" r="${f1(b)}" fill="var(--metal)" stroke="var(--ink)" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="${f1(a)}" fill="var(--warm)" stroke="var(--ink)" stroke-width="2"/>
+   <text x="${cx}" y="${cy+5}" text-anchor="middle">water</text>
+   <text x="212" y="34">r₁ = ${sig(c.r1*1e3,3)} mm</text><text x="212" y="54" class="s">inside of the pipe</text>
+   <text x="212" y="84">r₂ = ${sig(c.r2*1e3,3)} mm</text><text x="212" y="104" class="s">outside of the pipe</text>
+   <text x="212" y="134">r₃ = r₂ + ${p.t} mm</text><text x="212" y="154" class="s">outside of the insulation</text>
+   <text x="${cx}" y="${cy+R-8}" text-anchor="middle" class="s">insulation</text><text x="${cx}" y="180" text-anchor="middle" class="s">air</text>`,
+   `Cross-section of the pipe: water inside, the pipe wall from ${sig(c.r1*1e3,3)} to ${sig(c.r2*1e3,3)} mm, and ${p.t} mm of insulation around it.`)};
+function problem(){
+  const p=SP.p,c=calc(p),Z=parts(p),all=Z.flatMap(z=>z.f),nOwn=all.filter(f=>SP.got[f.id]==='own').length,nGot=all.filter(f=>SP.got[f.id]).length;
+  let o=`<section class="ask"><p class="n">Like question 1.12 of the question library · problem, with formula sheet and calculator</p><h2>Insulation around a hot water pipe</h2>
+   <p class="q">A pipe of ${MAT[p.ks]} carries hot water through a cold basement.</p>
+   <div class="scroll"><table class="t"><tr><td>Water</td><td>${p.Tw} °C, $h$ = ${p.hw} W/(m² K)</td></tr><tr><td>Pipe</td><td>inner diameter ${p.d1} mm, outer diameter ${sig(p.d1+2*p.s,3)} mm, $k$ = ${p.ks} W/(m K)</td></tr><tr><td>Air</td><td>${p.Ta} °C, $h$ = ${p.ha} W/(m² K) (radiation is included)</td></tr><tr><td>Insulation</td><td>$k$ = ${p.ki.toFixed(3)} W/(m K)</td></tr></table></div>
+   <p class="small soft" style="margin:0">Give three digits. The page accepts answers within 1.5 %.</p></section>
+   <figure>${pipeFig(p,c)}</figure>`;
+  o=T(o);
+  Z.forEach((z,i)=>{const ok=z.f.every(f=>SP.got[f.id]);
+    o+=`<section class="part${ok?' ok':''}" data-part="${i}"><h3>${i+1}. ${esc(z.t)} ${ok?`<span class="okm">${CHECK}</span>`:''}</h3><p>${T(z.q)}</p>${fieldsHtml(z.f,SP,'p')}
+     ${ok?`<div class="sol hand">${z.sol().map(l=>`<div>${T(l)}</div>`).join('')}</div>${z.say()?`<p style="margin-top:10px">${T(z.say())}</p>`:''}`:SP.hint[i]?`<p class="ex">${T(z.hint)}</p>`:`<button class="link" data-hint="${i}">Show a hint</button>`}</section>`});
+  if(nGot===all.length)o+=`<div class="sum"><h2>${nOwn===all.length?'All ten numbers are right':`${nOwn} of ${all.length} numbers are your own`}</h2><p>${nOwn>=all.length-2?'This problem counts as solved. In the exam the numbers are different again, so try one more set.':'You needed the shown number in several steps. Try again with new numbers.'}</p><div class="row"><button class="go" id="new">New numbers</button><a class="btn" href="./">All parts of the course</a></div></div>`;
+  else o+=`<div class="row"><button id="new">New numbers</button><span class="soft small">Your numbers stay until you press this button.</span></div>`;
+  $('#view').innerHTML=o;
+  for(const sec of $$('.part'))fieldsWire(sec,Z[+sec.dataset.part].f,SP,id=>{
+    if(id&&all.every(f=>SP.got[f.id])&&!SP.counted){SP.counted=1;if(all.filter(f=>SP.got[f.id]==='own').length>=all.length-2)SP.sets=(SP.sets||0)+1}
+    saveP();
+    if(id&&(Z[+sec.dataset.part].f.every(f=>SP.got[f.id]))){const y=scrollY,keep=$$('.num input:not(:disabled)').map(i=>[i.id,i.value]);problem();for(const [k,v] of keep){const i=document.getElementById(k);if(i&&!i.disabled)i.value=v}scrollTo({top:y})}});
+  counts();fit();
+}
+/* ================= both parts ================= */
+let TAB=location.hash==='#problem'?1:0;
+function counts(){
+  const seen=TQ.filter(x=>tq(x).seen).length,all=TQ.flatMap(x=>keys(x).map(([,j])=>tq(x).seen&&tq(x).tick[j]?1:0)),tot=TQ.filter(x=>tq(x).seen).reduce((a,x)=>a+keys(x).length,0);
+  $('#c0').textContent=`${seen} of ${TQ.length}`+(tot?` · ${Math.round(100*all.reduce((a,b)=>a+b,0)/tot)} % of the key points`:'');
+  $('#c1').textContent=SP.sets?`solved ${SP.sets===1?'once':SP.sets+' times'}`:'new numbers each time';
+}
+function show(){$('#tab0').setAttribute('aria-selected',TAB===0);$('#tab1').setAttribute('aria-selected',TAB===1);TAB?problem():theory()}
+$('#tab0').onclick=()=>{TAB=0;history.replaceState(null,'',location.pathname);show()};
+$('#tab1').onclick=()=>{TAB=1;history.replaceState(null,'',location.pathname+'#problem');show()};
+addEventListener('hashchange',()=>{TAB=location.hash==='#problem'?1:0;show()});
+$('#view').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(TAB===0){const x=TQ[ST.i],s=tq(x);
+    if(b.dataset.q!==undefined){ST.i=+b.dataset.q;store.set(NT,ST);theory();return}
+    if(b.id==='show'){s.seen=1;store.set(NT,ST);theory();return}
+    if(b.id==='redo'){ST.q[x.n]={seen:0,tick:{}};store.set(NT,ST);theory();return}
+    if(b.id==='next'){const n=TQ.findIndex((y,j)=>j>ST.i&&!tq(y).seen);ST.i=n>=0?n:(ST.i+1)%TQ.length;store.set(NT,ST);theory();scrollTo({top:0});return}
+  }else{
+    if(b.dataset.hint!==undefined){SP.hint[b.dataset.hint]=1;saveP();const y=scrollY;problem();scrollTo({top:y});return}
+    if(b.id==='new'){SP={...SP,p:fresh(),got:{},tries:{},hint:{},counted:0};saveP();problem();scrollTo({top:0});return}
+  }
+};
+$('#view').onchange=e=>{const c=e.target;if(TAB!==0||c.type!=='checkbox')return;const x=TQ[ST.i],s=tq(x);if(c.checked)s.tick[c.dataset.j]=1;else delete s.tick[c.dataset.j];store.set(NT,ST);
+  const K=keys(x);$('#sc').textContent=`You had ${K.filter(([,j])=>s.tick[j]).length} of ${K.length} key points.`;counts()};
+$('#warn').innerHTML=noSave();
+show();
+offline();
+</script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MTF115 Before you simulate: CE1, part A (pilot)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="darkreader-lock">
+<meta name="theme-color" content="#f9d46c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header><div class="in">
+  <a class="back" href="./">← All parts of the course</a>
+  <h1>Before you simulate: CE1, part A <span class="pilot">PILOT</span></h1>
+  <p>Ten short questions about the cooling fin: the hand part, the boundary conditions, the mesh, the checks and how you compare results. They use another fin than CE1, so you still do CE1 yourself. <span class="free">Voluntary, no points</span></p>
+  <p class="small">About 15 minutes. Do them before the session on Wednesday 20 January at 13:15. <span id="cnt"></span></p>
+</div></header>
+<main><div class="in">
+  <div id="warn"></div>
+  <figure><div id="case"></div><figcaption><b>The fin of this page:</b> a steel fin on a warm wall. It is not the fin of HC1 and CE1.</figcaption></figure>
+  <div id="qs" role="group" aria-label="Questions"></div>
+  <div id="card"></div>
+</div></main>
+<script src="app.js"></script>
+<script>
+const NAME='ce1a',F=FIN,Bi=F.h*(F.H/2)/F.k,T2=finPieces(F,2),T100=finPieces(F,100);
+const blank=()=>({q:0,how:{},pick:{},got:{},tries:{}});
+let S={...blank(),...store.get(NAME,{})};for(const k of ['how','pick','got','tries'])if(!S[k]||typeof S[k]!=='object')S[k]={};
+const save=()=>store.set(NAME,S);
+const caseFig=()=>svg(330,166,`<rect x="8" y="30" width="30" height="100" fill="var(--red)"/><text x="8" y="22">wall, 370 K</text>
+  <rect x="38" y="64" width="200" height="32" fill="var(--warm)" stroke="var(--ink)" stroke-width="2.5"/>
+  ${[0,1,2,3].map(i=>arr(63+i*50,58,63+i*50,40,'var(--pen)',2)+arr(63+i*50,102,63+i*50,120,'var(--pen)',2)).join('')}${arr(243,80,262,80,'var(--pen)',2)}
+  <text x="138" y="85" text-anchor="middle" class="s">steel, k = 60 W/(m K)</text>
+  <path d="M38,138H238M38,133v10M238,133v10" stroke="var(--ink)" stroke-width="1.5" fill="none"/><text x="138" y="158" text-anchor="middle">L = 80 mm</text>
+  <path d="M272,64V96M267,64h10M267,96h10" stroke="var(--ink)" stroke-width="1.5" fill="none"/><text x="281" y="77">H =</text><text x="281" y="93">8 mm</text>
+  <text x="326" y="22" text-anchor="end">air 295 K, h = 30 W/(m² K)</text>`,
+  'A steel fin on a warm wall of 370 kelvin. The fin is 80 mm long and 8 mm high, with k = 60. Air of 295 kelvin cools the top, the bottom and the right side with h = 30.');
+/* The questions. o: [answer, why it is wrong] and the right answer has 0. ex: shown after the right answer. */
+const Q=[
+ {id:'plan',t:'Why by hand first?',q:'In CE1 you work in three steps: by hand, with a small 1D script, and with STAR-CCM+. Why do you calculate by hand before you simulate?',
+  o:[['Then you know which temperatures to expect, and you see it if the simulation is set up wrong.',0],
+     ['The hand calculation is exact, so the simulation only has to confirm it.','No. By hand you use two pieces, and one temperature across the fin. This is a rough model. It is good enough to see if the simulation is reasonable.'],
+     ['STAR-CCM+ needs the hand result as a start value for the temperature.','No. A steady conduction case comes to the same result from any start value.'],
+     ['The simulation is always right, so the hand calculation is only for practice.','No. A wrong number in the set-up still gives a nice picture. Somebody must check it.']],
+  ex:'A program gives a result for every input, also for a wrong one. The hand calculation tells you what is reasonable. The simulation then gives the temperature everywhere in the fin, with fewer assumptions. None of the two is exact.'},
+ {id:'biot',t:'The Biot number',q:'Calculate the Biot number of the fin of this page, $\\t{Bi} = h (H/2) / k$.',
+  f:[{id:'bi',l:'Biot number',u:'(no unit)',v:Bi,tol:.02,
+     d:[[F.h*F.H/F.k,'You used the whole height $H$. The heat goes from the middle of the fin to the surface, so the length is $H/2$.'],
+        [F.h*(F.H*1e3/2)/F.k,'You used $H/2$ in mm. Use metres: 4 mm = 0.004 m.'],
+        [F.h*F.H*1e3/F.k,'You used the whole height, and in mm. Use $H/2$ = 0.004 m.'],
+        [F.h*F.L/F.k,'You used the length $L$ of the fin. The Biot number looks across the fin, so the length is $H/2$.'],
+        [F.h*F.L/2/F.k,'You used half of the length $L$. The Biot number looks across the fin, so the length is $H/2$.'],
+        [F.k/(F.h*F.H/2),'This is upside down. $h$ and $H/2$ are above the line, and $k$ is below it.']]}],
+  ex:`Bi = 30 · 0.004 / 60 = ${sig(Bi,2)}. The Biot number has no unit. In CE1 you calculate it for the fin of CE1 in the same way.`},
+ {id:'across',t:'What the Biot number tells',fig:'biot',q:`The fin of this page has Bi = ${sig(Bi,2)}. What does this tell you about the temperature across the fin, from the centre line to the surface?`,
+  o:[['It is almost the same across the fin. A 1D calculation is good enough.',0],
+     ['The surface is much colder than the centre line, so you need 2D.','This is right for a large Biot number. Here Bi is far below 0.1.'],
+     ['The fin has almost the temperature of the wall along its whole length.','The Biot number looks across the fin. It says nothing about the direction along the fin. For that you need $mL$.'],
+     ['The fin gives very little heat to the air.','No. The Biot number compares two resistances. It does not tell how much heat goes out.']],
+  ex:'The Biot number compares the resistance inside the fin (from the middle to the surface) with the resistance from the surface to the air. Here the inside resistance is 500 times smaller, so almost all of the temperature difference is between the surface and the air. The same fin in plastic, with $k$ = 0.3 W/(m K), has Bi = 0.4. Then the middle is clearly warmer than the surface.'},
+ {id:'bc',t:'Boundary conditions',q:'In STAR-CCM+ each side of the fin gets a boundary condition. The left side sits on the wall. What do you set on the top, the bottom and the right side of the fin of this page?',
+  o:[['Convection, with the air temperature 295 K and h = 30 W/(m² K).',0],
+     ['A constant temperature of 295 K.','Then the surface itself has the air temperature, and the fin becomes much too cold. The air temperature belongs to the convection condition, together with $h$.'],
+     ['A constant temperature of 370 K.','370 K is the temperature of the wall. It belongs only to the left side.'],
+     ['Adiabatic: no heat goes through.','Then no heat leaves the fin, and the whole fin gets 370 K.']],
+  ex:'Left: a constant temperature, 370 K. Top, bottom and right: convection with the air temperature and $h$. The surface temperature is not an input. STAR-CCM+ calculates it, and it is the result that you want.'},
+ {id:'air',t:'Where is the air?',q:'The simulation has only the solid fin. There is no air in the model. Where is the air?',
+  o:[['In the number h. It stands for everything that the air does.',0],
+     ['STAR-CCM+ adds the air by itself when you choose convection.','No. With the model “Solid”, only the fin is calculated. The air is in the number $h$.'],
+     ['The air is not needed, because the conduction in the fin decides everything.','The air takes the heat away. Without it, the whole fin would have the wall temperature.'],
+     ['In the cells of the mesh around the fin.','The mesh covers only the fin.']],
+  ex:'$h$ is a number that you give, by hand and in the program. If $h$ is wrong, both results are wrong in the same way, and they still agree. So when hand calculation and simulation agree, this shows that the set-up is right. It does not show that $h$ is right.'},
+ {id:'mesh',t:'The mesh',q:'The mesh has cells of about 0.5 mm. About how many cells are there across the height of the fin of this page ($H$ = 8 mm)?',
+  f:[{id:'n',l:'Cells across the height',u:'cells',v:F.H/.0005,tol:.07,n:2,
+     d:[[F.L/.0005,'This is the number along the length, 80 mm / 0.5 mm. The question asks for the height.',.03],
+        [F.H/.001,'This is half of the right number. Use the whole height, 8 mm, and cells of 0.5 mm.',.03],
+        [.0005/F.H,'This is upside down. Divide the height by the size of a cell.',.03],
+        [F.H*1e3*.5,'You multiplied. Divide the height by the size of a cell.',.03]]}],
+  ex:'8 mm / 0.5 mm = 16 cells across, and 80 mm / 0.5 mm = 160 cells along the fin. This gives about 2600 cells. A 1D calculation has one temperature across the fin. The simulation has 16. This is the difference between 1D and 2D.'},
+ {id:'finish',t:'When is the run finished?',q:'The simulation is steady. How do you know that the run is finished?',
+  o:[['The plots of the highest and the lowest temperature do not change any more.',0],
+     ['The residual of the energy has become constant.','In this case the residual falls all the time and does not become constant. So look at the temperatures.'],
+     ['The physical time has reached the time that the fin needs to cool.','A steady simulation has no physical time. It looks for the final state directly.'],
+     ['The simulation has done 100 steps.','A fixed number of steps does not tell if the result still changes.']],
+  ex:'Make one plot of the highest and one of the lowest temperature in the fin. The manual shows how. When both curves are flat, the result does not change any more. If you stop too early, the end of the fin does not have its final temperature yet.'},
+ {id:'check',t:'The lines “Check” in the manual',q:`The manual has lines that start with “Check”. By hand, with two pieces, the fin of this page has about ${T2[2].toFixed(0)} K at its end. Your simulation shows a lowest temperature of 303 K. What do you do?`,
+  o:[['Stop. Look at k, h and the boundary conditions again before you go on.',0],
+     ['Go on. The simulation is more exact than the hand calculation.',`A finer calculation changes the result by less than 1 K here, not by ${(T2[2]-303).toFixed(0)} K. Such a large difference comes from a wrong number or a wrong boundary condition.`],
+     ['Make the mesh finer and run again.',`The mesh cannot explain ${(T2[2]-303).toFixed(0)} K. First check the numbers that you typed.`],
+     ['Write 303 K in the report, and explain the difference with 2D effects.',`Bi = ${sig(Bi,2)}, so the 2D effects are very small in this fin.`]],
+  ex:'You get 303 K if $k$ is 6 in place of 60 W/(m K), or if $h$ is 300 in place of 30 W/(m² K). The “Check” lines catch such a mistake early. If you go on with a wrong set-up, all later answers are wrong too.'},
+ {id:'nodes',t:'The 1D script',q:'The 1D script divides the fin into pieces. You run it with 3 nodes. Where are the three temperatures?',
+  o:[['At the base, halfway along the fin, and at the end.',0],
+     ['At the top, on the centre line, and at the bottom.','The script is 1D. It has only one temperature across the fin, and the nodes lie along the fin.'],
+     ['At 1/4, 1/2 and 3/4 of the length.','The first and the last node are at the two ends of the fin.'],
+     ['All three at the end of the fin, for three values of h.','The script uses one value of $h$. The nodes are places along the fin.']],
+  ex:`Each node stands for one piece of the fin, and has its own energy balance: heat in = heat out. With 100 nodes the pieces are small, and the result is very close to the exact 1D solution. For the fin of this page, the end has ${T2[2].toFixed(1)} K with 3 nodes and ${T100[100].toFixed(1)} K with 100 nodes.`},
+ {id:'compare',t:'A good comparison',q:'You have two curves of the temperature along the centre line: one from the script and one from STAR-CCM+. Which sentence is a good answer in the report?',
+  o:[['The largest difference is 0.2 K, at the end of the fin. This is small compared with the 75 K between the wall and the air.',0],
+     ['The two curves are almost the same.','This does not say how large the difference is. The report form asks for a number.'],
+     ['The curves agree, so both results are exact.','Two results can agree and both be wrong, for example with a wrong $h$. And both methods have small errors.'],
+     ['The simulation is right, and the script is wrong by 0.2 K.','We do not know which one is closer. Both divide the fin into pieces. Give the difference, and say what each method supposes.']],
+  ex:'Put both curves in the same graph, with the same axes. Then give the largest difference as a number with its unit, and say where it is. “Almost the same” is not enough. The numbers in this question are only an example.'}
+];
+const FIGS={biot:()=>{const fin=(x,b,lab)=>`<rect x="${x-14}" y="22" width="14" height="62" fill="var(--red)"/><rect x="${x}" y="34" width="150" height="38" fill="var(--warm)" opacity=".7"/><rect x="${x}" y="34" width="150" height="38" fill="none" stroke="var(--ink)" stroke-width="2"/>${[1,2,3,4,5].map(i=>`<path d="M${x+i*24},34Q${x+i*24+b*2},53 ${x+i*24},72" fill="none" stroke="var(--red)" stroke-width="2"/>`).join('')}<text x="${x+75}" y="96" text-anchor="middle">${lab}</text>`;
+  return svg(380,104,fin(24,0,'A')+fin(218,12,'B')+'<text x="190" y="14" text-anchor="middle" class="s">Lines of equal temperature in two fins</text>','Two fins, A and B, with lines of equal temperature. In fin A the lines are straight across the fin. In fin B they are curved, and the middle is warmer than the surface.')}};
+const done=x=>!!S.how[x.id],count=()=>Q.filter(done).length;
+function render(){
+  const x=Q[S.q],i=S.q,d=done(x),ord=x.o?order(x.o.length,hash(x.id)+7):[],bad=S.pick[x.id]||[],last=bad[bad.length-1];
+  $('#cnt').textContent=`Done: ${count()} of ${Q.length}.`;
+  $('#qs').innerHTML=Q.map((y,j)=>`<button data-q="${j}" class="${done(y)?'d':''}" aria-current="${j===i}" aria-label="Question ${j+1}${done(y)?', done':''}">${done(y)?CHECK:''}${j+1}</button>`).join('');
+  let o=`<section class="ask"><p class="n">Question ${i+1} of ${Q.length}</p><h2>${esc(x.t)}</h2><p class="q">${T(x.q)}</p></section>`;
+  if(x.fig)o+=`<figure>${FIGS[x.fig]()}</figure>`;
+  if(x.o){o+=`<div class="opts">${ord.map(k=>{const r=!x.o[k][1],c=d?(r?'o r':'o off'):bad.includes(k)?'o w':'o';return `<button class="${c}" data-k="${k}" ${d||bad.includes(k)?'aria-disabled="true"':''}>${T(x.o[k][0])}</button>`}).join('')}</div>`;
+    if(!d&&last!==undefined)o+=`<p class="no" role="status">${T(x.o[last][1])} Try again.</p>`}
+  else o+=fieldsHtml(x.f,S,'f');
+  if(d)o+=`<p class="yes" role="status">${S.how[x.id]==='shown'?'The number is shown.':'Right.'}</p><div class="ex"><p>${T(x.ex)}</p></div>`+(count()===Q.length?endHtml():`<div class="row"><button class="go" id="next">Next question</button></div>`);
+  $('#card').innerHTML=o;fit();
+  if(x.f&&!d)fieldsWire($('#card'),x.f,S,(id,how)=>{if(id&&x.f.every(f=>S.got[f.id])){S.how[x.id]=x.f.some(f=>S.got[f.id]==='shown')?'shown':(x.f.some(f=>S.tries[f.id])?'later':'first')}save();if(id)render()});
+}
+const endHtml=()=>`<div class="sum"><h2>You are ready for the session</h2><p>Bring this to the computer room:</p><ul><li>your two temperatures from HC1 (halfway along the fin, and at the end),</li><li>the manual and the report form for CE1 from Canvas,</li><li>the idea of this page: calculate, check, and then compare with numbers.</li></ul><div class="row"><a class="btn go" href="./">All parts of the course</a><button id="again">Do the questions again</button></div></div>`;
+$('#card').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const x=Q[S.q];
+  if(b.id==='next'){const n=Q.findIndex((y,j)=>j>S.q&&!done(y));S.q=n<0?Q.findIndex(y=>!done(y)):n;if(S.q<0)S.q=0;save();render();scrollTo({top:$('#qs').offsetTop-12});return}
+  if(b.id==='again'){if(b.dataset.sure){S=blank();save();render();scrollTo({top:0})}else{b.dataset.sure=1;b.textContent='Press again to delete your answers on this page'}return}
+  if(b.dataset.k===undefined||done(x)||b.getAttribute('aria-disabled'))return;
+  const k=+b.dataset.k;
+  if(!x.o[k][1]){S.how[x.id]=(S.pick[x.id]||[]).length?'later':'first'}else (S.pick[x.id]||(S.pick[x.id]=[])).push(k);
+  save();render();
+};
+$('#qs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.q=+b.dataset.q;save();render()};
+if(!(S.q>=0&&S.q<Q.length))S.q=0;
+$('#warn').innerHTML=noSave();$('#case').innerHTML=caseFig();
+render();
+offline();
+</script>
+</body>
+</html>
