@@ -314,7 +314,7 @@ const CLASS=[
    o:[['In the air','Water cools better, but here the suit in water is thicker. How much heat goes through the skin in each case?'],
       ['In the water','The thicker suit only makes up for the cold water. How much heat goes through the skin in each case?'],
       ['The same in both',0]]}],
- num:{s:'numbers',t:'Calculate together',p:'Draw the resistances first: skin, insulation, outside. Then calculate for 1 m².',
+ num:{s:'numbers',t:'Calculate',p:'Draw the resistances first: skin, insulation, outside. Then calculate for 1 m².',
    help:[`${nb('all together: R″ = (35 − 10) A/q')}`,`${nb('skin and insulation: L/k')}`,`${nb('outside: 1/(h + h<sub>r</sub>)')} in air, ${nb('1/h')} in water`,'k in W/(m K), h in W/(m² K)'],
    cols:['outside<br>(m² K/W)','insulation<br>(mm)','skin<br>(°C)'],keys:['outside','insulation','skin'],
    rows:[{n:'In air',v:[
@@ -354,7 +354,7 @@ const CLASS=[
    o:[['Less than 50 °C','The water cools the surface. The heat from the middle must first go through the metal.'],
       ['Also 50 °C','The metal conducts well, but the water also takes the heat very fast. Calculate the Biot number.'],
       ['More than 50 °C',0]]}],
- num:{s:'numbers',t:'Calculate together',p:'Calculate the Biot number in both steps, and the time that the ball needs in air from 400 °C to 335 °C.',
+ num:{s:'numbers',t:'Calculate',p:'Calculate the Biot number in both steps, and the time that the ball needs in air from 400 °C to 335 °C.',
    help:[`${nb('Bi = hL<sub>c</sub>/k')}, with ${nb('L<sub>c</sub> = V/A<sub>s</sub>')}`,`${nb('τ = ρcV/(hA<sub>s</sub>)')}`,`${nb('(T − T<sub>∞</sub>)/(T<sub>i</sub> − T<sub>∞</sub>) = e<sup>−t/τ</sup>')}`],
    cols:[''],keys:[''],
    rows:[{n:'Bi in air',v:[{v:.00083333,s:'0.0008',tol:.05,d:[[.0025,'You used the radius. For a ball, V/A<sub>s</sub> = r/3.'],[.00125,'This is r/2, for a long cylinder. For a ball, V/A<sub>s</sub> = r/3.'],[.8333,'Use the radius in m, and not in mm.'],[2.5,'Use V/A<sub>s</sub> = r/3, and the radius in m.']]}]},
@@ -375,7 +375,7 @@ const CLASS=[
    o:[['It falls, because the boundary layer gets thicker','The whole layer gets thicker, that is right. But the turbulent flow mixes the water. What does this do to the temperature close to the plate?'],
       ['It jumps up, because the flow mixes the water',0],
       ['It stays the same, because the water is the same','The water is the same, but h is not a property of the water. It also depends on the flow.']]}],
- num:{s:'numbers',t:'Calculate together',p:'Find the place x<sub>c</sub> where the flow becomes turbulent. Then calculate the average h over the whole plate.',
+ num:{s:'numbers',t:'Calculate',p:'Find the place x<sub>c</sub> where the flow becomes turbulent. Then calculate the average h over the whole plate.',
    help:[`${nb('300 K: h = 395 x<sup>−0.5</sup>')}, then ${nb('2330 x<sup>−0.2</sup>')}`,`${nb('350 K: h = 477 x<sup>−0.5</sup>')}, then ${nb('3600 x<sup>−0.2</sup>')}`,`${nb('average h = (1/L) ∫ h dx')}, in two parts: from 0 to x<sub>c</sub>, and from x<sub>c</sub> to L`,`ρ in kg/m³, μ in ${nb('kg/(m s)')}, x in m`],
    cols:['x<sub>c</sub><br>(m)','average h<br>(W/(m² K))'],keys:['x<sub>c</sub>','average h'],
    rows:[{n:'300 K',v:[
