@@ -61,7 +61,7 @@ function start(){
   document.title='MTF115: '+MAN.title;
   $('#h1').textContent=MAN.title;
   $('#lead').innerHTML=MAN.intro.map(x=>`<p>${x}</p>`).join('');
-  $('#same').innerHTML=`This page has the same steps, with the same numbers, as the file “${doc}” on the ${link}. Tick a step when you have done it. The ticks are saved only in this browser, and nobody else sees them.`;
+  $('#same').innerHTML=`This page has the same steps, with the same numbers, as the file “${doc}” on the ${link}. Mark a step when you have done it: click the box in front of it. This is saved only in this browser, and nobody else sees it.`;
   $('#warn').innerHTML=noSave();
   const many=MAN.parts.length>1;
   $('#nav').innerHTML=many?MAN.parts.map(p=>`<a class="btn" href="#${p.id}" data-p="${p.id}"></a>`).join(''):'';
@@ -70,14 +70,14 @@ function start(){
     return `<details class="msec" data-lo="${st.length?st[0].n:0}" data-hi="${st.length?st[st.length-1].n:-1}"><summary><h3>${esc(s.t||'Steps')}</h3><span class="cnt"></span></summary><div class="mbody">${s.items.map(x=>x.k==='step'
       ?`<div class="mstep" id="s${x.n}"><label class="mtick"><input type="checkbox" data-n="${x.n}" aria-label="Step ${x.n} is done"></label><div class="mtxt"><p><span class="mno">${x.n}.</span> ${x.x}</p>${block(x.more)}</div></div>`
       :`<div class="mfree">${block([x])}</div>`).join('')}</div></details>`}).join('')}</section>`).join('');
-  $('#foot').innerHTML=`<p>${MAN.foot?MAN.foot.replace('{link}',link):`The questions and the boxes for your answers are in the file. The file and the place to hand in are on the ${link}.`}</p><p><button class="link" id="clr">Clear all ticks of this page</button></p>`;
+  $('#foot').innerHTML=`<p>${MAN.foot?MAN.foot.replace('{link}',link):`The questions and the boxes for your answers are in the file. The file and the place to hand in are on the ${link}.`}</p><p><button class="link" id="clr">Unmark all steps of this page</button></p>`;
   $('#man').addEventListener('change',e=>{const n=e.target.dataset.n;if(!n)return;if(e.target.checked)S.done[n]=1;else delete S.done[n];store.set(NAME,S);show()});
   $('#now').addEventListener('click',e=>{if(e.target.closest('#go'))go(+e.target.closest('#go').dataset.n)});
   let sure=0;
-  $('#clr').addEventListener('click',e=>{if(!sure){sure=1;e.target.textContent='Click once more to clear all ticks';setTimeout(()=>{sure=0;e.target.textContent='Clear all ticks of this page'},5000);return}
-    sure=0;S.done={};store.set(NAME,S);e.target.textContent='Clear all ticks of this page';show()});
+  $('#clr').addEventListener('click',e=>{if(!sure){sure=1;e.target.textContent='Click once more to unmark all steps';setTimeout(()=>{sure=0;e.target.textContent='Unmark all steps of this page'},5000);return}
+    sure=0;S.done={};store.set(NAME,S);e.target.textContent='Unmark all steps of this page';show()});
   show();
-  /* open the place where the student goes on: the part in the address (#a, #b), or the first step without a tick */
+  /* open the place where the student goes on: the part in the address (#a, #b), or the first step that is not marked */
   const part=MAN.parts.find(p=>p.id&&'#'+p.id===location.hash),next=steps().find(x=>!isDone(x.n)&&(!part||x.n>=part.lo&&x.n<=part.hi))||(part?steps().find(x=>x.n===part.lo):steps()[0]);
   if(next)secOf(next.n).open=true;
   if(part)$('#'+part.id).scrollIntoView();
@@ -93,8 +93,8 @@ function show(){
   for(const a of $$('#nav a')){const p=MAN.parts.find(q=>q.id===a.dataset.p);let k=0;for(let i=p.lo;i<=p.hi;i++)if(isDone(i))k++;a.textContent=`${p.t.split('.')[0]}: ${k} of ${p.hi-p.lo+1} steps`}
   const sec=next&&MAN.parts.flatMap(p=>p.secs).find(s=>s.items.includes(next));
   $('#now').hidden=false;
-  $('#now').innerHTML=next?`<p><b>${done} of ${all.length} steps ticked.</b> ${done?'Next':'Start'}: step ${next.n}${sec&&sec.t?', in “'+esc(sec.t)+'”':''}.<span class="meter" role="img" aria-label="${done} of ${all.length} steps ticked"><i style="width:${100*done/all.length}%"></i></span></p><button class="go" id="go" data-n="${next.n}">Go to step ${next.n}</button>`
-    :`<p><b>All ${all.length} steps are ticked.</b> ${MAN.end||'Finish the file and hand it in on Canvas.'}</p>`;
+  $('#now').innerHTML=next?`<p><b>${done} of ${all.length} steps done.</b> ${done?'Next':'Start'}: step ${next.n}${sec&&sec.t?', in “'+esc(sec.t)+'”':''}.<span class="meter" role="img" aria-label="${done} of ${all.length} steps done"><i style="width:${100*done/all.length}%"></i></span></p><button class="go" id="go" data-n="${next.n}">Go to step ${next.n}</button>`
+    :`<p><b>All ${all.length} steps are done.</b> ${MAN.end||'Finish the file and hand it in on Canvas.'}</p>`;
 }
 </script>
 </body>

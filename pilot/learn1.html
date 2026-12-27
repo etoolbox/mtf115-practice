@@ -170,7 +170,7 @@ function figHtml(t,i){
 }
 function count(){const n=TOPICS.filter((_,i)=>S.read[i+1]).length;$('#cnt').textContent=`Read: ${n} of ${TOPICS.length}.`;
   $('#end').innerHTML=n===TOPICS.length?`<h2>You have read all eight texts</h2><p>Now test yourself: the quiz for Lecture 1 has one question for each text, and it makes your lecture report.</p><div class="row"><a class="btn go" href="../lec1/">Open the Lecture 1 quiz</a><a class="btn" href="./">All parts of the course</a></div>`
-   :`<h2>${TOPICS.length-n} ${TOPICS.length-n===1?'text is':'texts are'} left</h2><p>Tick “I understand this” under each text. When you are ready, the quiz for Lecture 1 has one question for each text.</p><div class="row"><a class="btn" href="../lec1/">Open the Lecture 1 quiz</a><a class="btn" href="./">All parts of the course</a></div>`}
+   :`<h2>${TOPICS.length-n} ${TOPICS.length-n===1?'text is':'texts are'} left</h2><p>Click “I understand this” under each text. When you are ready, the quiz for Lecture 1 has one question for each text.</p><div class="row"><a class="btn" href="../lec1/">Open the Lecture 1 quiz</a><a class="btn" href="./">All parts of the course</a></div>`}
 $('#warn').innerHTML=noSave();
 $('#topics').innerHTML=TOPICS.map((t,i)=>`<section class="topic${S.read[i+1]?' read':''}" id="t${i+1}"><p class="n">Text ${i+1} of ${TOPICS.length}</p><h2>${esc(t.q)}</h2>
   <div class="two"><div class="txt">${T(t.h)}</div><div>${figHtml(t,i)}</div></div>

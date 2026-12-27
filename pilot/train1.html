@@ -116,7 +116,7 @@ function theory(){
   o+=`<section class="ask"><p class="n">Question ${x.n} of the question library · theory, no aids</p><h2>${esc(x.t)}</h2>${x.q?`<p class="q">${T(x.q)}</p>`:''}<ol>${x.p.map(t=>`<li>${T(t)}</li>`).join('')}</ol>${x.after?`<p class="q" style="margin-top:8px">${T(x.after)}</p>`:''}</section>`;
   if(!s.seen)o+=`<div class="paper"><p><b>Write your answer on paper first.</b> Use no book, no notes and no formula sheet, as in Part I of the exam. Take about 5 to 10 minutes.</p><div class="row"><button class="go" id="show">I have written my answer. Show the key points</button></div></div>`;
   else{
-    o+=`<div class="keys"><p class="soft small" style="margin:0 0 6px">Compare with your answer on paper. Tick the key points that you had.</p>`;
+    o+=`<div class="keys"><p class="soft small" style="margin:0 0 6px">Compare with your answer on paper. Mark the key points that you had.</p>`;
     for(const [t,j] of x.k.map((t,j)=>[t,j])){
       if(t[0]==='#')o+=`<h3>${esc(t.slice(1))}</h3>`;
       else o+=`<label><input type="checkbox" data-j="${j}" ${s.tick[j]?'checked':''}><span>${T(t)}</span></label>`;

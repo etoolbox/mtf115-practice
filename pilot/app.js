@@ -177,7 +177,7 @@ function offline(){
   if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}));
 }
-const noSave=()=>store.ok()?'':'<p class="box" style="border-color:var(--red)"><b>This browser does not save anything now</b> (for example in a private window). You can use the page, but your ticks are lost when you close it.</p>';
+const noSave=()=>store.ok()?'':'<p class="box" style="border-color:var(--red)"><b>This browser does not save anything now</b> (for example in a private window). You can use the page, but what you mark or answer is lost when you close it.</p>';
 const CHECK='<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
 
 /* ---------- drawing ---------- */

@@ -51,7 +51,7 @@ function start(){
   function counts(){$('#c0').textContent=L===1?'own page with key points':cnt(0);$('#c1').textContent=cnt(1)}
   function view(){
     $('#tab0').setAttribute('aria-selected',TAB===0);$('#tab1').setAttribute('aria-selected',TAB===1);counts();
-    if(TAB===0&&L===1){$('#view').innerHTML=`<div class="box"><h2>The theory questions of Lecture 1</h2><p>They have their own page, with key points that you tick.</p><div class="row"><a class="btn go" href="train1.html">Theory questions, Lecture 1</a></div></div>`;return}
+    if(TAB===0&&L===1){$('#view').innerHTML=`<div class="box"><h2>The theory questions of Lecture 1</h2><p>They have their own page, with key points that you mark.</p><div class="row"><a class="btn go" href="train1.html">Theory questions, Lecture 1</a></div></div>`;return}
     const A=SETS[TAB];if(!(S.i[TAB]>=0&&S.i[TAB]<A.length))S.i[TAB]=0;
     const i=S.i[TAB],x=A[i],seen=!!S.seen[x.n],r=S.rate[x.n];
     let o=`<div id="qs" class="wide" role="group" aria-label="Questions">${A.map((y,j)=>{const q=S.rate[y.n];return `<button data-q="${j}" class="${q===2?'d':q!==undefined?'h':''}" aria-current="${j===i}" aria-label="Question ${y.n}${q===2?', right':q!==undefined?', done, not all right':''}">${q===2?CHECK:''}${y.n}</button>`}).join('')}</div>
