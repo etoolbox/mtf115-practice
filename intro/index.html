@@ -134,7 +134,7 @@ textarea{min-height:128px;resize:vertical}input.tx{height:48px;max-width:420px}
 <header><div class="in">
 <a class="home" href="../">← MTF115 Course App</a>
 <h1>Course introduction</h1>
-<p>This quiz shows you how the course MTF115 works. Read each short text and answer the question. All 24 questions together are your introduction report (5 points). The quiz has the key points, and the details are on the pages in Canvas. It does not matter if you were at the first lecture or not. Your answers stay in this browser, and you make the report at the end.</p>
+<p>This quiz shows you how the course MTF115 works. Read each short text and answer the question. All 25 questions together are your introduction report (5 points). The quiz has the key points, and the details are on the pages in Canvas. It does not matter if you were at the first lecture or not. Your answers stay in this browser, and you make the report at the end.</p>
 <nav role="tablist" aria-label="Parts of the page"><button role="tab" id="t0" aria-controls="main">The course<span></span></button><button role="tab" id="t1" aria-controls="main">Points and rules<span></span></button><button role="tab" id="t2" aria-controls="main">Hand calculations<span></span></button><button role="tab" id="t3" aria-controls="main">Computer exercises<span></span></button><button role="tab" id="t4" aria-controls="main">Report<span></span></button></nav>
 </div></header>
 <main id="main"><div class="in"><div id="ask2"></div><div id="tip"></div><div id="qs" role="group" aria-label="Questions"></div><div id="view"></div><details id="tips" hidden><summary>Tips: how to keep your answers</summary><div></div></details></div></main>
@@ -201,6 +201,14 @@ const ALL=[
     ['To the room of the first lecture','The sessions are in different rooms. Look in TimeEdit.']],
  ex:['The page “Start here: course overview” is the first page of the course. It has the whole plan with all deadlines.','All pages and slides are open from the first day, so you can read ahead. Only the answers and the solutions open later.'],
  fs:'Canvas: pages “Start here: course overview” and “Syllabus”'},
+{id:'app',t:'The course app',
+ r:'<p>The <b>MTF115 Course App</b> is a second way to learn the course. It runs beside the lectures and the exercises and does not replace them. It helps most when you miss a session or want to learn by yourself.</p><ul><li><b>For each lecture:</b> the theory in short, the quiz, a practice page for the hand calculation, and a page to prepare the computer exercise.</li><li><b>For the exam:</b> training with all questions of the question library.</li><li><b>How to open it:</b> in a browser, on a phone or a computer, without a login. The link is at the top of this page and on the page “Start here: course overview” in Canvas.</li><li><b>What it does not do:</b> it sends nothing to Canvas. Your answers stay in your browser. Points, deadlines and hand-in are only in Canvas.</li></ul>',
+ q:'You have done all practice pages in the course app. What do you still do to get the points?',
+ o:[['Nothing, because the app sends the results to Canvas','The app sends nothing to Canvas. Your answers stay in your browser.'],
+    ['Hand in the reports in Canvas',0],
+    ['Send pictures of the app to the examiner','Points are given only for the reports that you hand in in Canvas.']],
+ ex:['A lecture quiz makes a PDF report. You upload this PDF in Canvas yourself.','The practice pages use other numbers than the exercises, so they do not show the answers of the exercises.'],
+ fs:'Canvas: page “Start here: course overview”'},
 {id:'ask',t:'Who to ask',
  r:'<ul><li><b>Hand calculations, computer exercises or the lab:</b> the teaching assistants, best during the sessions.</li><li><b>Rules, points, deadlines or the exam:</b> the examiner, Hua-Dong Yao.</li><li><b>You are ill or cannot meet a deadline:</b> the examiner, before the deadline.</li><li><b>Your Chalmers account, the computers or Chalmers Apps:</b> the IT support of Chalmers.</li></ul><p>The course has one examiner and four teaching assistants. Their names and addresses are on the page “Contact info” in Canvas. The names of the student representatives are added there after the course has started.</p>',
  q:'You cannot log in to the computer in the computer room. Who helps you?',
@@ -400,7 +408,7 @@ async function toPdf(pages,check){
 }
 
 const pickQ=a=>a.map(i=>ALL.find(x=>x.id===i));
-const COURSE=pickQ(['learn','parts','plan','project','book','find','ask','lang']);
+const COURSE=pickQ(['learn','parts','plan','project','book','find','app','ask','lang']);
 const RULES=pickQ(['points','own','person','away','due','late','ai','exam']);
 const HAND=pickQ(['steps4','six','units','check','help']);
 const COMP=pickQ(['new','where','form']);
