@@ -86,8 +86,8 @@ const Q=[
      ['The residual of the energy has become constant.','In this case the residual falls all the time and does not become constant. So look at the temperatures.'],
      ['The physical time has reached the time that the fin needs to cool.','A steady simulation has no physical time. It looks for the final state directly.'],
      ['The simulation has done 100 steps.','A fixed number of steps does not tell if the result still changes.']],
-  ex:'Make one plot of the highest and one of the lowest temperature in the fin. The manual shows how. When both curves are flat, the result does not change any more. If you stop too early, the end of the fin does not have its final temperature yet.'},
- {id:'check',t:'The lines “Check” in the manual',q:`The manual has lines that start with “Check”. By hand, with two pieces, the fin of this page has about ${T2[2].toFixed(0)} K at its end. Your simulation shows a lowest temperature of 303 K. What do you do?`,
+  ex:'Make one plot of the highest and one of the lowest temperature in the fin. The file shows how. When both curves are flat, the result does not change any more. If you stop too early, the end of the fin does not have its final temperature yet.'},
+ {id:'check',t:'The lines “Check” in the file',q:`The file has lines that start with “Check”. By hand, with two pieces, the fin of this page has about ${T2[2].toFixed(0)} K at its end. Your simulation shows a lowest temperature of 303 K. What do you do?`,
   o:[['Stop. Look at k, h and the boundary conditions again before you go on.',0],
      ['Go on. The simulation is more exact than the hand calculation.',`A finer calculation changes the result by less than 1 K here, not by ${(T2[2]-303).toFixed(0)} K. Such a large difference comes from a wrong number or a wrong boundary condition.`],
      ['Make the mesh finer and run again.',`The mesh cannot explain ${(T2[2]-303).toFixed(0)} K. First check the numbers that you typed.`],
@@ -101,7 +101,7 @@ const Q=[
   ex:`Each node stands for one piece of the fin, and has its own energy balance: heat in = heat out. With 100 nodes the pieces are small, and the result is very close to the exact 1D solution. For the fin of this page, the end has ${T2[2].toFixed(1)} K with 3 nodes and ${T100[100].toFixed(1)} K with 100 nodes.`},
  {id:'compare',t:'A good comparison',q:'You have two curves of the temperature along the centre line: one from the script and one from STAR-CCM+. Which sentence is a good answer in the report?',
   o:[['The largest difference is 0.2 K, at the end of the fin. This is small compared with the 75 K between the wall and the air.',0],
-     ['The two curves are almost the same.','This does not say how large the difference is. The report form asks for a number.'],
+     ['The two curves are almost the same.','This does not say how large the difference is. The file asks for a number.'],
      ['The curves agree, so both results are exact.','Two results can agree and both be wrong, for example with a wrong $h$. And both methods have small errors.'],
      ['The simulation is right, and the script is wrong by 0.2 K.','We do not know which one is closer. Both divide the fin into pieces. Give the difference, and say what each method supposes.']],
   ex:'Put both curves in the same graph, with the same axes. Then give the largest difference as a number with its unit, and say where it is. “Almost the same” is not enough. The numbers in this question are only an example.'}
@@ -122,7 +122,7 @@ function render(){
   $('#card').innerHTML=o;fit();
   if(x.f&&!d)fieldsWire($('#card'),x.f,S,(id,how)=>{if(id&&x.f.every(f=>S.got[f.id])){S.how[x.id]=x.f.some(f=>S.got[f.id]==='shown')?'shown':(x.f.some(f=>S.tries[f.id])?'later':'first')}save();if(id)render()});
 }
-const endHtml=()=>`<div class="sum"><h2>You are ready for the session</h2><p>Bring this to the computer room:</p><ul><li>your two temperatures from HC1 (halfway along the fin, and at the end),</li><li>the manual and the report form for CE1 from Canvas,</li><li>the idea of this page: calculate, check, and then compare with numbers.</li></ul><div class="row"><a class="btn go" href="./">All parts of the course</a><button id="again">Do the questions again</button></div></div>`;
+const endHtml=()=>`<div class="sum"><h2>You are ready for the session</h2><p>Bring this to the computer room:</p><ul><li>your two temperatures from HC1 (halfway along the fin, and at the end),</li><li>the file “CE1 instructions and report” from Canvas,</li><li>the idea of this page: calculate, check, and then compare with numbers.</li></ul><div class="row"><a class="btn go" href="./">All parts of the course</a><button id="again">Do the questions again</button></div></div>`;
 $('#card').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const x=Q[S.q];
   if(b.id==='next'){const n=Q.findIndex((y,j)=>j>S.q&&!done(y));S.q=n<0?Q.findIndex(y=>!done(y)):n;if(S.q<0)S.q=0;save();render();scrollTo({top:$('#qs').offsetTop-12});return}

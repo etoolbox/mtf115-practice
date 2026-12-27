@@ -43,11 +43,11 @@ const theory=(n,w)=>({k:'Exam training',t:`Theory questions, Lecture ${n}`,page:
 /* links to Canvas (course 42364). They open in a new tab and need the Canvas login. Canvas is the master: the slides are only there. */
 const CV='https://chalmers.instructure.com/courses/42364/', LEC={1:148611,2:148612,3:148613,4:148614,5:148615};
 const slides=(n,w)=>({k:'Slides',t:`Lecture ${n}: the slides${w||' of both parts'}`,ext:1,tool:1,href:CV+'assignments/'+LEC[n],note:`On the page Lecture ${n} in Canvas, always the newest version, with the reading. Canvas asks for your login.`});
-/* a manual of a computer exercise: a tool. It shows its ticks, but it is not counted as a part of the course */
-const manual=(n,p,w)=>({k:'Manual',t:`CE${n} in STAR-CCM+, ${w}`,page:'man'+n+p,href:`manual.html?m=${n}#${p}`,tool:1,note:'The manual step by step, with a tick for each step. The same text as the manual in Canvas.'});
+/* the numbered steps of a computer exercise (the same as in the file “CEn instructions and report” in Canvas): a tool. It shows its ticks, but it is not counted as a part of the course */
+const manual=(n,p,w)=>({k:'Steps',t:`CE${n} step by step, ${w}`,page:'man'+n+p,href:`manual.html?m=${n}#${p}`,tool:1,note:`The numbered steps of the file “CE${n} instructions and report”, with a tick for each step. The same step numbers as in the file and in the video.`});
 /* a video of a computer exercise: a file in Canvas (it shows the teacher's screen, so it is not in the public app). If the file number changes, change it here */
 const VID={1:[5229207,17],2:[5229208,16],3:[5229209,11]};
-const video=n=>({k:'Video',t:`CE${n} in STAR-CCM+, step by step (${VID[n][1]} min, no sound)`,ext:1,tool:1,href:CV+'files/'+VID[n][0],note:'Shows where to click, picture by picture. Your own results are covered. The step numbers in the video are not the step numbers of the manual. Canvas asks for your login.'});
+const video=n=>({k:'Video',t:`CE${n} in STAR-CCM+, step by step (${VID[n][1]} min, no sound)`,ext:1,tool:1,href:CV+'files/'+VID[n][0],note:'Shows where to click, picture by picture, with the same step numbers as the file. Your own results are covered. Canvas asks for your login.'});
 const probs=(n,w,more)=>({k:'Exam training',t:`${more?'More problems':'Problems'}, Lecture ${n}`,page:'probs'+n,href:`train.html?l=${n}#problems`,note:`${w} problems of Part II of the question library, with solutions. Solve on paper, then compare.`+V});
 const COURSE=[
  {id:'s0',cv:[['Start here: course overview', 'pages/start-here-course-overview'], ['Course introduction (hand in)', 'assignments/151264']],t:'Start: course introduction',when:'Before or just after the first lecture',

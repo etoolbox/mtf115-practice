@@ -98,7 +98,7 @@ const Q=[
      ['The heat changes direction there, from the air to the rod.','The shear stress is a force along the wall. It says nothing about the direction of the heat.'],
      ['The air is fastest there.','Where the air outside the boundary layer is fastest, the shear stress is large and positive.']],
   ex:'The wall shear stress has the same direction as the air close to the wall. Positive means forwards, and negative means backwards. Behind the place where it changes sign there is a wake with slow air that turns round.'},
- {id:'percent',t:'The difference in per cent',q:`The report form says: difference in per cent = (simulation − hand calculation) / hand calculation · 100. For the rod of this page you get Nu = ${hand}.0 by hand and Nu = ${sim}.0 in the simulation. How large is the difference?`,
+ {id:'percent',t:'The difference in per cent',q:`The file says: difference in per cent = (simulation − hand calculation) / hand calculation · 100. For the rod of this page you get Nu = ${hand}.0 by hand and Nu = ${sim}.0 in the simulation. How large is the difference?`,
   f:[{id:'pc',l:'Difference',u:'%',v:100*(sim-hand)/hand,tol:.02,
      d:[[100*(sim-hand)/sim,'You divided by the simulation. The form divides by the hand calculation.',.01],
         [(sim-hand)/hand,'This is a part of one. Multiply by 100 to get per cent.'],
@@ -106,7 +106,7 @@ const Q=[
   ex:`(${sim} − ${hand}) / ${hand} · 100 = +${sig(100*(sim-hand)/hand,3)} %. Write the number with its sign. Then the reader sees which of the two is larger.`}
 ];
 $('#case').innerHTML=caseFig();
-runAsk({name:'ce2',Q,seed:7,end:'<h2>You are ready for the session</h2><p>Bring this to the computer room:</p><ul><li>your answers to HC3, question 3,</li><li>the manual and the report form for CE2 from Canvas,</li><li>the idea of this page: half of the heat in the half model, three reference values for the Nusselt number, and your own check of $h$ and Nu.</li></ul>'});
+runAsk({name:'ce2',Q,seed:7,end:'<h2>You are ready for the session</h2><p>Bring this to the computer room:</p><ul><li>your answers to HC3, question 3,</li><li>the file “CE2 instructions and report” from Canvas,</li><li>the idea of this page: half of the heat in the half model, three reference values for the Nusselt number, and your own check of $h$ and Nu.</li></ul>'});
 offline();
 </script>
 </body>

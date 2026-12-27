@@ -80,14 +80,14 @@ const Q=[
  {id:'step',t:'The time step',q:'The time step is 5 s. How many time steps does the program calculate until 200 s?',
   f:[{id:'n',l:'Time steps',u:'steps',v:40,tol:.03,n:2,
      d:[[1000,'You multiplied. Divide the time by the time step.',.03],[.025,'This is upside down. Divide the time by the time step.',.03],[200,'This is right for a time step of 1 s. The time step is 5 s.',.03]]}],
-  ex:'200 s / 5 s = 40 time steps. In each time step the program solves the temperature in all cells again. A much longer time step gives only a few points on the curve, and a less exact result. So do not change the time step of the manual.'},
+  ex:'200 s / 5 s = 40 time steps. In each time step the program solves the temperature in all cells again. A much longer time step gives only a few points on the curve, and a less exact result. So do not change the time step of the file.'},
  {id:'lowest',t:'Where is the centre in the plot?',q:'You plot the lowest temperature in the rod against the time. Where in the rod is this temperature?',
   o:[['In the centre, because the heat comes in from all sides.',0],
      ['At the surface, because it touches the gas.','The surface touches the hot gas, so it is the warmest place.'],
      ['At the bottom of the rod, because warm material rises.','Nothing moves in a solid. The heat comes in evenly from all sides.'],
      ['It moves around during the run.','The rod and the heating are the same all around, so the coldest place stays in the centre.']],
   ex:'So the plot of the lowest temperature is the temperature of the centre, and you do not need a probe in the centre. The highest temperature is at the surface.'},
- {id:'check',t:'The lines “Check” in the manual',q:`By hand the rod of this page needs ${sig(tL,3)} s. In your simulation the centre reaches 700 K after 350 s. What do you do?`,
+ {id:'check',t:'The lines “Check” in the file',q:`By hand the rod of this page needs ${sig(tL,3)} s. In your simulation the centre reaches 700 K after 350 s. What do you do?`,
   o:[['Stop. Compare the radius, the density, the specific heat, k, h and the two temperatures with the data, in the simulation and in the hand calculation.',0],
      ['Go on. The simulation is more exact, so the hand calculation was wrong by half.',`With Bi = ${sig(Bi,2)} the two results must be close. A factor of two comes from wrong data.`],
      ['Make the time step smaller and run again.','The time step can change the result by a few seconds, not by a factor of two.'],
@@ -98,13 +98,13 @@ const Q=[
      ['Take the picture at 300 s.','At 300 s the rod is much warmer. The picture then shows another moment than the question asks for.'],
      ['Take the picture at 300 s, and set the top of the colour scale to 700 K.','The colours change, but the picture still shows the rod at 300 s.'],
      ['Stop the run by hand when the plot is near 700 K.','You can hardly stop at the right time step by hand. Let the stopping criterion do it.']],
-  ex:'A steady case has one final picture. An unsteady case has one picture for each time, so the picture must be saved at the right time. The manual of CE1 has the same steps.'},
+  ex:'A steady case has one final picture. An unsteady case has one picture for each time, so the picture must be saved at the right time. The file for CE1 has the same steps.'},
  {id:'units',t:'A formula with °C',q:'For a material you find the formula $k = 20 - 0.01 T$, with $T$ in °C. The program calculates with kelvin. What do you do?',
   o:[['Tell the program that the input unit of the formula is °C.',0],
      ['Type the formula as it is. The unit does not matter for k.','Then the program puts in a temperature that is 273 too high, and $k$ becomes too low everywhere.'],
      ['Change k to W/(m °C).','W/(m K) and W/(m °C) are the same, because they use a temperature difference. The problem is the temperature inside the formula.'],
      ['Use the constant value of k. A formula is not worth the work.','Then you cannot answer the questions about the variable thermal conductivity.']],
-  ex:'At 500 K (227 °C) the formula gives $k$ = 17.7 W/(m K). With 500 in place of 227 it gives 15.0. Such a mistake is hard to see in the picture, so check the curve of $k$ in the window of the program, as the manual says. The formula in this question is only an example.'}
+  ex:'At 500 K (227 °C) the formula gives $k$ = 17.7 W/(m K). With 500 in place of 227 it gives 15.0. Such a mistake is hard to see in the picture, so check the curve of $k$ in the window of the program, as the file says. The formula in this question is only an example.'}
 ];
 const FIGS={};
 const done=x=>!!S.how[x.id],count=()=>Q.filter(done).length;
@@ -121,7 +121,7 @@ function render(){
   $('#card').innerHTML=o;fit();
   if(x.f&&!d)fieldsWire($('#card'),x.f,S,(id,how)=>{if(id&&x.f.every(f=>S.got[f.id])){S.how[x.id]=x.f.some(f=>S.got[f.id]==='shown')?'shown':(x.f.some(f=>S.tries[f.id])?'later':'first')}save();if(id)render()});
 }
-const endHtml=()=>`<div class="sum"><h2>You are ready for the session</h2><p>Bring this to the computer room:</p><ul><li>your answers to HC2, question 3,</li><li>the manual and the report form for CE1 from Canvas,</li><li>the idea of this page: calculate by hand first, check the data, and save the picture at the right time.</li></ul><div class="row"><a class="btn go" href="./">All parts of the course</a><button id="again">Do the questions again</button></div></div>`;
+const endHtml=()=>`<div class="sum"><h2>You are ready for the session</h2><p>Bring this to the computer room:</p><ul><li>your answers to HC2, question 3,</li><li>the file “CE1 instructions and report” from Canvas,</li><li>the idea of this page: calculate by hand first, check the data, and save the picture at the right time.</li></ul><div class="row"><a class="btn go" href="./">All parts of the course</a><button id="again">Do the questions again</button></div></div>`;
 $('#card').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const x=Q[S.q];
   if(b.id==='next'){const n=Q.findIndex((y,j)=>j>S.q&&!done(y));S.q=n<0?Q.findIndex(y=>!done(y)):n;if(S.q<0)S.q=0;save();render();scrollTo({top:$('#qs').offsetTop-12});return}

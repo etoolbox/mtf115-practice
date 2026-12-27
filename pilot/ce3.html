@@ -63,13 +63,13 @@ const Q=[
         [B.g/(Tm-273)*dT*B.L**3/(B.nu*B.al),'You used $\\beta$ with °C. Use $\\beta$ = 1/300 1/K.',.03],
         [B.g*beta*Tm*B.L**3/(B.nu*B.al),'You used the mean temperature in place of the temperature difference.',.03]]}],
   ex:`$\\t{Ra} = \\frac{9.81 * ${tex(beta,3)} * 20 * 0.015^3}{1.59*10^{-5} * 2.25*10^{-5}} = ${tex(Ra,3)}$. The gap is to the power of three: a gap that is two times wider gives a Rayleigh number that is eight times larger.`},
- {id:'grav',t:'Another Rayleigh number',q:`You want to simulate the same box at Ra = ${B.RaNew}. The manual says: change only the gravity. Which gravity do you need?`,
+ {id:'grav',t:'Another Rayleigh number',q:`You want to simulate the same box at Ra = ${B.RaNew}. The file says: change only the gravity. Which gravity do you need?`,
   f:[{id:'g',l:'Gravity',u:'m/s²',v:gNew,tol:.02,
      d:[[B.g*Ra/B.RaNew,'This is upside down. A higher Rayleigh number needs a stronger gravity.',.02],
         [B.RaNew/Ra,'This is the factor between the two Rayleigh numbers. Multiply 9.81 m/s² by it.',.02],
         [B.g*Math.sqrt(B.RaNew/Ra),'Ra grows in step with $g$, not with $g^2$. Multiply 9.81 by the factor between the Rayleigh numbers.',.02]]}],
   ex:`Ra is proportional to $g$. So $g = 9.81 * \\frac{${B.RaNew}}{${sig(Ra,4)}} = ${tex(gNew,3)}$ m/s². All other numbers stay the same, and so does the mesh. This is why the gravity is the easiest thing to change.`},
- {id:'turn',t:'Heated from the side',q:'Now the warm and the cold wall shall be vertical, as in a window. The manual says: do not turn the box, turn the gravity. In the picture, in which direction must the gravity point then?',
+ {id:'turn',t:'Heated from the side',q:'Now the warm and the cold wall shall be vertical, as in a window. The file says: do not turn the box, turn the gravity. In the picture, in which direction must the gravity point then?',
   o:[['Along the warm and the cold wall: to the left or to the right in the picture.',0],
      ['Down, as before, but weaker.','Then the box is still heated from below. Only the Rayleigh number is smaller.'],
      ['Up, from the warm wall to the cold wall.','Then the warm wall is at the top, seen from the gravity. Light air lies on top of heavy air, and nothing moves.'],
@@ -109,7 +109,7 @@ const Q=[
   ex:'The heat flux at a wall is $q\'\' = -k \\frac{\\partial T}{\\partial y}$ at the wall. To get this slope right, the program needs several cells inside the thin layer where the temperature changes.'}
 ];
 $('#case').innerHTML=caseFig();
-runAsk({name:'ce3',Q,seed:5,end:'<h2>You are ready for the session</h2><p>Bring this to the computer room:</p><ul><li>your answers to HC4, question 3,</li><li>the manual and the report form for CE3 from Canvas,</li><li>the idea of this page: the gap is the length, only the gravity changes between the runs, and the Nusselt number has its own reference temperature.</li></ul>'});
+runAsk({name:'ce3',Q,seed:5,end:'<h2>You are ready for the session</h2><p>Bring this to the computer room:</p><ul><li>your answers to HC4, question 3,</li><li>the file “CE3 instructions and report” from Canvas,</li><li>the idea of this page: the gap is the length, only the gravity changes between the runs, and the Nusselt number has its own reference temperature.</li></ul>'});
 offline();
 </script>
 </body>
