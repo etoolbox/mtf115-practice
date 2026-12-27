@@ -47,6 +47,8 @@ const slides=(n,w)=>({k:'Slides',t:`Lecture ${n}: the slides${w||' of both parts
 const manual=(n,p,w)=>({k:'Steps',t:`CE${n} step by step, ${w}`,page:'man'+n+p,href:`manual.html?m=${n}#${p}`,tool:1,note:`The numbered steps of the file “CE${n} instructions and report”, with a tick for each step. The same step numbers as in the file and in the video.`});
 /* a video of a computer exercise: a file in Canvas (it shows the teacher's screen, so it is not in the public app). If the file number changes, change it here */
 const VID={1:[5229213,17],2:[5229214,16],3:[5229215,11]};
+/* the video of the final project simulation: also a file in Canvas */
+const PVID=[5229272,10];
 const video=n=>({k:'Video',t:`CE${n} in STAR-CCM+, step by step (${VID[n][1]} min, no sound)`,ext:1,tool:1,href:CV+'files/'+VID[n][0],note:'Shows where to click, picture by picture, with the same step numbers as the file. Your own results are covered. Canvas asks for your login.'});
 const probs=(n,w,more)=>({k:'Exam training',t:`${more?'More problems':'Problems'}, Lecture ${n}`,page:'probs'+n,href:`train.html?l=${n}#problems`,note:`${w} problems of Part II of the question library, with solutions. Solve on paper, then compare.`+V});
 const COURSE=[
@@ -111,7 +113,8 @@ const COURSE=[
    {k:'Practise',t:'HC5: Solar collector, radiation shield and oven',page:'hc5',href:'hc5.html',note:'Three problems like HC5, with new numbers each time. The page checks every answer.'+V},
    theory(5,'Eight'),probs(5,'Nine')]},
  {id:'s6',cv:[['Overview', 'pages/final-project-overview'], ['Laboratory work', 'pages/final-project-laboratory-work'], ['Computer work', 'pages/final-project-computer-work'], ['Hand calculation', 'pages/final-project-hand-calculation'], ['Written report (hand in)', 'assignments/148628']],t:'Final project: two tube banks',when:'Lab on 22, 23 or 24 February. Report by Friday 12 March, 23:30',
-  items:[{k:'Before the project',t:'Lab, simulation and hand calculation',page:'project',href:'project.html',note:'Twelve questions with another rod and another tube bank. Do the first four before your lab.'+V}],
+  items:[{k:'Before the project',t:'Lab, simulation and hand calculation',page:'project',href:'project.html',note:'Twelve questions with another rod and another tube bank. Do the first four before your lab.'+V},
+   {k:'Video',t:`Final project simulation in STAR-CCM+, step by step (${PVID[1]} min, no sound)`,ext:1,tool:1,href:CV+'files/'+PVID[0],note:'Shows where to click, picture by picture, with the same step numbers as the file “Final project simulation instructions and worksheet”. Your own results are covered. Canvas asks for your login.'}],
   later:'Lab, simulation and hand calculation (20 points). The texts are in Canvas. You must take part in the lab in person.'},
  {id:'s7',cv:[['Exam introduction', 'pages/exam-introduction'], ['Question library', 'pages/question-library']],t:'Written examination',when:'Monday 15 March, afternoon',
   items:[{k:'Exam training',t:'Derivations, step by step',page:'derive',href:'derive.html',note:'Seven derivations that the exams ask for: you choose the next step, and a wrong choice tells you why.'+V},
