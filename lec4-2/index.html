@@ -240,7 +240,7 @@ const CLASS=[
    o:[['Radiation is about ten times smaller','At 20 °C, both are often about equal. The glass has 232 °C, and radiation grows with T⁴.'],
       ['Radiation is about two times larger',0],
       ['Both are about equally large','This is often true near 20 °C. But the glass has 232 °C, and radiation grows with T⁴.']]}],
- num:{s:'numbers',t:'Calculate together',p:'Calculate the heat by free convection, step by step.',
+ num:{s:'numbers',t:'Calculate',p:'Calculate the heat by free convection, step by step.',
    help:[`${nb('Ra = gβ (T<sub>s</sub> − T<sub>∞</sub>) L³/(να)')}, with ${nb('β = 1/T<sub>f</sub>')}`,`turbulent from about ${nb('Ra = 10⁹')}`,`Churchill and Chu: ${nb('Nu = {0.825 +')} ${nb('0.387 Ra<sup>1/6</sup>/')}<wbr>${nb('[1 + (0.492/Pr)<sup>9/16</sup>]<sup>8/27</sup>}²')}`,`${nb('h = Nu k/L')}, ${nb('q = hA (T<sub>s</sub> − T<sub>∞</sub>)')}`],
    cols:[''],keys:[''],
    rows:[{n:'Ra, in 10⁹',v:[{v:1.814,s:'1.81',tol:.02,d:[[1.814e9,'This is right, but write it in 10⁹: 1.81.'],[2.632,'This is the Grashof number. For Ra, one ν is replaced by α.'],[5.38,'L is the height of the glass, and not the width.'],[5.71,'β = 1/T<sub>f</sub> needs the temperature in K.']]}]},
