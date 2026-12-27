@@ -20,7 +20,7 @@ const peek=name=>{try{const v=JSON.parse(localStorage.getItem(name));return v&&t
 
 /* ---------- the existing pages: where they are, how they save, which questions count ---------- */
 const QUIZ={
-  intro:{cls:0,key:'mtf115-intro',need:['learn','parts','plan','project','book','find','ask','lang','points','own','person','away','due','late','ai','exam','steps4','six','units','check','help','new','where','form'],extra:[]},
+  intro:{cls:0,key:'mtf115-intro',need:['learn','parts','plan','project','book','find','app','ask','lang','points','own','person','away','due','late','ai','exam','steps4','six','units','check','help','new','where','form'],extra:[]},
   lec1:{cls:2,key:'mtf115-lec1',need:['thermos','rods','sat','pane','both','glass','flat','longer','across','pieces'],extra:['sauna','layers','wind','twice']},
   lec2:{cls:4,key:'mtf115-lec2',need:['suit','corner','ball','plate','minus','small','toaster','hours','pipe','insul','heater','paste','pan','edge'],extra:['coffee','steps','shapes','still','nusselt']},
   lec3:{cls:4,key:'mtf115-lec3',need:['blade','heaters','short','duct','scale','slopeT','rod','twoflows','twofluids','film','avg','cyl','bank','pipeprof','yplus'],extra:['truck','guess','stagger','heatpipe','model']},
@@ -72,7 +72,7 @@ const NEW={
 };
 for(const n of [2,3,4,5])NEW['learn'+n]={all:HLN[n],get:()=>cnt(store.get('learn'+n,{}).read)};
 /* the step pages of the computer exercises: the steps of each part. Made by make_steps.py from the sources of the files “CEn instructions and report”. */
-const MANS={"1":{"a":[1,43],"b":[44,75]},"2":{"a":[1,51]},"3":{"a":[1,35]}};
+const MANS={"1":{"a":[1,43],"b":[44,75]},"2":{"a":[1,51]},"3":{"a":[1,35]},"4":{"a":[1,22]}};
 for(const n in MANS)for(const p in MANS[n]){const [lo,hi]=MANS[n][p];NEW['man'+n+p]={all:hi-lo+1,get(){const d=store.get('man'+n,{}).done;let c=0;if(d&&typeof d==='object')for(let i=lo;i<=hi;i++)if(d[i])c++;return c}}}
 /* a question of the library counts when the student has looked at the solution and said how it went */
 const libDone=(n,k)=>{const r=store.get('lib'+n,{}).rate;return r&&typeof r==='object'?LIBQ[n][k].filter(q=>r[q]!==undefined).length:0};

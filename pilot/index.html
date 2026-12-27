@@ -40,7 +40,8 @@
 const R='This is your ', C=' Hand in the PDF on Canvas by ', V=' Voluntary, no points.';
 const learn=(n,w)=>({k:'Learn',t:`Lecture ${n} in ${w} short texts`,page:'learn'+n,href:n===1?'learn1.html':'learn.html?l='+n,note:'Read before or after the lecture.'+V});
 const theory=(n,w)=>({k:'Exam training',t:`Theory questions, Lecture ${n}`,page:n===1?'train1':'theory'+n,href:n===1?'train1.html':'train.html?l='+n,note:`${w} questions of Part I of the question library. Answer on paper, then compare with the answer.`+V});
-/* links to Canvas (course 42364). They open in a new tab and need the Canvas login. Canvas is the master: the slides are only there. */
+/* cv = the tasks of a section in Canvas, help = general pages in Canvas that help with them (shown as a second line of links).
+   links to Canvas (course 42364). They open in a new tab and need the Canvas login. Canvas is the master: the slides are only there. */
 const CV='https://chalmers.instructure.com/courses/42364/', LEC={1:148611,2:148612,3:148613,4:148614,5:148615};
 const slides=(n,w)=>({k:'Slides',t:`Lecture ${n}: the slides${w||' of both parts'}`,ext:1,tool:1,href:CV+'assignments/'+LEC[n],note:`On the page Lecture ${n} in Canvas, always the newest version, with the reading. Canvas asks for your login.`});
 /* the numbered steps of a computer exercise (the same as in the file “CEn instructions and report” in Canvas): a tool. It shows its ticks, but it is not counted as a part of the course */
@@ -52,22 +53,25 @@ const PVID=[5229272,10];
 const video=n=>({k:'Video',t:`CE${n} in STAR-CCM+, step by step (${VID[n][1]} min, no sound)`,ext:1,tool:1,href:CV+'files/'+VID[n][0],note:'Shows where to click, picture by picture, with the same step numbers as the file. Your own results are covered. Canvas asks for your login.'});
 const probs=(n,w,more)=>({k:'Exam training',t:`${more?'More problems':'Problems'}, Lecture ${n}`,page:'probs'+n,href:`train.html?l=${n}#problems`,note:`${w} problems of Part II of the question library, with solutions. Solve on paper, then compare.`+V});
 const COURSE=[
- {id:'s0',cv:[['Start here: course overview', 'pages/start-here-course-overview'], ['Course introduction (hand in)', 'assignments/151264']],t:'Start: course introduction',when:'Before or just after the first lecture',
+ {id:'s0',cv:[['Start here: course overview', 'pages/start-here-course-overview'], ['Course introduction (hand in)', 'assignments/151264']],
+  help:[['Course organization and grading method', 'pages/course-organization-and-grading-method'], ['Aims, objectives, content & outcomes', 'pages/aims-objectives-content-and-outcomes'], ['Literature', 'pages/literature'], ['Contact info', 'pages/contact-info']],
+  later:['The course activities give 85 points in all. You pass this part with at least 70 points. The written examination is a part of its own.','You do HC1 to HC4 and CE1 to CE3 in a group. A group can be either one person or two persons. Join a group in Canvas (People, Groups) by Tuesday 26 January, 23:30. In the final project, a group can be one to four persons: join by Friday 12 February, 23:30.'],t:'Start: course introduction',when:'Before or just after the first lecture',
   items:[{k:'Quiz and report',t:'Course introduction',page:'intro',href:'../intro/',note:R+'introduction report (5 points).'+C+'Friday 29 January, 13:30.'}]},
- {id:'s1',cv:[['HC1', 'assignments/148616'], ['CE1', 'assignments/148623']],t:'Section 1: Heat transfer modes, fins and thermal resistance',when:'18 to 22 January',
+ {id:'s1',cv:[['HC1', 'assignments/148616'], ['CE1', 'assignments/148623']],help:[['Hand calculation guidelines', 'pages/hand-calculation-guidelines'], ['How to do a simulation', 'pages/how-to-do-a-simulation'], ['STAR-CCM+ toolbox', 'pages/star-ccm+-toolbox']],t:'Section 1: Heat transfer modes, fins and thermal resistance',when:'18 to 22 January',
   days:'Mon 18 Jan: Lecture 1, part 1 (08:00) and HC1 (10:00). Wed 20 Jan: Lecture 1, part 2 (10:00) and CE1, part A (13:15).',
   items:[
    slides(1),
    learn(1,'eight'),
    {k:'Quiz and report',t:'Lecture 1: Heat transfer modes and fins',page:'lec1',href:'../lec1/',note:R+'lecture report 1 (4 points).'+C+'Friday 22 January, 13:30.'},
    {k:'Practise',t:'HC1: Cooling fin, step by step',page:'hc1',href:'../hc1/',note:'The steps of HC1 with other numbers. Hand in HC1 on Canvas by Tuesday 26 January, 23:30 (5 points).'},
+   {k:'Video',t:'HC1: the calculation in three videos (about 4 min each, no sound)',ext:1,tool:1,href:CV+'assignments/148616',note:'One video for each question of HC1, with another fin. They are in the table “Help and solutions” on the page HC1 in Canvas. Canvas asks for your login.'},
    {k:'Before you simulate',t:'CE1, part A: the cooling fin',page:'ce1a',href:'ce1a.html',note:'Ten questions before the session on Wednesday 20 January.'+V},
    manual(1,'a','part A: the cooling fin'),
    video(1),
    theory(1,'Eleven'),
    {k:'Exam training',t:'A problem with new numbers: hot water pipe',page:'prob1',href:'train1.html#problem',note:'New numbers each time. The page checks every answer.'+V},
    probs(1,'Eight',1)]},
- {id:'s2',cv:[['HC2', 'assignments/148617'], ['CE1', 'assignments/148623']],t:'Section 2: Conduction in general, and change with time',when:'25 to 29 January',
+ {id:'s2',cv:[['HC2', 'assignments/148617'], ['CE1', 'assignments/148623']],help:[['Hand calculation guidelines', 'pages/hand-calculation-guidelines'], ['How to do a simulation', 'pages/how-to-do-a-simulation'], ['STAR-CCM+ toolbox', 'pages/star-ccm+-toolbox']],t:'Section 2: Conduction in general, and change with time',when:'25 to 29 January',
   days:'Mon 25 Jan: Lecture 2, part 1 (08:00) and HC2 (10:00). Wed 27 Jan: Lecture 2, part 2 (10:00) and CE1, part B (13:15).',
   items:[
    slides(2),
@@ -79,7 +83,7 @@ const COURSE=[
    video(1),
    theory(2,'Fourteen'),probs(2,'Nine')],
   later:'CE1 (both parts, one report, 6 points) is due on Wednesday 3 February, 23:30.'},
- {id:'s3',cv:[['HC3', 'assignments/148618'], ['CE2', 'assignments/148625']],t:'Section 3: Flow over plates and cylinders, and in pipes',when:'1 to 5 February',
+ {id:'s3',cv:[['HC3', 'assignments/148618'], ['CE2', 'assignments/148625']],help:[['Hand calculation guidelines', 'pages/hand-calculation-guidelines'], ['How to do a simulation', 'pages/how-to-do-a-simulation'], ['STAR-CCM+ toolbox', 'pages/star-ccm+-toolbox']],t:'Section 3: Flow over plates and cylinders, and in pipes',when:'1 to 5 February',
   days:'Mon 1 Feb: Lecture 3, part 1 (08:00) and HC3 (10:00). Wed 3 Feb: Lecture 3, part 2 (10:00) and CE2 (13:15).',
   items:[
    slides(3),
@@ -91,7 +95,7 @@ const COURSE=[
    video(2),
    theory(3,'Fourteen'),probs(3,'Eleven')],
   later:'CE2 (7 points) is due on Wednesday 10 February, 23:30.'},
- {id:'s4',cv:[['HC4', 'assignments/148619'], ['CE3', 'assignments/148626']],t:'Section 4: Heat exchangers, radiation between surfaces, free convection',when:'8 to 19 February',
+ {id:'s4',cv:[['HC4', 'assignments/148619'], ['CE3', 'assignments/148626']],help:[['Hand calculation guidelines', 'pages/hand-calculation-guidelines'], ['How to do a simulation', 'pages/how-to-do-a-simulation'], ['STAR-CCM+ toolbox', 'pages/star-ccm+-toolbox']],t:'Section 4: Heat exchangers, radiation between surfaces, free convection',when:'8 to 19 February',
   days:'Mon 8 Feb: Lecture 4, part 1 (08:00) and HC4 (10:00). Wed 17 Feb: Lecture 4, part 2 (10:00) and CE3 (13:15).',
   items:[
    slides(4),
@@ -104,7 +108,7 @@ const COURSE=[
    video(3),
    theory(4,'Twelve'),probs(4,'Twelve')],
   later:'CE3 (7 points) is due on Wednesday 24 February, 23:30.'},
- {id:'s5',cv:[['HC5', 'pages/hc5-radiation-part-of-lecture-report-5']],t:'Section 5: Radiation',when:'1 to 5 March',
+ {id:'s5',cv:[['HC5', 'pages/hc5-radiation-part-of-lecture-report-5']],help:[['Hand calculation guidelines', 'pages/hand-calculation-guidelines']],t:'Section 5: Radiation',when:'1 to 5 March',
   days:'Mon 1 Mar: Lecture 5 (08:00) and HC5 (10:00). Wed 3 Mar: course summary (10:00), then the final project.',
   items:[
    slides(5,', and the course summary'),
@@ -112,11 +116,12 @@ const COURSE=[
    {k:'Quiz and report',t:'Lecture 5: Radiation',page:'lec5',href:'../lec5/',note:R+'lecture report 5 (4 points), with questions 1 and 2 of HC5.'+C+'Friday 5 March, 13:30.'},
    {k:'Practise',t:'HC5: Solar collector, radiation shield and oven',page:'hc5',href:'hc5.html',note:'Three problems like HC5, with new numbers each time. The page checks every answer.'+V},
    theory(5,'Eight'),probs(5,'Nine')]},
- {id:'s6',cv:[['Overview', 'pages/final-project-overview'], ['Laboratory work', 'pages/final-project-laboratory-work'], ['Computer work', 'pages/final-project-computer-work'], ['Hand calculation', 'pages/final-project-hand-calculation'], ['Written report (hand in)', 'assignments/148628']],t:'Final project: two tube banks',when:'Lab on 22, 23 or 24 February. Report by Friday 12 March, 23:30',
+ {id:'s6',cv:[['Overview', 'pages/final-project-overview'], ['Laboratory work', 'pages/final-project-laboratory-work'], ['Computer work', 'pages/final-project-computer-work'], ['Hand calculation', 'pages/final-project-hand-calculation'], ['Written report (hand in)', 'assignments/148628']],help:[['How to do a simulation', 'pages/how-to-do-a-simulation'], ['STAR-CCM+ toolbox', 'pages/star-ccm+-toolbox'], ['Hand calculation guidelines', 'pages/hand-calculation-guidelines']],t:'Final project: two tube banks',when:'Lab on 22, 23 or 24 February. Report by Friday 12 March, 23:30',
   items:[{k:'Before the project',t:'Lab, simulation and hand calculation',page:'project',href:'project.html',note:'Twelve questions with another rod and another tube bank. Do the first four before your lab.'+V},
+   {k:'Steps',t:'Final project simulation, step by step',page:'man4a',href:'manual.html?m=4',tool:1,note:'The numbered steps of the file “Final project simulation instructions and worksheet”, with a tick for each step. The same step numbers as in the file and in the video.'},
    {k:'Video',t:`Final project simulation in STAR-CCM+, step by step (${PVID[1]} min, no sound)`,ext:1,tool:1,href:CV+'files/'+PVID[0],note:'Shows where to click, picture by picture, with the same step numbers as the file “Final project simulation instructions and worksheet”. Your own results are covered. Canvas asks for your login.'}],
   later:'Lab, simulation and hand calculation (20 points). The texts are in Canvas. You must take part in the lab in person.'},
- {id:'s7',cv:[['Exam introduction', 'pages/exam-introduction'], ['Question library', 'pages/question-library']],t:'Written examination',when:'Monday 15 March, afternoon',
+ {id:'s7',cv:[['Exam introduction', 'pages/exam-introduction'], ['Question library', 'pages/question-library'], ['Formula sheet', 'files/5228137']],t:'Written examination',when:'Monday 15 March, afternoon',
   items:[{k:'Exam training',t:'Derivations, step by step',page:'derive',href:'derive.html',note:'Seven derivations that the exams ask for: you choose the next step, and a wrong choice tells you why.'+V},
    {k:'Exam training',t:'Problems with new numbers, Lectures 1 to 4',page:'probs',href:'probs.html',note:'Seven problems of the kinds that the exam uses. New numbers each time, and the page checks every answer.'+V},
    {k:'Exam training',t:'Am I ready for the exam?',page:'ready',href:'ready.html',note:'A small test from the whole question library: five theory questions and three problems. You check yourself.'+V}],
@@ -131,7 +136,7 @@ function render(){
   $('#map').innerHTML=COURSE.map(s=>{
     const its=s.items.filter(x=>!x.tool),n=its.filter(x=>st.get(x).state===2).length,isOpen=first?(next?s.items.includes(next):s.id==='s1'):open.has(s.id);
     return `<details class="sec" id="${s.id}"${isOpen?' open':''}><summary><h2>${esc(s.t)}</h2><span class="when">${esc(s.when)}</span><span class="cnt">${its.length?`${n} of ${its.length}`:''}</span></summary>
-    ${s.days?`<p class="days">${esc(s.days)}</p>`:''}<ul class="items">${s.items.map(x=>{const p=st.get(x);return `<li><a class="row" href="${x.href}"${x.ext?' target="_blank" rel="noopener"':''}><span class="kind">${esc(x.k)}</span><span class="ttl">${esc(x.t)}</span><span class="note">${esc(x.note)}</span><span class="st ${p.state===2?'done':p.state?'part':''}">${p.state===2?CHECK+' ':''}${esc(p.label)}</span></a></li>`}).join('')}${s.later?`<li class="none">${esc(s.later)}</li>`:''}${s.cv?`<li class="none cv">${s.id==='s0'||s.id==='s7'?'In Canvas':'The tasks in Canvas'}: ${s.cv.map(([a,b])=>`<a href="${CV+b}" target="_blank" rel="noopener">${esc(a)}</a>`).join(' · ')}</li>`:''}</ul></details>`}).join('');
+    ${s.days?`<p class="days">${esc(s.days)}</p>`:''}<ul class="items">${s.items.map(x=>{const p=st.get(x);return `<li><a class="row" href="${x.href}"${x.ext?' target="_blank" rel="noopener"':''}><span class="kind">${esc(x.k)}</span><span class="ttl">${esc(x.t)}</span><span class="note">${esc(x.note)}</span><span class="st ${p.state===2?'done':p.state?'part':''}">${p.state===2?CHECK+' ':''}${esc(p.label)}</span></a></li>`}).join('')}${s.later?[].concat(s.later).map(x=>`<li class="none">${esc(x)}</li>`).join(''):''}${s.cv?`<li class="none cv">${s.id==='s0'||s.id==='s7'?'In Canvas':'The tasks in Canvas'}: ${s.cv.map(([a,b])=>`<a href="${CV+b}" target="_blank" rel="noopener">${esc(a)}</a>`).join(' · ')}</li>`:''}${s.help?`<li class="none cv">Help in Canvas: ${s.help.map(([a,b])=>`<a href="${CV+b}" target="_blank" rel="noopener">${esc(a)}</a>`).join(' · ')}</li>`:''}</ul></details>`}).join('');
 }
 $('#warn').innerHTML=noSave();
 render();

@@ -28,11 +28,11 @@
 </div></main>
 <script src="app.js"></script>
 <script>
-/* The numbered steps of a computer exercise. The text comes from man1.js (man2.js, man3.js), which the script
+/* The numbered steps of a computer exercise (m=1, 2, 3) or of the final project simulation (m=4, man4.js, made from fp.py). The text comes from man1.js (man2.js, man3.js), which the script
    make_steps.py makes from the source of the file “CEn instructions and report”. The steps and their numbers are the same as in the Word file in Canvas: never write step text in this file.
    Saved in this browser: mtf115-app-man1 (man2, man3) = {done:{step number:1}}. */
 const N=+new URLSearchParams(location.search).get('m');
-const CANVAS={1:148623,2:148625,3:148626};                     /* the assignments CE1, CE2 and CE3 in Canvas */
+const CANVAS={1:148623,2:148625,3:148626};                     /* the assignments CE1, CE2 and CE3 in Canvas. The final project has its Canvas page in man4.js (cv) */
 const NAME='man'+N;
 let S;
 if(!MANS[N])location.replace('./');
@@ -57,11 +57,11 @@ function block(list){
 }
 function start(){
   S=store.get(NAME,{});if(!S.done||typeof S.done!=='object')S.done={};
-  const ce='CE'+MAN.n,link=`<a href="https://chalmers.instructure.com/courses/42364/assignments/${CANVAS[N]}" target="_blank" rel="noopener">page ${ce} in Canvas</a>`;
+  const ce='CE'+MAN.n,doc=MAN.doc||ce+' instructions and report',link=`<a href="https://chalmers.instructure.com/courses/42364/${MAN.cv||'assignments/'+CANVAS[N]}" target="_blank" rel="noopener">${MAN.pg||'page '+ce+' in Canvas'}</a>`;
   document.title='MTF115: '+MAN.title;
   $('#h1').textContent=MAN.title;
   $('#lead').innerHTML=MAN.intro.map(x=>`<p>${x}</p>`).join('');
-  $('#same').innerHTML=`This page has the same steps, with the same numbers, as the file “${ce} instructions and report” on the ${link}. Tick a step when you have done it. The ticks are saved only in this browser, and nobody else sees them.`;
+  $('#same').innerHTML=`This page has the same steps, with the same numbers, as the file “${doc}” on the ${link}. Tick a step when you have done it. The ticks are saved only in this browser, and nobody else sees them.`;
   $('#warn').innerHTML=noSave();
   const many=MAN.parts.length>1;
   $('#nav').innerHTML=many?MAN.parts.map(p=>`<a class="btn" href="#${p.id}" data-p="${p.id}"></a>`).join(''):'';
@@ -70,7 +70,7 @@ function start(){
     return `<details class="msec" data-lo="${st.length?st[0].n:0}" data-hi="${st.length?st[st.length-1].n:-1}"><summary><h3>${esc(s.t||'Steps')}</h3><span class="cnt"></span></summary><div class="mbody">${s.items.map(x=>x.k==='step'
       ?`<div class="mstep" id="s${x.n}"><label class="mtick"><input type="checkbox" data-n="${x.n}" aria-label="Step ${x.n} is done"></label><div class="mtxt"><p><span class="mno">${x.n}.</span> ${x.x}</p>${block(x.more)}</div></div>`
       :`<div class="mfree">${block([x])}</div>`).join('')}</div></details>`}).join('')}</section>`).join('');
-  $('#foot').innerHTML=`<p>The questions and the boxes for your answers are in the file. The file and the place to hand in are on the ${link}.</p><p><button class="link" id="clr">Clear all ticks of this page</button></p>`;
+  $('#foot').innerHTML=`<p>${MAN.foot?MAN.foot.replace('{link}',link):`The questions and the boxes for your answers are in the file. The file and the place to hand in are on the ${link}.`}</p><p><button class="link" id="clr">Clear all ticks of this page</button></p>`;
   $('#man').addEventListener('change',e=>{const n=e.target.dataset.n;if(!n)return;if(e.target.checked)S.done[n]=1;else delete S.done[n];store.set(NAME,S);show()});
   $('#now').addEventListener('click',e=>{if(e.target.closest('#go'))go(+e.target.closest('#go').dataset.n)});
   let sure=0;
@@ -94,7 +94,7 @@ function show(){
   const sec=next&&MAN.parts.flatMap(p=>p.secs).find(s=>s.items.includes(next));
   $('#now').hidden=false;
   $('#now').innerHTML=next?`<p><b>${done} of ${all.length} steps ticked.</b> ${done?'Next':'Start'}: step ${next.n}${sec&&sec.t?', in “'+esc(sec.t)+'”':''}.<span class="meter" role="img" aria-label="${done} of ${all.length} steps ticked"><i style="width:${100*done/all.length}%"></i></span></p><button class="go" id="go" data-n="${next.n}">Go to step ${next.n}</button>`
-    :`<p><b>All ${all.length} steps are ticked.</b> Finish the file and hand it in on Canvas.</p>`;
+    :`<p><b>All ${all.length} steps are ticked.</b> ${MAN.end||'Finish the file and hand it in on Canvas.'}</p>`;
 }
 </script>
 </body>
