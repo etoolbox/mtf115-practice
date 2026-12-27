@@ -45,6 +45,9 @@ const CV='https://chalmers.instructure.com/courses/42364/', LEC={1:148611,2:1486
 const slides=(n,w)=>({k:'Slides',t:`Lecture ${n}: the slides${w||' of both parts'}`,ext:1,tool:1,href:CV+'assignments/'+LEC[n],note:`On the page Lecture ${n} in Canvas, always the newest version, with the reading. Canvas asks for your login.`});
 /* a manual of a computer exercise: a tool. It shows its ticks, but it is not counted as a part of the course */
 const manual=(n,p,w)=>({k:'Manual',t:`CE${n} in STAR-CCM+, ${w}`,page:'man'+n+p,href:`manual.html?m=${n}#${p}`,tool:1,note:'The manual step by step, with a tick for each step. The same text as the manual in Canvas.'});
+/* a video of a computer exercise: a file in Canvas (it shows the teacher's screen, so it is not in the public app). If the file number changes, change it here */
+const VID={1:[5229207,17],2:[5229208,16],3:[5229209,11]};
+const video=n=>({k:'Video',t:`CE${n} in STAR-CCM+, step by step (${VID[n][1]} min, no sound)`,ext:1,tool:1,href:CV+'files/'+VID[n][0],note:'Shows where to click, picture by picture. Your own results are covered. The step numbers in the video are not the step numbers of the manual. Canvas asks for your login.'});
 const probs=(n,w,more)=>({k:'Exam training',t:`${more?'More problems':'Problems'}, Lecture ${n}`,page:'probs'+n,href:`train.html?l=${n}#problems`,note:`${w} problems of Part II of the question library, with solutions. Solve on paper, then compare.`+V});
 const COURSE=[
  {id:'s0',cv:[['Start here: course overview', 'pages/start-here-course-overview'], ['Course introduction (hand in)', 'assignments/151264']],t:'Start: course introduction',when:'Before or just after the first lecture',
@@ -58,6 +61,7 @@ const COURSE=[
    {k:'Practise',t:'HC1: Cooling fin, step by step',page:'hc1',href:'../hc1/',note:'The steps of HC1 with other numbers. Your group hands in HC1 on Canvas by Tuesday 26 January, 23:30 (5 points).'},
    {k:'Before you simulate',t:'CE1, part A: the cooling fin',page:'ce1a',href:'ce1a.html',note:'Ten questions before the session on Wednesday 20 January.'+V},
    manual(1,'a','part A: the cooling fin'),
+   video(1),
    theory(1,'Eleven'),
    {k:'Exam training',t:'A problem with new numbers: hot water pipe',page:'prob1',href:'train1.html#problem',note:'New numbers each time. The page checks every answer.'+V},
    probs(1,'Eight',1)]},
@@ -70,6 +74,7 @@ const COURSE=[
    {k:'Practise',t:'HC2: Electronics, battery cell and plate, step by step',page:'hc2',href:'../hc2/',note:'The steps of HC2 with other numbers. Your group hands in HC2 on Canvas by Tuesday 2 February, 23:30 (5 points).'},
    {k:'Before you simulate',t:'CE1, part B: the steel shaft',page:'ce1b',href:'ce1b.html',note:'Ten questions before the session on Wednesday 27 January.'+V},
    manual(1,'b','part B: the steel shaft'),
+   video(1),
    theory(2,'Fourteen'),probs(2,'Nine')],
   later:'CE1 (both parts, one report, 6 points) is due on Wednesday 3 February, 23:30.'},
  {id:'s3',cv:[['HC3', 'assignments/148618'], ['CE2', 'assignments/148625']],t:'Section 3: Flow over plates and cylinders, and in pipes',when:'1 to 5 February',
@@ -81,6 +86,7 @@ const COURSE=[
    {k:'Practise',t:'HC3: Ball, battery pack and cylinder, step by step',page:'hc3',href:'../hc3/',note:'The steps of HC3 with other numbers. Your group hands in HC3 on Canvas by Tuesday 9 February, 23:30 (5 points).'},
    {k:'Before you simulate',t:'CE2: a warm rod in an air flow',page:'ce2',href:'ce2.html',note:'Ten questions before the session on Wednesday 3 February.'+V},
    manual(2,'a','the cylinder in a flow'),
+   video(2),
    theory(3,'Fourteen'),probs(3,'Eleven')],
   later:'CE2 (7 points) is due on Wednesday 10 February, 23:30.'},
  {id:'s4',cv:[['HC4', 'assignments/148619'], ['CE3', 'assignments/148626']],t:'Section 4: Heat exchangers, radiation between surfaces, free convection',when:'8 to 19 February',
@@ -93,6 +99,7 @@ const COURSE=[
    {k:'Practise',t:'HC4: Tube bank, oil cooler and window, step by step',page:'hc4',href:'../hc4/',note:'The steps of HC4 with other numbers. Your group hands in HC4 on Canvas by Tuesday 16 February, 23:30 (5 points).'},
    {k:'Before you simulate',t:'CE3: air in a closed box',page:'ce3',href:'ce3.html',note:'Ten questions before the session on Wednesday 17 February.'+V},
    manual(3,'a','free convection in an enclosure'),
+   video(3),
    theory(4,'Twelve'),probs(4,'Twelve')],
   later:'CE3 (7 points) is due on Wednesday 24 February, 23:30.'},
  {id:'s5',cv:[['HC5', 'pages/hc5-radiation-part-of-lecture-report-5']],t:'Section 5: Radiation',when:'1 to 5 March',
