@@ -484,7 +484,7 @@ const later=()=>S.p===0&&sameDay()<0&&!ready()?`<div class="talk later"><h3>Do y
 /* ---------- views ---------- */
 const U=t=>t.replace(/([αρετ]|F[₁₂]+) = (?=\d)/g,'$1\u00a0=\u00a0').replace(/(\d) (?=°C|K\b|mm|μm|%|W\/|m² K|m\b|m\/s|times|pieces)/g,'$1\u00a0');
 const OK='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5l3.5 3.5L12 3.5"/></svg>', AGAIN='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M11.6 8.4a5 5 0 1 1-1-4.6M11.4 1.2v3h-3"/></svg>';
-const WHERE=['Answer alone, solve the question in your group, and answer again. Not in class? You can do the same at home.',
+const WHERE=['Answer alone, solve the question, talk with your neighbour, and answer again. Not in class? You can do the same at home.',
   'Try until you find the right answer.',
   'Extra practice on the slides. These questions are not in your report.'];
 const cur=()=>TAB[S.p][S.q[S.p]];
@@ -524,7 +524,7 @@ function classHtml(x){
     return `<div><button class="o ${c[key][k]===i?'sel':''}" data-k="${k}" data-i="${i}" aria-pressed="${c[key][k]===i}">${U(t)}${tag}</button></div>`}).join('')}</div>`).join('');
   let r=askHtml(x);
   if(st===0)r+=`<div class="opts">${items()}</div><button class="go go1" id="first"${x.it.every((_,k)=>c.a[k]!=null)?'':' disabled'}>Save my first answer</button>`;
-  if(st===1)r+=`<div class="talk"><h3>Now solve it in your group</h3><p>Your first answers are saved. Do you have the same answers? Explain to each other why.</p>${x.talk?`<p>${x.talk}</p>`:''}<p>You can lock the phone. The page waits for you, also for some hours.</p><p>Not in class? Read ${x.home} first.</p></div>${x.num?numHtml(x):''}<button class="go go1" id="talked"${x.num&&!numOk(x)?' disabled':''}>Answer again</button>`;
+  if(st===1)r+=`<div class="talk"><h3>Now solve it, and talk with your neighbour</h3><p>Your first answers are saved. Do you have the same answers? Explain to each other why.</p>${x.talk?`<p>${x.talk}</p>`:''}<p>You can lock the phone. The page waits for you, also for some hours.</p><p>Not in class? Read ${x.home} first.</p></div>${x.num?numHtml(x):''}<button class="go go1" id="talked"${x.num&&!numOk(x)?' disabled':''}>Answer again</button>`;
   if(st===2)r+=`<div class="opts">${items()}</div><button class="go go1" id="second"${x.it.every((_,k)=>c.b[k]!=null)?'':' disabled'}>Save my answer</button>`;
   if(st===3)r+=`<div class="box"><h3><label for="own">In your own words</label></h3><p>${x.own}</p><textarea id="own" maxlength="1500"></textarea><p class="msg" id="om" role="status" style="margin:8px 0 0"></p></div><button class="go go1" id="owned">Save and see the explanation</button>`;
   if(st===4)r+=`<div class="opts">${items(1)}</div>${x.num?numHtml(x):''}${exHtml(x)}`;
